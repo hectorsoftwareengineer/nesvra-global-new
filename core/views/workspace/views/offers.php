@@ -1,0 +1,3 @@
+<?php $c = db()->dataset('coupons')['rows']; ?>
+<div class="grid g-3"><?php foreach ($c as $x): ?><div class="card card-pad" style="border-left:4px solid var(--pink)"><div class="flex justify-between items-center"><span class="mono bold" style="font-size:1.1rem"><?= e($x['code']) ?></span><?= badge($x['status']) ?></div><p class="small muted mt-8"><?= e($x['type']) ?> · <?= e($x['value']) ?> · ends <?= e(fdate($x['ends'])) ?></p><div class="flex gap-8"><button class="btn btn-sm" data-copy="<?= e($x['code']) ?>"><?= icon('file-copy-line') ?>Copy</button><a class="btn btn-sm" href="<?= url('/promotions/terms') ?>">Terms</a></div></div><?php endforeach; ?></div>
+<p class="xs muted mt-16">Codes are applied in your cart. Each offer shows its terms and end date.</p>

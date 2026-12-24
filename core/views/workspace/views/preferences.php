@@ -1,0 +1,2 @@
+<div class="card card-pad-lg" style="max-width:640px"><?php partial('locale-menu', ['countries' => $GLOBALS['NV_DATA']['countries'], 'langs' => cfg('locale.languages'), 'mk' => market()]); ?>
+<div class="divider"></div><dl class="kv small"><dt>Time zone</dt><dd><?= e(market() !== 'GLOBAL' ? $GLOBALS['NV_DATA']['countries'][market()]['tz'] : 'UTC') ?> (from your country)</dd><dt>Date format</dt><dd><?= date('d M Y') ?></dd><dt>Number format</dt><dd>1,234.56</dd></dl></div>

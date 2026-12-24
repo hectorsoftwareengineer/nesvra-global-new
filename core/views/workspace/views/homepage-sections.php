@@ -1,0 +1,19 @@
+<?php $secs = ['hero' => 'Hero and value proposition', 'audience' => 'Who uses NESVRA', 'quickbuy' => 'Quick buy (airtime, eSIM, gift cards, bills)', 'services' => 'Products and services overview', 'coverage' => 'Global coverage map', 'esim' => 'eSIM showcase', 'airtime' => 'Airtime and mobile data', 'giftcards' => 'Gift cards', 'gaming' => 'Gaming', 'software' => 'Software and subscriptions', 'travel' => 'Travel search', 'bills' => 'Bill payments', 'usecases' => 'Customer use cases', 'benefits' => 'Consumer benefits', 'merchants' => 'Merchant solutions', 'agents' => 'Agent opportunities', 'corporate' => 'Corporate purchasing', 'developers' => 'Developer API', 'partners' => 'Partners and white-label', 'howitworks' => 'How NESVRA works', 'showcase' => 'Platform showcase', 'security' => 'Security and protection', 'faq' => 'Frequently asked questions', 'resources' => 'Helpful guides', 'finalcta' => 'Final call to action']; ?>
+<div class="grid items-start" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px">
+<div class="card" data-home-manager>
+  <div class="card-head"><h2>Sections</h2><span class="small muted">Drag is not needed: use the arrows to reorder.</span></div>
+  <ol class="home-sec-list" style="list-style:none;margin:0;padding:0"><?php foreach ($secs as $k => $s): ?><li class="list-row" style="padding:10px 18px" data-sec="<?= e($k) ?>"><span class="mono xs muted" data-sec-n style="width:28px"></span><span class="grow small bold"><?= e($s) ?></span><button type="button" class="btn btn-xs" data-sec-up aria-label="Move <?= e($s) ?> up"><?= icon('arrow-up-line') ?></button><button type="button" class="btn btn-xs" data-sec-down aria-label="Move <?= e($s) ?> down"><?= icon('arrow-down-line') ?></button><label class="switch"><input type="checkbox" checked data-sec-on aria-label="Show <?= e($s) ?>"><span class="track"></span></label></li><?php endforeach; ?></ol>
+</div>
+<div class="grid gap-16">
+<form class="card card-pad" data-home-text><h2 style="font-size:1.05rem">Hero text</h2>
+  <?= field('hero_badge', 'Badge', 'text', ['id' => 'hs-badge', 'maxlength' => 80, 'placeholder' => 'The global marketplace for digital essentials']) ?>
+  <div class="mt-8"><?= field('hero_title', 'Headline', 'text', ['id' => 'hs-title', 'maxlength' => 90, 'placeholder' => 'eSIMs, airtime, gift cards and more, for anyone, anywhere.']) ?></div>
+  <div class="mt-8"><?= field('hero_lead', 'Supporting statement', 'textarea', ['id' => 'hs-lead', 'maxlength' => 260]) ?></div>
+  <p class="xs muted">Leave a field empty to use the default text for each language.</p></form>
+<div class="card card-pad"><h2 style="font-size:1.05rem">Publish</h2><p class="small muted">Changes go live on the homepage as soon as you publish and are recorded in the activity log.</p><div class="flex wrap gap-8"><button class="btn btn-primary" data-home-publish data-stepup="module_change">Publish changes</button><button class="btn" data-home-reset>Restore defaults</button><a class="btn btn-ghost" href="<?= url('/') ?>" target="_blank" rel="noopener">View homepage</a></div></div>
+<form class="card card-pad" data-page-text><h2 style="font-size:1.05rem">Product page headlines</h2>
+  <div class="field"><label for="pt-key">Page</label><select class="select" id="pt-key" name="key"><?php foreach (array_keys(require NESVRA_APP . '/data/sales.php') as $k): ?><option><?= e($k) ?></option><?php endforeach; ?></select></div>
+  <div class="mt-8"><?= field('title', 'Headline', 'text', ['id' => 'pt-title', 'maxlength' => 100]) ?></div><div class="mt-8"><?= field('lead', 'Introduction', 'textarea', ['id' => 'pt-lead', 'maxlength' => 300]) ?></div>
+  <button class="btn btn-sm mt-8" type="button" data-page-save>Save page text</button></form>
+</div></div>
+<style>@media (max-width:1020px){.ws-content .grid[style*="1.3fr"]{grid-template-columns:1fr!important}}</style>

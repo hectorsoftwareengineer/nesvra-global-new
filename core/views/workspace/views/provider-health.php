@@ -1,0 +1,3 @@
+<?php $P = require NESVRA_APP . '/data/providers.php'; ?>
+<p class="muted">Success rate, latency and balance for each supplier route. Figures appear as soon as a route carries traffic.</p>
+<div class="grid g-3 mt-16"><?php foreach (array_slice($P, 0, 9, true) as $cat => $p): ?><div class="card card-pad"><div class="flex items-center gap-12"><span class="icon-bubble ib-navy"><?= icon($p['icon']) ?></span><strong class="small"><?= e($cat) ?></strong></div><dl class="kv small mt-16"><dt>Success rate</dt><dd>No traffic yet</dd><dt>p95 latency</dt><dd>No traffic yet</dd><dt>Balance</dt><dd>Shown where the supplier reports it</dd><dt>Status</dt><dd><?= badge('Credentials required') ?></dd></dl></div><?php endforeach; ?></div>

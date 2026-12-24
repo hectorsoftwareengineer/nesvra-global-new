@@ -1,0 +1,3 @@
+<?php $D = $GLOBALS['NV_DATA']; ?>
+<?= page_hero('Country guides', 'Number formats, currencies and the services available in each country.', [['Guides', url('/guides')], ['Countries']], 'business') ?>
+<section class="section-sm"><div class="container grid g-4"><?php foreach ($D['countries'] as $cc => $c): ?><a class="card card-hover country-card" href="<?= url('/guides/countries/' . strtolower($cc)) ?>" style="color:inherit;text-decoration:none"><span class="cc"><?= e($cc) ?></span><div><strong><?= e($c['name']) ?></strong><div class="xs muted"><?= count($c['services']) ?> services · <?= e($c['currency']) ?></div></div></a><?php endforeach; ?></div></section>

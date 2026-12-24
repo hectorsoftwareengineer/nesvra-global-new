@@ -1,0 +1,3 @@
+<form class="card card-pad-lg" data-validate data-investigate style="max-width:760px"><div class="flex gap-8 wrap"><div class="field grow"><label for="iv-q">Order, transaction, provider or customer reference</label><input class="input" id="iv-q" required placeholder="For example ORD-010247 or TXN-010247"></div><button class="btn btn-primary" type="submit" style="align-self:flex-end">Investigate</button></div></form>
+<div class="mt-24" data-investigate-out></div>
+<script type="application/json" id="iv-data"><?= json_script(['orders' => array_slice(db()->dataset('admin_orders')['rows'], 0, 80), 'txns' => array_slice(db()->dataset('admin_transactions')['rows'], 0, 80)]) ?></script>

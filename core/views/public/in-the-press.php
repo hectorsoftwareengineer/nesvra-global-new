@@ -1,0 +1,5 @@
+<?= page_hero('NESVRA in the Press', 'Independent articles, interviews and reports about NESVRA published by external media organisations.', [['Newsroom', url('/newsroom')], ['In the Press']]) ?>
+<section class="section-sm"><div class="container-narrow">
+  <div class="card"><?= empty_state('No verified coverage yet', 'This page lists only coverage that was genuinely published by independent media and checked by our team. There is nothing to show yet. NESVRA press releases are listed separately.', 'newspaper-line', '<a class="btn btn-primary" href="' . url('/newsroom/press-releases') . '">Read our press releases</a> <a class="btn" href="' . url('/newsroom/submit') . '">Tell us about coverage</a>') ?></div>
+  <div class="prose mt-32"><h2>How coverage is verified</h2><ol><li>We find or receive a link to the published article.</li><li>We confirm the publication and the article exist and mention NESVRA.</li><li>We record the publication name, date and link, and quote only short extracts with attribution.</li><li>We never suggest that a media organisation endorses NESVRA.</li></ol></div>
+</div></section>

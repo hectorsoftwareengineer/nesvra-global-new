@@ -1,0 +1,4 @@
+<?php $faqs = db()->faqs(); ?>
+<div class="grid g-3 mb-24"><?php foreach (['payments' => 'Payments', 'account' => 'Account', 'delivery' => 'Delivery', 'refunds' => 'Refunds', 'wallet' => 'Wallet', 'recharge-status' => 'Recharge status'] as $s => $l): ?><a class="card card-hover card-pad" href="<?= url('/help/' . $s) ?>" style="color:inherit;text-decoration:none"><strong><?= icon('question-line') ?> <?= e($l) ?></strong></a><?php endforeach; ?></div>
+<?php foreach (array_slice($faqs, 0, 3, true) as $k => $c): ?><h2 style="font-size:1.1rem" class="mt-16"><?= e($c['name']) ?></h2><?= faq_list(array_map(fn($f) => [$f[0], rich($f[1])], $c['q']), 'wh-' . $k) ?><?php endforeach; ?>
+<div class="flex gap-8 mt-24"><button class="btn btn-primary" data-rihana-launch="">Ask Rihana</button><a class="btn" href="<?= url('/support/new') ?>">Contact support</a></div>

@@ -1,0 +1,3 @@
+<?= notice('info', '<p>Tick "Compare" on up to three eSIM plans, then open the comparison. <a href="' . url('/compare') . '">Open the comparison table</a>.</p>') ?>
+<div class="grid g-4 mt-16"><?php foreach (array_slice(db()->esimPlans(), 0, 8) as $p) echo esim_card($p); ?></div>
+<div class="compare-bar" data-compare-bar hidden style="position:sticky;bottom:80px;margin-top:16px;z-index:20"><div class="card card-pad flex items-center justify-between" style="box-shadow:var(--sh-lg)"><span><strong data-compare-n>0</strong> plans selected</span><a class="btn btn-primary btn-sm" href="<?= url('/compare') ?>">Compare plans</a></div></div>

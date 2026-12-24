@@ -1,0 +1,3 @@
+<div class="card card-pad-lg" style="max-width:640px"><div class="flex items-center gap-16"><span class="avatar" style="width:64px;height:64px;font-size:1.3rem">SR</span><div><h2 style="font-size:1.2rem;margin:0">Sofia Rossi</h2><p class="small muted mb-0">Merchant success team</p></div></div>
+<p class="mt-16">Your account manager helps with pricing, new markets and integration questions. Verified contact details will be shown here once assigned.</p>
+<form data-validate data-reset data-endpoint="notifications.send.manager" data-success="Message sent to your account manager."><?= field('msg', 'Send a message', 'textarea', ['required' => true, 'minlength' => 10]) ?><button class="btn btn-primary mt-8" type="submit">Send</button></form></div>

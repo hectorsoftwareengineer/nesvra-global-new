@@ -1,0 +1,5 @@
+<?php $deps = db()->dataset('departments')['rows']; ?>
+<div class="grid g-2"><?php foreach ($deps as $d): $pct = min(100, round($d['spent'] / max(1, $d['budget']) * 100)); ?>
+<div class="card card-pad"><div class="flex justify-between items-center"><h2 style="font-size:1.05rem;margin:0"><?= e($d['name']) ?></h2><span class="mono xs"><?= e($d['cost_centre']) ?></span></div><div class="flex justify-between small mt-8"><span><?= money($d['spent']) ?> spent</span><span><?= money($d['budget']) ?> budget</span></div><div class="progress mt-8"><span style="width:<?= $pct ?>%<?= $pct > 90 ? ';background:var(--pink)' : '' ?>"></span></div>
+<div class="flex gap-8 mt-16 wrap"><label class="sr-only" for="bud-<?= e($d['id']) ?>">New monthly budget for <?= e($d['name']) ?></label><input class="input" id="bud-<?= e($d['id']) ?>" type="number" min="0" value="<?= (int) $d['budget'] ?>" style="max-width:160px"><button class="btn btn-sm" data-confirm="Change the <?= e($d['name']) ?> budget?" data-confirm-body="Budget changes may need approval and are recorded in the audit history.">Update budget</button></div></div>
+<?php endforeach; ?></div>

@@ -1,0 +1,9 @@
+<?php $ref = preg_replace('/[^A-Z0-9\-]/', '', strtoupper($params['ref'] ?? '')); ?>
+<?= page_hero('Order ' . $ref, 'Status, items and next steps for this order.', [['Track an order', url('/track-order')], [$ref]]) ?>
+<section class="section-sm"><div class="container grid g-2 items-start" style="gap:28px">
+  <div class="card card-pad-lg" data-order-confirm="<?= e($ref) ?>"><div class="flex items-center gap-12 mb-16"><span class="icon-bubble ib-purple"><?= icon('file-list-3-line') ?></span><div><h2 style="font-size:1.2rem;margin:0">Order details</h2><span class="small muted">Reference <span class="mono"><?= e($ref) ?></span> · payment method <span data-order-method>-</span></span></div></div>
+    <div data-order-items></div>
+    <div class="flex wrap gap-8 mt-16"><a class="btn btn-sm btn-primary" href="<?= url('/checkout') ?>" data-order-retry hidden><?= icon('refresh-line') ?>Try payment again</a><a class="btn btn-sm" href="<?= url('/orders/' . $ref . '/receipt') ?>"><?= icon('receipt-line') ?>Receipt</a><a class="btn btn-sm" href="<?= url('/orders/' . $ref . '/delivery') ?>"><?= icon('key-2-line') ?>Codes and delivery</a><a class="btn btn-sm" href="<?= url('/support/new', ['order' => $ref]) ?>"><?= icon('customer-service-2-line') ?>Get help</a></div></div>
+  <div class="card card-pad"><h2 style="font-size:1.1rem">What happens next</h2><ul class="timeline mt-16" data-order-timeline><li class="is-done">Order created<time data-local-date></time></li><li class="is-current">Payment confirmation<time>Confirmed by the payment provider, never by your browser</time></li><li>Fulfilment<time>Sent to the supplier or delivered from managed inventory</time></li><li>Delivered<time>Codes appear in your account and email</time></li></ul>
+  <?= notice('info', '<p>Codes and eSIM details are released only after your payment is confirmed. If a payment did not complete, nothing was charged and you can try again from this page.</p>') ?></div>
+</div></section>

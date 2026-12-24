@@ -1,0 +1,530 @@
+/* ============================================================================
+   NESVRA Dashboard Unified Table System (app/dashboard/assets/tables.css)
+   Single source of truth for EVERY table across all 30+ dashboard pages:
+   - Desktop table chrome, search/filter toolbar, status pills row
+   - Consistent pagination (.nv-tablefoot, .nv-pager, .nv-pg)
+   - Signature .nv-rcp-btn ("View receipt" pill with icon)
+   - Mobile Key-Value Cards (<= 760px) using automatic data-label attributes
+   ============================================================================ */
+
+/* Table Toolbar & Filter Pills */
+.nv-tablehead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 18px 22px 12px;
+}
+
+.nv-tablehead__right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.nv-tablehead__search {
+  flex: 0 1 240px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--nv-card-2);
+  border: 1px solid var(--nv-line);
+}
+
+.nv-tablehead__search input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: 13px;
+  color: var(--nv-ink);
+  outline: none;
+}
+
+.nv-ord-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0 22px 14px;
+  border-bottom: 1px solid var(--nv-line);
+}
+.nv-ord-pills::-webkit-scrollbar {
+  display: none;
+}
+
+/* Base Table */
+.nv-table-wrap {
+  margin-top: 4px;
+  overflow-x: auto;
+}
+
+.nv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.nv-table th {
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nv-muted);
+  white-space: nowrap;
+  border-bottom: 1px solid var(--nv-line);
+}
+
+.nv-table td {
+  padding: var(--nv-row-pad) 16px;
+  border-bottom: 1px solid var(--nv-line);
+  vertical-align: middle;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.nv-table th:first-child,
+.nv-table td:first-child {
+  padding-left: 22px;
+}
+.nv-table th:last-child,
+.nv-table td:last-child {
+  padding-right: 22px;
+}
+.nv-table tr:last-child td {
+  border-bottom: 0;
+}
+.nv-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+.nv-table tbody tr.is-click {
+  cursor: pointer;
+}
+.nv-table tbody tr.is-click:hover td,
+.nv-table tbody tr:hover td {
+  background: var(--nv-card-2);
+}
+.nv-table .r,
+.nv-table .is-right,
+.nv-table th.is-right,
+.nv-table td.is-right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.nv-table td.is-right small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--nv-muted);
+  font-weight: 500;
+}
+.nv-table .mono {
+  font-family: var(--nv-mono);
+  font-size: 12.5px;
+}
+
+/* Table Row Content Helpers */
+.nv-ord-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.nv-ord-ico {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  flex: none;
+}
+.nv-ord-ico svg {
+  width: 17px;
+  height: 17px;
+}
+.nv-ord-copy {
+  min-width: 0;
+}
+.nv-ord-copy b {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--nv-ink);
+}
+.nv-table tbody tr:hover .nv-ord-copy b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+}
+.nv-ord-recip {
+  font-size: 13px;
+  color: var(--nv-muted);
+}
+.nv-ord-spent-line {
+  margin: 2px 4px 0;
+  font-size: 12.5px;
+  color: var(--nv-muted);
+}
+.nv-ord-spent-line b {
+  color: var(--nv-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Brand Square & Masked Code Chip */
+.nv-brand-sq {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  padding: 8px;
+  flex: none;
+}
+.nv-brand-sq img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+.nv-code-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 6px 0 11px;
+  border-radius: 9px;
+  background: var(--nv-card-2);
+  border: 1px solid var(--nv-line);
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease;
+}
+.nv-code-chip.is-open {
+  background: rgba(255, 138, 0, 0.1);
+  border-color: rgba(255, 138, 0, 0.35);
+}
+.nv-code-chip code {
+  font-family: var(--nv-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--nv-ink);
+}
+.nv-code-btn {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--nv-muted);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+.nv-code-btn:hover {
+  background: var(--nv-well);
+  color: var(--nv-ink);
+}
+
+/* Signature Global View Receipt Button */
+.nv-rcp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px 0 9px;
+  border-radius: 999px;
+  background: rgba(6, 27, 82, 0.06);
+  border: 1px solid rgba(6, 27, 82, 0.16);
+  color: #061b52;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.16s var(--nv-ease),
+    box-shadow 0.18s ease;
+}
+.nv-rcp-btn__ico {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(255, 138, 0, 0.16);
+  color: #d96b00;
+  flex: none;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+.nv-rcp-btn:hover {
+  background: #061b52;
+  border-color: #061b52;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px -6px rgba(6, 27, 82, 0.45);
+}
+.nv-rcp-btn:hover .nv-rcp-btn__ico {
+  background: #ff8a00;
+  color: #ffffff;
+}
+html[data-theme="dark"] .nv-rcp-btn {
+  background: rgba(43, 91, 255, 0.14);
+  border-color: rgba(147, 197, 253, 0.25);
+  color: #e0ecff;
+}
+html[data-theme="dark"] .nv-rcp-btn__ico {
+  background: rgba(255, 138, 0, 0.22);
+  color: #ffb04d;
+}
+html[data-theme="dark"] .nv-rcp-btn:hover {
+  background: #2b5bff;
+  border-color: #2b5bff;
+  color: #ffffff;
+}
+
+/* Pagination Footer */
+.nv-tablefoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 22px 16px;
+  border-top: 1px solid var(--nv-line);
+  font-size: 12.5px;
+  color: var(--nv-muted);
+}
+.nv-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  margin-top: 6px;
+  border-top: 1px solid var(--nv-line);
+}
+.nv-pager[hidden],
+.nv-pg-hide {
+  display: none !important;
+}
+.nv-pager__info {
+  font-size: 13px;
+  color: var(--nv-muted);
+}
+.nv-pager__info b {
+  color: var(--nv-ink);
+  font-weight: 600;
+}
+.nv-pager__btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.nv-pg {
+  display: inline-grid;
+  place-items: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--nv-card-2);
+  color: var(--nv-ink);
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+.nv-pg:hover:not(:disabled) {
+  background: var(--nv-well);
+}
+.nv-pg.is-active {
+  background: var(--nv-brand-blue);
+  color: #ffffff;
+}
+.nv-pg:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ============================================================================
+   UNIFIED MOBILE KEY-VALUE CARDS (<= 760px)
+   Applies consistently to every .nv-table--cards across the dashboard.
+   dashboard.js stamps data-label from <thead><th> onto every cell.
+   ============================================================================ */
+@media (max-width: 760px) {
+  .nv-tablehead {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 14px 16px 12px;
+  }
+  .nv-tablehead .nv-mkt-search {
+    flex: 0 0 auto !important;
+    height: 40px !important;
+    max-width: 100% !important;
+    width: 100%;
+  }
+  .nv-tablehead .nv-tablehead__search {
+    flex: 0 0 auto;
+    height: 40px;
+    width: 100%;
+  }
+  .nv-tablehead__right {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .nv-ord-pills {
+    padding: 0 16px 12px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nv-table-wrap {
+    margin-top: 0;
+    overflow-x: visible;
+  }
+
+  .nv-table--cards,
+  .nv-table--cards tbody {
+    display: block;
+    width: 100%;
+  }
+  .nv-table--cards thead {
+    display: none;
+  }
+  .nv-table--cards tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    background: var(--nv-surface);
+  }
+  .nv-table--cards tr {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border-radius: 14px;
+    background: var(--nv-card);
+    border: 1px solid var(--nv-line-2);
+    box-shadow: 0 2px 8px -4px rgba(15, 23, 42, 0.08);
+    overflow: hidden;
+    padding: 0;
+  }
+  .nv-table--cards tr.nv-pg-hide {
+    display: none !important;
+  }
+  .nv-table--cards tbody tr:hover td {
+    background: transparent;
+  }
+  .nv-table--cards tbody tr:hover td:first-child {
+    background: var(--nv-card-2);
+  }
+
+  .nv-table--cards td,
+  .nv-table--cards td[data-hide-phone] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 9px 14px !important;
+    border: 0;
+    border-bottom: 1px dashed var(--nv-line);
+    white-space: normal;
+    text-align: right;
+    font-size: 13px;
+    box-sizing: border-box;
+  }
+  .nv-table--cards td:first-child {
+    display: block;
+    padding: 13px 14px !important;
+    background: var(--nv-card-2);
+    border-bottom: 1px solid var(--nv-line);
+    text-align: left !important;
+  }
+  .nv-table--cards td:first-child::before {
+    display: none;
+    content: none;
+  }
+  .nv-table--cards td:not(:first-child)::before {
+    content: attr(data-label);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--nv-muted);
+    text-align: left;
+    flex: 0 0 auto;
+    margin-right: 8px;
+  }
+  .nv-table--cards td:not(:first-child)[data-label=""]::before {
+    display: none;
+    content: none;
+  }
+  .nv-table--cards td:not(:first-child)[data-label=""] {
+    justify-content: flex-end;
+  }
+  .nv-table--cards td:last-child {
+    border-bottom: 0;
+    padding: 11px 14px !important;
+  }
+  .nv-table--cards .nv-ord-cell {
+    align-items: flex-start;
+  }
+  .nv-table--cards .nv-ord-copy b {
+    white-space: normal;
+    word-break: break-word;
+  }
+  .nv-table--cards .nv-ord-copy span {
+    word-break: break-word;
+  }
+  .nv-table--cards td.is-right small,
+  .nv-table--cards td.r small {
+    display: block;
+    font-size: 11.5px;
+    color: var(--nv-muted);
+  }
+  .nv-table--cards .nv-sn-actions,
+  .nv-table--cards .nv-sch-acts,
+  .nv-table--cards .nv-gc-actions {
+    flex-wrap: wrap !important;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .nv-table--cards .nv-code-chip {
+    max-width: 100%;
+  }
+
+  .nv-tablefoot {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .nv-pager {
+    justify-content: center;
+    text-align: center;
+  }
+  .nv-pager__info {
+    width: 100%;
+  }
+  .nv-pager__btns {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}

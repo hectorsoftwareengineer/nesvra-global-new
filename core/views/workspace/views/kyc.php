@@ -1,0 +1,11 @@
+<div class="grid items-start" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px">
+<div class="card card-pad-lg"><ol class="stepper"><li class="is-done">Contact details</li><li class="is-current">Identity document</li><li>Selfie</li><li>Review</li></ol>
+<form data-validate data-endpoint="kyc.submit" data-success="Documents submitted. We will email you when the review is complete."><div data-fail-panel hidden class="mb-16"></div>
+  <?= field('doc_type', 'Document type', 'select', ['required' => true, 'options' => ['' => 'Choose', 'Passport', 'National ID card', 'Driving licence']]) ?>
+  <div class="field mt-16"><span class="label">Front of document</span><label class="dropzone mt-8" for="kyc-f"><?= icon('upload-cloud-2-line') ?> Choose a file (JPG, PNG or PDF)<input class="sr-only" type="file" id="kyc-f" accept=".jpg,.jpeg,.png,.pdf" data-file-preview="kyc-fp"></label><div id="kyc-fp"></div></div>
+  <div class="field mt-16"><span class="label">Selfie</span><label class="dropzone mt-8" for="kyc-s"><?= icon('camera-line') ?> Take or choose a photo<input class="sr-only" type="file" id="kyc-s" accept="image/*" capture="user" data-file-preview="kyc-sp"></label><div id="kyc-sp"></div></div>
+  <div class="field mt-16"><label class="check" for="kyc-c"><input type="checkbox" id="kyc-c" required>I agree that my documents are checked by NESVRA and its verification partner as described in the Privacy Policy.</label></div>
+  <button class="btn btn-primary mt-16" type="submit">Submit for review</button></form></div>
+<div class="card card-pad"><h2 style="font-size:1.05rem">Status</h2><div class="list-row"><?= icon('checkbox-circle-fill') ?><span class="grow small">Email verified</span><?= badge('Verified') ?></div><div class="list-row"><?= icon('checkbox-circle-fill') ?><span class="grow small">Phone verified</span><?= badge('Verified') ?></div><div class="list-row"><?= icon('time-line') ?><span class="grow small">Identity document</span><?= badge('Not started') ?></div>
+<h3 class="mt-16" style="font-size:.95rem">Submitted documents</h3><?= empty_state('No documents yet', 'Documents you submit appear here with their review status.', 'file-shield-2-line') ?></div></div>
+<style>@media (max-width:1020px){.ws-content .grid[style*="1.3fr"]{grid-template-columns:1fr!important}}</style>

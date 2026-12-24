@@ -1,0 +1,5 @@
+<?= page_hero('Product guides', 'Short guides for the most common tasks.', [['Guides']], 'digital') ?>
+<section class="section-sm"><div class="container grid g-3">
+<?php foreach ([['/guides/redeem-gift-card', 'Redeem a gift card', 'gift-2-line'], ['/guides/gaming-regions', 'Gaming regions', 'gamepad-line'], ['/guides/activate-digital-product', 'Activate a digital product', 'key-2-line'], ['/esim/installation', 'Install an eSIM', 'sim-card-2-line'], ['/help/recharge-recipient', 'Recharge recipient details', 'smartphone-line'], ['/bills/help', 'Pay a bill', 'bill-line'], ['/gift-cards/delivery-and-refunds', 'Gift card delivery and refunds', 'mail-send-line'], ['/travel/help', 'Travel booking help', 'plane-line'], ['/guides/countries', 'Country guides', 'earth-line']] as $g): ?>
+  <a class="card card-hover card-pad flex items-center gap-12" href="<?= url($g[0]) ?>" style="color:inherit;text-decoration:none"><span class="icon-bubble ib-cyan"><?= icon($g[2]) ?></span><strong><?= e($g[1]) ?></strong></a>
+<?php endforeach; ?></div></section>

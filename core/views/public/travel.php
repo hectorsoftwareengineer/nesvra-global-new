@@ -1,0 +1,12 @@
+<section class="hero" style="background:radial-gradient(900px 500px at 85% 0,rgba(32,188,235,.3),transparent 60%),radial-gradient(800px 500px at 0 100%,rgba(255,138,61,.2),transparent 60%),#F3FAFE"><div class="container">
+  <?= breadcrumbs([['Travel']]) ?><h1>Plan the whole trip</h1><p class="lead maxw-760">Search flights and hotels, then add an eSIM and travel gift cards. Fares and rates are confirmed before you pay, and nothing is booked until you confirm.</p>
+  <div class="grid g-2 mt-24 items-start"><div class="card card-pad-lg"><h2 style="font-size:1.2rem"><?= icon('plane-line') ?> Flights</h2><?php partial('flight-form', []); ?></div><div class="card card-pad-lg"><h2 style="font-size:1.2rem"><?= icon('hotel-line') ?> Hotels</h2><?php partial('hotel-form', []); ?></div></div>
+</div></section>
+<section class="section-sm section-white"><div class="container grid g-3">
+  <a class="card card-hover" href="<?= url('/esim') ?>" style="overflow:hidden;color:inherit;text-decoration:none"><div class="p-art bg-esim" style="aspect-ratio:auto;min-height:120px"><span class="p-brand">Travel eSIM</span><?= icon('sim-card-2-line', 'p-art-icon') ?></div><div class="card-body">Data for your destination before you land.</div></a>
+  <a class="card card-hover" href="<?= url('/gift-cards/travel') ?>" style="overflow:hidden;color:inherit;text-decoration:none"><div class="p-art bg-travel" style="aspect-ratio:auto;min-height:120px"><span class="p-brand">Travel gift cards</span><?= icon('gift-2-line', 'p-art-icon') ?></div><div class="card-body">Gift a trip, a stay or a ride.</div></a>
+  <a class="card card-hover" href="<?= url('/travel/help') ?>" style="overflow:hidden;color:inherit;text-decoration:none"><div class="p-art bg-navy" style="aspect-ratio:auto;min-height:120px"><span class="p-brand">Travel help</span><?= icon('question-line', 'p-art-icon') ?></div><div class="card-body">How booking, changes and refunds will work.</div></a>
+</div></section>
+<section class="section-sm"><div class="container"><div class="media-frame"><img src="<?= e(asset('img/media/travel-flight.webp')) ?>" alt="An aircraft above the clouds" loading="lazy" style="max-height:340px;width:100%"></div>
+<?= notice('info', '<p><strong>How travel booking works.</strong> We re-check every fare and room rate before you pay, travel bookings use their own secure checkout, and your e-ticket or voucher is issued only after the airline or property confirms.</p>', 'information-line') ?></div></section>
+<?php partial('sales-sections', ['key' => 'travel']); ?>

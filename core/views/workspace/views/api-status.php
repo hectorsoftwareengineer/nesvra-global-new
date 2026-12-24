@@ -1,0 +1,4 @@
+<?php $http = cfg('api.adapter') === 'http' && cfg('api.base_url'); ?>
+<p class="muted">Status of each part of the NESVRA API. Subscribe to incident updates from the public <a href="<?= url('/status') ?>">status page</a>.</p>
+<div class="card mt-16"><?php foreach ([['Authentication', 'shield-keyhole-line'], ['Catalogue', 'store-3-line'], ['Orders', 'file-list-3-line'], ['Webhooks delivery', 'webhook-line'], ['Sandbox', 'flask-line']] as $c): ?><div class="list-row" style="padding:14px 18px"><span class="icon-bubble ib-navy" style="width:34px;height:34px"><?= icon($c[1]) ?></span><span class="grow bold small"><?= e($c[0]) ?></span><?= badge($c[0] === 'Sandbox' ? 'Available' : ($http ? 'Operational' : 'Sandbox only')) ?></div><?php endforeach; ?></div>
+<p class="xs muted mt-16">Production traffic is accepted once your application has been approved for production access.</p>

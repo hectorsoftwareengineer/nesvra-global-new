@@ -1,0 +1,7 @@
+<?php $submit = !empty($submit); ?>
+<?= page_hero($submit ? 'Media submission' : 'Media enquiries', $submit ? 'Tell us about coverage you published, request an interview or ask for a correction.' : 'For journalists and media organisations.', [['Newsroom', url('/newsroom')], [$submit ? 'Submit' : 'Media enquiries']]) ?>
+<section class="section-sm"><div class="container-narrow"><form class="card card-pad-lg" data-validate data-reset data-endpoint="support.tickets.create.press" data-success="Thank you. Your message has been sent to the press team.">
+  <div class="form-grid"><?= field('name', 'Your name', 'text', ['required' => true]) ?><?= field('outlet', 'Publication or organisation', 'text', ['required' => true]) ?><?= field('email', 'Email', 'email', ['required' => true]) ?><?= field('deadline', 'Deadline', 'date', []) ?>
+  <?= field('type', 'Request type', 'select', ['required' => true, 'options' => $submit ? ['' => 'Choose', 'coverage' => 'Published coverage', 'correction' => 'Correction request', 'interview' => 'Interview request'] : ['' => 'Choose', 'comment' => 'Comment or statement', 'interview' => 'Interview', 'assets' => 'Images or logos', 'other' => 'Other']]) ?><?= field('link', 'Link (if published)', 'url', ['placeholder' => 'https://']) ?>
+  <?= field('message', 'Details', 'textarea', ['required' => true, 'minlength' => 20, 'full' => true]) ?></div>
+  <button class="btn btn-primary mt-16" type="submit">Send</button></form></div></section>

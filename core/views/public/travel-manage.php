@@ -1,0 +1,7 @@
+<?php $ref = preg_replace('/[^A-Z0-9\-]/', '', strtoupper($params['ref'] ?? '')); $isF = $kind === 'flight'; ?>
+<?= page_hero('Manage booking ' . $ref, 'View details, request a change or cancellation, and track refunds.', [['Travel', url('/travel')], ['Manage']], 'travel') ?>
+<section class="section-sm"><div class="container grid g-2 items-start" style="gap:32px">
+  <div class="card card-pad-lg"><dl class="kv"><dt>Reference</dt><dd class="mono"><?= e($ref) ?></dd><dt>Type</dt><dd><?= $isF ? 'Flight' : 'Hotel' ?></dd><dt>Status</dt><dd><?= badge('Awaiting confirmation') ?></dd><dt>Airline or property reference</dt><dd>Issued on confirmation</dd></dl>
+  <div class="flex wrap gap-8 mt-16"><?php if ($isF): ?><a class="btn" href="<?= url('/flights/manage/' . $ref . '/change') ?>">Change or cancel</a><?php else: ?><button class="btn" data-confirm="Cancel this hotel booking?" data-confirm-endpoint="travel.hotels.book.cancel" data-confirm-body="We check the room's cancellation policy and show any charge before anything is cancelled.">Cancel booking</button><?php endif; ?><button class="btn" data-secure-action="travel.flights.book.documents"><?= icon('download-2-line') ?>Download <?= $isF ? 'e-ticket' : 'voucher' ?></button></div></div>
+  <div class="card card-pad"><h2 style="font-size:1.1rem">Refund tracking</h2><?= empty_state('No refund requests', 'Refund requests and their status appear here.', 'refund-2-line') ?></div>
+</div></section>
