@@ -130,11 +130,14 @@ $wbFmtShort = static function (array $w): string {
     return $sym . number_format((float) $w['amount'], $dec);
 };
 
-$wbStatusText = static function (array $w): string {
+$wbStatusText = static function (array $w) use ($wbModeUse): string {
     $pend = (float) ($w['pending'] ?? 0);
     $resv = (float) ($w['reserved'] ?? 0);
     $dec = (int) ($w['decimals'] ?? 2);
     $sym = (string) ($w['symbol'] ?? '$');
+    if ($wbModeUse === 'hero') {
+        return 'Pending ' . $sym . number_format($pend, $dec) . ' · Reserved ' . $sym . number_format($resv, $dec);
+    }
     if ($pend <= 0 && $resv <= 0) {
         return 'Available balance';
     }
@@ -581,13 +584,16 @@ $GLOBALS['__nv_wb_css_done'] = true;
             btn.dataset.name = w.name || w.code;
             btn.dataset.symbol = w.symbol || '$';
             btn.dataset.decimals = String(w.decimals != null ? w.decimals : 2);
-            btn.dataset.amt = (w.symbol || '$').trim() + ' ' + Number(w.amount || 0).toLocaleString(undefined, { minimumFractionDigits: w.decimals || 2, maximumFractionDigits: w.decimals || 2 });
-            btn.dataset.sub = 'Available balance';
+            var dec = w.decimals != null ? w.decimals : 2;
+            var sym = w.symbol || '$';
+            var zeroVal = sym + (0).toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec });
+            btn.dataset.amt = sym.trim() + ' ' + Number(w.amount || 0).toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec });
+            btn.dataset.sub = root.querySelector('.wb-card--hero') ? ('Pending ' + zeroVal + ' · Reserved ' + zeroVal) : 'Available balance';
             btn.dataset.rawAvail = String(w.amount || 0);
             btn.dataset.rawPending = '0';
             btn.dataset.rawReserved = '0';
             btn.dataset.rate = String(w.rate || 1);
-            var shortVal = (w.symbol || '$') + Number(w.amount || 0).toLocaleString(undefined, { minimumFractionDigits: w.decimals || 2, maximumFractionDigits: w.decimals || 2 });
+            var shortVal = sym + Number(w.amount || 0).toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec });
             btn.innerHTML = '<span class="wb-pill__flag">' + (w.flagSvg || '') + '</span><span class="wb-pill__copy"><b>' + w.code + '</b><span>' + shortVal + '</span></span>';
             btn.addEventListener('click', function () {
                 var i = rows.indexOf(btn);

@@ -15,8 +15,14 @@
  *   $nvRcpLogo    = '../../assets/img/brand/nesvra-logo.png';
  *   $nvRcpFavicon = '../../assets/img/brand/nesvra-favicon.png';
  */
-$nvRcpLogo    = $nvRcpLogo    ?? '../../assets/img/brand/nesvra-logo.png';
-$nvRcpFavicon = $nvRcpFavicon ?? '../../assets/img/brand/nesvra-favicon.png';
+if (defined('NV_RECEIPT_MODAL_RENDERED')) {
+    return;
+}
+define('NV_RECEIPT_MODAL_RENDERED', true);
+
+$nvRcpLogo         = $nvRcpLogo    ?? '../../assets/img/brand/nesvra-logo.png';
+$nvRcpFavicon      = $nvRcpFavicon ?? '../../assets/img/brand/nesvra-favicon.png';
+$nvRcpDefaultBilled = (string) ($nvUser['name'] ?? 'Ada Okafor');
 $nvRcpE = static fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 ?>
 <style>
@@ -222,7 +228,7 @@ $nvRcpE = static fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
         set('nv-rm-date', d.date || '');
         set('nv-rm-ref', d.ref || '');
         set('nv-rm-item', d.item || '');
-        set('nv-rm-billed', d.billedTo || 'Ada Okafor');
+        set('nv-rm-billed', d.billedTo || DEFAULT_BILLED);
         set('nv-rm-sub', d.localSub || d.localTotal || '');
         set('nv-rm-order', d.order || '');
         set('nv-rm-method', d.method || '');
@@ -282,10 +288,29 @@ $nvRcpE = static fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
         rcpObs.observe(document.body, { childList: true, subtree: true });
     }
 
+    const DEFAULT_BILLED = <?= json_encode($nvRcpDefaultBilled, JSON_HEX_TAG) ?>;
+
     document.addEventListener('click', (e) => {
         const b = e.target.closest('[data-rcp-open]');
-        if (!b || !b.dataset.rcpOpen) return;
-        try { window.nvOpenReceipt(JSON.parse(b.dataset.rcpOpen)); } catch (err) {}
+        if (!b) return;
+        const raw = (b.dataset.rcpOpen || '').trim();
+        if (raw && raw.startsWith('{')) {
+            try { window.nvOpenReceipt(JSON.parse(raw)); } catch (err) {}
+            return;
+        }
+        const total = b.dataset.rcpTotal || (b.dataset.rcpUsd ? '$' + Number(b.dataset.rcpUsd).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '');
+        window.nvOpenReceipt({
+            inv: b.dataset.rcpInv || b.dataset.rcpId || '',
+            order: b.dataset.rcpOrder || b.dataset.rcpId || '',
+            ref: b.dataset.rcpRef || '',
+            item: b.dataset.rcpItem || '',
+            date: b.dataset.rcpDate || '',
+            method: b.dataset.rcpMethod || '',
+            localSub: b.dataset.rcpSub || total,
+            localFee: b.dataset.rcpFee || '$0.00',
+            localTotal: total,
+            billedTo: b.dataset.rcpBilled || b.dataset.rcpRecipient || DEFAULT_BILLED,
+        });
     });
 
     /* ---------- PNG export: the receipt only, no extra space ---------- */
@@ -357,7 +382,7 @@ $nvRcpE = static fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
         dash(282);
 
         const rows = [
-            ['ITEM', d.item], ['BILLED TO', d.billedTo || 'Ada Okafor'], ['INVOICE', d.inv], ['ORDER REF', d.order],
+            ['ITEM', d.item], ['BILLED TO', d.billedTo || DEFAULT_BILLED], ['INVOICE', d.inv], ['ORDER REF', d.order],
             ['TRANSACTION', d.ref], ['METHOD', d.method], ['SUBTOTAL', d.localSub || d.localTotal], ['FEE', d.localFee || '$0.00'],
         ];
         let y = 312;

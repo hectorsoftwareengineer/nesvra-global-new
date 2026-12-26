@@ -124,23 +124,7 @@ $initPtsUsd     = $initPoints / 100;
 .nv-cart-price b { display: block; font-size: 15px; font-weight: 700; color: var(--nv-ink); font-variant-numeric: tabular-nums; }
 .nv-cart-price small { display: block; font-family: var(--nv-mono); font-size: 11.5px; color: var(--nv-muted); margin-top: 2px; }
 
-.nv-rcg-navy {
-	position: relative;
-	overflow: hidden;
-	border-radius: 22px;
-	padding: 24px;
-	background:
-		radial-gradient(85% 85% at 95% 5%, rgba(255, 138, 0, 0.25) 0%, transparent 60%),
-		linear-gradient(145deg, #061B52 0%, #0A2875 100%);
-	color: #FFFFFF;
-	box-shadow: 0 20px 44px -24px rgba(6, 27, 82, 0.55);
-}
-.nv-rcg-navy__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
-.nv-rcg-navy__tag { font-family: var(--nv-mono); font-size: 10.5px; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.14); color: rgba(255,255,255,0.9); }
-.nv-rcg-navy__hero { margin-bottom: 16px; }
-.nv-rcg-navy__hero small { display: block; font-size: 12px; color: rgba(255,255,255,0.72); }
-.nv-rcg-navy__hero b { display: block; font-size: 32px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; margin-top: 4px; font-variant-numeric: tabular-nums; }
-.nv-rcg-navy__subusd { display: block; margin-top: 4px; font-family: var(--nv-mono); font-size: 12px; color: rgba(255,255,255,0.75); }
+.nv-rcg-navy__subusd { display: block; margin-top: 4px; font-family: var(--nv-mono); font-size: 12px; color: var(--nv-muted); }
 
 .nv-cart-promo { display: flex; gap: 8px; margin-bottom: 12px; }
 .nv-cart-promo input {
@@ -149,32 +133,32 @@ $initPtsUsd     = $initPoints / 100;
 	height: 40px;
 	padding: 0 12px;
 	border-radius: 11px;
-	border: 1px solid rgba(255,255,255,0.22);
-	background: rgba(255,255,255,0.1);
-	color: #FFFFFF;
+	border: 1.5px solid var(--nv-line-2);
+	background: var(--nv-card-2);
+	color: var(--nv-ink);
 	font-family: var(--nv-mono);
 	font-size: 12.5px;
 	font-weight: 600;
 	text-transform: uppercase;
 	outline: none;
 }
-.nv-cart-promo input::placeholder { color: rgba(255,255,255,0.55); text-transform: none; font-weight: 400; }
-.nv-cart-promo input:focus { border-color: #FF8A00; background: rgba(255,255,255,0.15); }
+.nv-cart-promo input::placeholder { color: var(--nv-muted); text-transform: none; font-weight: 400; }
+.nv-cart-promo input:focus { border-color: #2B5BFF; background: #FFFFFF; }
 .nv-cart-promo button {
 	height: 40px;
 	padding: 0 16px;
 	border-radius: 11px;
-	background: rgba(255,255,255,0.18);
+	background: #061B52;
 	color: #FFFFFF;
 	font-size: 12.5px;
 	font-weight: 600;
 	white-space: nowrap;
 	transition: background-color .16s ease;
 }
-.nv-cart-promo button:hover { background: rgba(255,255,255,0.28); }
-.nv-cart-promo-msg { font-size: 12px; margin: -4px 0 12px; color: #FDBA74; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.nv-cart-promo-msg.is-ok { color: #86EFAC; }
-.nv-cart-promo-msg button { color: rgba(255,255,255,0.8); font-size: 11.5px; text-decoration: underline; }
+.nv-cart-promo button:hover { background: #2B5BFF; }
+.nv-cart-promo-msg { font-size: 12px; margin: -4px 0 12px; color: #B85D00; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.nv-cart-promo-msg.is-ok { color: #0A8F5E; }
+.nv-cart-promo-msg button { color: var(--nv-ink-2); font-size: 11.5px; text-decoration: underline; }
 
 .nv-cart-pts {
 	display: flex;
@@ -182,19 +166,15 @@ $initPtsUsd     = $initPoints / 100;
 	gap: 10px;
 	padding: 11px 12px;
 	border-radius: 12px;
-	background: rgba(255,255,255,0.09);
-	border: 1px solid rgba(255,255,255,0.14);
+	background: var(--nv-card-2);
+	border: 1px solid var(--nv-line);
+	color: var(--nv-ink);
 	margin-bottom: 16px;
 	cursor: pointer;
 	font-size: 12.5px;
 	line-height: 1.35;
 }
 .nv-cart-pts input { width: 16px; height: 16px; margin-top: 2px; accent-color: #FF8A00; cursor: pointer; flex: none; }
-
-.nv-rcg-navy__dl { display: flex; flex-direction: column; gap: 10px; padding: 14px 0; border-top: 1px solid rgba(255,255,255,0.14); border-bottom: 1px solid rgba(255,255,255,0.14); margin-bottom: 18px; font-size: 13px; }
-.nv-rcg-navy__dl > div { display: flex; justify-content: space-between; gap: 12px; }
-.nv-rcg-navy__dl span { color: rgba(255,255,255,0.72); }
-.nv-rcg-navy__dl b { color: #FFFFFF; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
 
 .nv-cart-empty {
 	text-align: center;

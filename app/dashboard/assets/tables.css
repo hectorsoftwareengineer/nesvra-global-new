@@ -72,6 +72,41 @@
   font-size: 13.5px;
 }
 
+/* Brand Icon + Product Name Row */
+.nv-ord-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  text-align: left;
+}
+
+.nv-ord-item__ico {
+  flex: 0 0 auto;
+}
+
+.nv-ord-item__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nv-ord-item__meta strong,
+.nv-ord-item__meta b {
+  display: block;
+  font-weight: 600;
+  color: var(--nv-ink);
+  line-height: 1.25;
+}
+
+.nv-ord-item__meta small {
+  display: block;
+  font-size: 12px;
+  color: var(--nv-muted);
+  line-height: 1.25;
+}
+
 .nv-table th {
   padding: 12px 16px;
   text-align: left;

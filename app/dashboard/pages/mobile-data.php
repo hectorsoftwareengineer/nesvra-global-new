@@ -108,27 +108,6 @@ $statusCls = static fn(string $s): string => match ($s) {
 .nv-md-b.is-active .nv-md-b__days { background: #2B5BFF; color: #FFFFFF; }
 .nv-md-b b { display: block; font-size: 14px; font-weight: 600; color: var(--nv-ink); margin-top: 2px; }
 .nv-md-b strong { font-family: var(--nv-mono); font-size: 14px; font-weight: 600; color: #FF8A00; }
-
-.nv-rcg-navy {
-	position: relative;
-	overflow: hidden;
-	border-radius: 22px;
-	padding: 24px;
-	background:
-		radial-gradient(85% 85% at 95% 5%, rgba(43, 91, 255, 0.28) 0%, transparent 60%),
-		linear-gradient(145deg, #061B52 0%, #0A2875 100%);
-	color: #FFFFFF;
-	box-shadow: 0 20px 44px -24px rgba(6, 27, 82, 0.55);
-}
-.nv-rcg-navy__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
-.nv-rcg-navy__tag { font-family: var(--nv-mono); font-size: 10.5px; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.14); color: rgba(255,255,255,0.9); }
-.nv-rcg-navy__hero { margin-bottom: 18px; }
-.nv-rcg-navy__hero small { display: block; font-size: 12px; color: rgba(255,255,255,0.72); }
-.nv-rcg-navy__hero b { display: block; font-size: 34px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; margin-top: 4px; font-variant-numeric: tabular-nums; }
-.nv-rcg-navy__dl { display: flex; flex-direction: column; gap: 10px; padding: 14px 0; border-top: 1px solid rgba(255,255,255,0.14); border-bottom: 1px solid rgba(255,255,255,0.14); margin-bottom: 18px; font-size: 13px; }
-.nv-rcg-navy__dl > div { display: flex; justify-content: space-between; gap: 12px; }
-.nv-rcg-navy__dl span { color: rgba(255,255,255,0.72); }
-.nv-rcg-navy__dl b { color: #FFFFFF; font-weight: 600; text-align: right; }
 </style>
 
 <div class="nv-ov" id="nv-md-page">

@@ -8,6 +8,7 @@
  */
 require_once __DIR__ . '/currency.php';
 require_once __DIR__ . '/notifications-data.php';
+require_once __DIR__ . '/brands.php';
 
 $nvWs = isset($nvWorkspace) && is_array($nvWorkspace) ? $nvWorkspace : [];
 $nvIsDefaultCustomer = !array_key_exists('nav', $nvWs);

@@ -602,4 +602,50 @@
 			obs.observe(tbody, { childList: true });
 		});
 	}
+
+	/* 9. Global Escape key closer for .nv-modal overlays */
+	document.addEventListener('keydown', (e) => {
+		if (e.key !== 'Escape') return;
+		document.querySelectorAll('.nv-modal:not([hidden])').forEach((m) => {
+			m.hidden = true;
+		});
+	});
+
+	/* 10. Global Toast Notification System (window.nvToast) */
+	window.nvToast = function (msg, tone) {
+		const text = String(msg || '').trim();
+		if (!text) return;
+		let stack = document.getElementById('nv-toasts');
+		if (!stack) {
+			stack = document.createElement('div');
+			stack.id = 'nv-toasts';
+			stack.className = 'nv-toasts';
+			stack.setAttribute('aria-live', 'polite');
+			document.body.appendChild(stack);
+		}
+		const kind = tone === 'bad' ? 'is-bad' : (tone === 'warn' ? 'is-warn' : 'is-good');
+		const icoSvg = kind === 'is-bad'
+			? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+			: (kind === 'is-warn'
+				? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="8" x2="12" y2="13"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+				: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>');
+		const el = document.createElement('div');
+		el.className = `nv-toast ${kind}`;
+		el.setAttribute('role', 'status');
+		const ico = document.createElement('span');
+		ico.className = 'nv-toast__ico';
+		ico.innerHTML = icoSvg;
+		const span = document.createElement('span');
+		span.textContent = text;
+		el.appendChild(ico);
+		el.appendChild(span);
+		stack.appendChild(el);
+		const close = () => {
+			if (el.classList.contains('is-out')) return;
+			el.classList.add('is-out');
+			setTimeout(() => el.remove(), 200);
+		};
+		el.addEventListener('click', close);
+		setTimeout(close, 3600);
+	};
 })();

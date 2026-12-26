@@ -27,6 +27,8 @@
         </div>
     </div>
 
+    <?php require_once __DIR__ . '/receipt-modal.php'; ?>
+
     <script src="<?= htmlspecialchars($nvAssetBase ?? 'assets/', ENT_QUOTES, 'UTF-8') ?>dashboard.js?v=<?= @filemtime(__DIR__ . '/../assets/dashboard.js') ?: 1 ?>" defer></script>
 </body>
 </html>

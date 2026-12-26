@@ -30,6 +30,29 @@ $statusCls = static fn(string $s): string => match ($s) {
     'Partial'   => 'is-warn',
     default     => 'is-bad',
 };
+
+$pastBatchItems = [
+    'BTH-3092' => [
+        ['phone' => '+234 803 551 0912', 'network' => 'MTN Nigeria', 'plan' => 'Airtime $10.00', 'usd' => 10.00, 'status' => 'Delivered', 'reason' => ''],
+        ['phone' => '+234 806 218 4401', 'network' => 'MTN Nigeria', 'plan' => 'Airtime $10.00', 'usd' => 10.00, 'status' => 'Delivered', 'reason' => ''],
+        ['phone' => '+234 802 908 4412', 'network' => 'Airtel NG',   'plan' => 'Airtime $10.00', 'usd' => 10.00, 'status' => 'Delivered', 'reason' => ''],
+    ],
+    'BTH-3081' => [
+        ['phone' => '+234 803 442 1188', 'network' => 'MTN Nigeria', 'plan' => 'Data 5GB',       'usd' => 7.00, 'status' => 'Delivered', 'reason' => ''],
+        ['phone' => '+234 805 710 9932', 'network' => 'Glo Nigeria', 'plan' => 'Data 5GB',       'usd' => 7.00, 'status' => 'Delivered', 'reason' => ''],
+        ['phone' => '+234 803 999 0014', 'network' => 'MTN Nigeria', 'plan' => 'Data 5GB',       'usd' => 7.00, 'status' => 'Failed',    'reason' => 'MTN NG carrier timeout (auto-refunded)'],
+        ['phone' => '+234 802 114 7802', 'network' => 'Airtel NG',   'plan' => 'Data 5GB',       'usd' => 7.00, 'status' => 'Delivered', 'reason' => ''],
+    ],
+    'BTH-3064' => [
+        ['phone' => '+233 24 890 1122',  'network' => 'MTN Ghana',   'plan' => 'Airtime $5.00',  'usd' => 5.00, 'status' => 'Delivered', 'reason' => ''],
+        ['phone' => '+233 55 412 8830',  'network' => 'Telecel GH',  'plan' => 'Airtime $5.00',  'usd' => 5.00, 'status' => 'Delivered', 'reason' => ''],
+    ],
+    'BTH-3048' => [
+        ['phone' => '+234 819 000 1122', 'network' => 'MTN Nigeria', 'plan' => 'Airtime $5.00',  'usd' => 5.00, 'status' => 'Failed',    'reason' => 'Carrier rejected inactive prefix (auto-refunded)'],
+        ['phone' => '+234 819 000 3344', 'network' => 'Airtel NG',   'plan' => 'Airtime $5.00',  'usd' => 5.00, 'status' => 'Failed',    'reason' => 'Carrier rejected inactive prefix (auto-refunded)'],
+    ],
+];
+$custWallets = array_values(array_filter(nv_get_wallets(), static fn($w) => (float) ($w['amount'] ?? 0) > 0));
 ?>
 <style>
 .nv-rcg-grid {
@@ -146,43 +169,7 @@ $statusCls = static fn(string $s): string => match ($s) {
 	outline: none;
 }
 .nv-blk-inp:focus { border-color: #2B5BFF; background: var(--nv-card); }
-
-.nv-rcg-navy {
-	position: relative;
-	overflow: hidden;
-	border-radius: 22px;
-	padding: 24px;
-	background:
-		radial-gradient(85% 85% at 95% 5%, rgba(255, 138, 0, 0.24) 0%, transparent 60%),
-		linear-gradient(145deg, #061B52 0%, #0A2875 100%);
-	color: #FFFFFF;
-	box-shadow: 0 20px 44px -24px rgba(6, 27, 82, 0.55);
-}
-.nv-rcg-navy__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
-.nv-rcg-navy__tag { font-family: var(--nv-mono); font-size: 10.5px; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.14); color: rgba(255,255,255,0.9); }
-.nv-rcg-navy__hero { margin-bottom: 18px; }
-.nv-rcg-navy__hero small { display: block; font-size: 12px; color: rgba(255,255,255,0.72); }
-.nv-rcg-navy__hero b { display: block; font-size: 34px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; margin-top: 4px; font-variant-numeric: tabular-nums; }
-.nv-rcg-navy__dl { display: flex; flex-direction: column; gap: 10px; padding: 14px 0; border-top: 1px solid rgba(255,255,255,0.14); border-bottom: 1px solid rgba(255,255,255,0.14); margin-bottom: 18px; font-size: 13px; }
-.nv-rcg-navy__dl > div { display: flex; justify-content: space-between; gap: 12px; }
-.nv-rcg-navy__dl span { color: rgba(255,255,255,0.72); }
-.nv-rcg-navy__dl b { color: #FFFFFF; font-weight: 600; text-align: right; }
-.nv-rcg-navy__lbl { display: block; font-size: 11.5px; color: rgba(255,255,255,0.72); margin-bottom: 6px; }
-.nv-rcg-navy__inp {
-	width: 100%;
-	height: 40px;
-	padding: 0 12px;
-	border-radius: 11px;
-	background: rgba(255,255,255,0.10);
-	border: 1px solid rgba(255,255,255,0.18);
-	color: #FFFFFF;
-	font: inherit;
-	font-size: 13px;
-	outline: none;
-	margin-bottom: 14px;
-}
-.nv-rcg-navy__inp::placeholder { color: rgba(255,255,255,0.5); }
-.nv-rcg-navy__inp:focus { border-color: #FF8A00; background: rgba(255,255,255,0.14); }
+.nv-rcg-navy__inp { margin-bottom: 14px; }
 </style>
 
 <div class="nv-ov" id="nv-blk-page">
@@ -336,12 +323,12 @@ $statusCls = static fn(string $s): string => match ($s) {
 
             </div>
 
-            <!-- Right Column: Navy Batch Summary Spotlight -->
+            <!-- Right Column: Aurora Batch Summary Card (synced with Merchant Bulk Orders) -->
             <aside style="display:flex;flex-direction:column;gap:14px">
                 <section class="nv-rcg-navy">
                     <div class="nv-rcg-navy__top">
-                        <span style="font-size:13px;font-weight:600">Batch summary</span>
-                        <span class="nv-rcg-navy__tag" id="nv-blk-valid-tag">0 valid</span>
+                        <span class="nv-rcg-navy__tag">BATCH SUMMARY</span>
+                        <span class="nv-pill is-info" id="nv-blk-valid-tag">0 valid</span>
                     </div>
                     <div class="nv-rcg-navy__hero">
                         <small>Total payable</small>
@@ -350,12 +337,19 @@ $statusCls = static fn(string $s): string => match ($s) {
                     <div class="nv-rcg-navy__dl">
                         <div><span>Recipients</span><b id="nv-blk-sum-cnt">0</b></div>
                         <div><span>Valid rows</span><b id="nv-blk-sum-ok">0</b></div>
-                        <div><span>Pay from</span><span><?php nv_render_wallet_select('nv-blk-wallet', 'USD', ''); ?></span></div>
                         <div><span>Fee</span><b>$0.00</b></div>
                     </div>
                     <label class="nv-rcg-navy__lbl" for="nv-blk-title">Batch name (optional)</label>
                     <input type="text" id="nv-blk-title" class="nv-rcg-navy__inp" placeholder="e.g. Lagos field team monthly">
-                    <button type="button" class="nv-pbtn nv-pbtn--add" id="nv-blk-submit" style="width:100%;height:44px;font-size:14px">
+                    <label class="nv-rcg-navy__lbl" for="nv-blk-wallet">Funding wallet</label>
+                    <select id="nv-blk-wallet" class="nv-rcg-navy__inp" aria-label="Choose wallet currency" style="margin-bottom:16px">
+                        <?php foreach ($custWallets as $cw): ?>
+                            <option value="<?= htmlspecialchars($cw['code'], ENT_QUOTES, 'UTF-8') ?>">
+                                <?= htmlspecialchars($cw['code'] . ' · ' . nv_fmt_money((float) $cw['amount'], $cw['code']), ENT_QUOTES, 'UTF-8') ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                    <button type="button" class="nv-pbtn nv-pbtn--add" id="nv-blk-submit" style="width:100%;justify-content:center">
                         Submit bulk recharge
                     </button>
                 </section>
@@ -384,7 +378,7 @@ $statusCls = static fn(string $s): string => match ($s) {
                             <th>Date</th>
                             <th>Status</th>
                             <th class="is-right">Total</th>
-                            <th class="is-right">Receipt</th>
+                            <th class="is-right">Actions</th>
                         </tr>
                     </thead>
                     <tbody id="nv-blk-hbody">
@@ -396,21 +390,29 @@ $statusCls = static fn(string $s): string => match ($s) {
                                 'localSub' => nv_fmt_local($b['usd']), 'localFee' => nv_fmt_local(0), 'localTotal' => nv_fmt_local($b['usd']),
                             ]), ENT_QUOTES, 'UTF-8');
                         ?>
-                            <tr data-blk-hrow data-q="<?= htmlspecialchars(strtolower($b['id'] . ' ' . $b['title']), ENT_QUOTES, 'UTF-8') ?>">
+                            <tr data-blk-hrow
+                                data-batch-id="<?= htmlspecialchars($b['id'], ENT_QUOTES, 'UTF-8') ?>"
+                                data-title="<?= htmlspecialchars($b['title'], ENT_QUOTES, 'UTF-8') ?>"
+                                data-date="<?= htmlspecialchars($b['date'], ENT_QUOTES, 'UTF-8') ?>"
+                                data-total="<?= htmlspecialchars(nv_fmt_local($b['usd']), ENT_QUOTES, 'UTF-8') ?>"
+                                data-q="<?= htmlspecialchars(strtolower($b['id'] . ' ' . $b['title']), ENT_QUOTES, 'UTF-8') ?>">
                                 <td>
                                     <div class="nv-ord-copy">
                                         <b><?= htmlspecialchars($b['title'], ENT_QUOTES, 'UTF-8') ?></b>
                                         <span class="nv-mono"><?= htmlspecialchars($b['id'], ENT_QUOTES, 'UTF-8') ?></span>
                                     </div>
                                 </td>
-                                <td data-hide-phone><?= (int) $b['ok'] ?> / <?= (int) $b['count'] ?> sent</td>
+                                <td data-hide-phone class="nv-blk-hdeliv"><?= (int) $b['ok'] ?> / <?= (int) $b['count'] ?> sent</td>
                                 <td data-hide-phone><?= htmlspecialchars($b['date'], ENT_QUOTES, 'UTF-8') ?></td>
-                                <td><span class="nv-pill <?= $statusCls($b['status']) ?>"><?= htmlspecialchars($b['status'], ENT_QUOTES, 'UTF-8') ?></span></td>
+                                <td><span class="nv-pill nv-blk-hpill <?= $statusCls($b['status']) ?>"><?= htmlspecialchars($b['status'], ENT_QUOTES, 'UTF-8') ?></span></td>
                                 <td class="is-right"><b><?= nv_fmt_local($b['usd']) ?></b></td>
                                 <td class="is-right">
-                                    <?php if ($b['status'] !== 'Failed'): ?>
-                                        <button type="button" class="nv-link-pill" data-rcp-open="<?= $rcp ?>" style="height:30px;padding:0 11px;font-size:12px">Receipt</button>
-                                    <?php endif; ?>
+                                    <div style="display:inline-flex;align-items:center;gap:6px;justify-content:flex-end;flex-wrap:wrap">
+                                        <button type="button" class="nv-btn-ghost" data-blk-view="<?= htmlspecialchars($b['id'], ENT_QUOTES, 'UTF-8') ?>" style="height:30px;padding:0 11px;font-size:12px">View items</button>
+                                        <?php if ($b['status'] !== 'Failed'): ?>
+                                            <button type="button" class="nv-link-pill" data-rcp-open="<?= $rcp ?>" style="height:30px;padding:0 11px;font-size:12px">Receipt</button>
+                                        <?php endif; ?>
+                                    </div>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -422,13 +424,58 @@ $statusCls = static fn(string $s): string => match ($s) {
 
 </div>
 
-<?php require dirname(__DIR__) . '/partials/receipt-modal.php'; ?>
+<!-- Batch Items Breakdown Modal (synced with Merchant Bulk Orders) -->
+<div class="nv-modal" id="nv-blk-detail-modal" hidden>
+    <div class="nv-modal__backdrop" data-blk-dclose></div>
+    <div class="nv-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="nv-blk-dtitle" style="max-width:880px">
+        <button type="button" class="nv-modal__close" aria-label="Close batch breakdown" data-blk-dclose>&times;</button>
+        <span class="nv-modal__cat" id="nv-blk-dmeta">BTH</span>
+        <h3 class="nv-modal__title" id="nv-blk-dtitle">Batch breakdown</h3>
+
+        <div id="nv-blk-dsummary" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"></div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:16px 0 12px">
+            <div style="display:flex;gap:6px;flex-wrap:wrap" role="tablist" aria-label="Filter batch items">
+                <button type="button" class="nv-mkt-tab is-active" data-blk-df="all" role="tab" aria-selected="true" style="height:32px;padding:0 12px;font-size:12px">All</button>
+                <button type="button" class="nv-mkt-tab" data-blk-df="delivered" role="tab" aria-selected="false" style="height:32px;padding:0 12px;font-size:12px">Delivered</button>
+                <button type="button" class="nv-mkt-tab" data-blk-df="failed" role="tab" aria-selected="false" style="height:32px;padding:0 12px;font-size:12px">Failed</button>
+            </div>
+            <div class="nv-mkt-search" style="max-width:260px;height:36px;box-shadow:none">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="nv-blk-dq" placeholder="Filter phone or network..." autocomplete="off">
+            </div>
+        </div>
+
+        <div class="nv-table-wrap" style="border:1px solid var(--nv-line);border-radius:14px;overflow-x:auto">
+            <table class="nv-table nv-table--cards">
+                <thead>
+                    <tr>
+                        <th>Recipient</th>
+                        <th>Network</th>
+                        <th>Type / Plan</th>
+                        <th class="is-num">Amount</th>
+                        <th>Status &amp; Reason</th>
+                        <th class="is-num">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="nv-blk-dbody"></tbody>
+            </table>
+        </div>
+
+        <div class="nv-modal__foot" id="nv-blk-dfoot" style="margin-top:16px;justify-content:flex-end;gap:10px" hidden>
+            <button type="button" class="nv-btn-ghost" id="nv-blk-dlfail">Download failed CSV</button>
+            <button type="button" class="nv-pbtn nv-pbtn--add" id="nv-blk-retryall" style="height:38px;padding:0 16px">Retry all failed</button>
+        </div>
+    </div>
+</div>
+
 <div class="nv-toast" id="nv-blk-toast" role="status" aria-live="polite"></div>
 
 <script>
 (function () {
     'use strict';
     const MARKETS = <?= json_encode($nvRtMarkets) ?>;
+    const batchItemsStore = <?= json_encode($pastBatchItems, JSON_HEX_TAG) ?>;
     const rate = <?= json_encode((float) ($nvCurMeta['rate'] ?? 1)) ?>;
     const sym = <?= json_encode((string) ($nvCurMeta['symbol'] ?? '$')) ?>;
     const dec = <?= json_encode((int) ($nvCurMeta['decimals'] ?? 2)) ?>;
@@ -667,17 +714,34 @@ $statusCls = static fn(string $s): string => match ($s) {
 
         const tr = document.createElement('tr');
         tr.setAttribute('data-blk-hrow', '');
+        tr.dataset.batchId = bId;
+        tr.dataset.title = label;
+        tr.dataset.date = dateStr;
+        tr.dataset.total = fmtLocal(sum);
         tr.dataset.q = `${bId} ${label}`.toLowerCase();
+        batchItemsStore[bId] = queue.map((r) => ({
+            phone: r.phone || r.raw || '-',
+            network: r.net || r.network || 'Network',
+            plan: r.plan || (r.mode === 'data' ? 'Mobile Data' : `Airtime $${Number(r.usd || 0).toFixed(2)}`),
+            usd: Number(r.usd || 0),
+            status: r.valid ? 'Delivered' : 'Failed',
+            reason: r.valid ? '' : (r.err || 'Invalid recipient row'),
+        }));
         tr.innerHTML = `
             <td><div class="nv-ord-copy"><b></b><span class="nv-mono">${bId}</span></div></td>
-            <td data-hide-phone>${valid.length} / ${queue.length} sent</td>
+            <td data-hide-phone class="nv-blk-hdeliv">${valid.length} / ${queue.length} sent</td>
             <td data-hide-phone>${dateStr}</td>
-            <td><span class="nv-pill is-good">Completed</span></td>
+            <td><span class="nv-pill nv-blk-hpill is-good">Completed</span></td>
             <td class="is-right"><b>${fmtLocal(sum)}</b></td>
-            <td class="is-right"><button type="button" class="nv-link-pill" style="height:30px;padding:0 11px;font-size:12px">Receipt</button></td>
+            <td class="is-right">
+                <div style="display:inline-flex;align-items:center;gap:6px;justify-content:flex-end;flex-wrap:wrap">
+                    <button type="button" class="nv-btn-ghost" data-blk-view="${bId}" style="height:30px;padding:0 11px;font-size:12px">View items</button>
+                    <button type="button" class="nv-link-pill" data-rcp-btn style="height:30px;padding:0 11px;font-size:12px">Receipt</button>
+                </div>
+            </td>
         `;
         tr.querySelector('b').textContent = label;
-        tr.querySelector('[data-rcp-open], button').setAttribute('data-rcp-open', rcpPayload);
+        tr.querySelector('[data-rcp-btn]').setAttribute('data-rcp-open', rcpPayload);
         hBody.prepend(tr);
         hRows.unshift(tr);
         hBadge.textContent = String(hRows.length);
@@ -692,6 +756,140 @@ $statusCls = static fn(string $s): string => match ($s) {
     document.getElementById('nv-blk-hq').addEventListener('input', (e) => {
         const q = e.target.value.trim().toLowerCase();
         hRows.forEach((r) => { r.style.display = !q || r.dataset.q.includes(q) ? '' : 'none'; });
+    });
+
+    /* Batch Items Breakdown Modal (synced with Merchant Bulk Orders) */
+    const dModal = document.getElementById('nv-blk-detail-modal');
+    const dBody = document.getElementById('nv-blk-dbody');
+    const dSum = document.getElementById('nv-blk-dsummary');
+    const dFoot = document.getElementById('nv-blk-dfoot');
+    const dQ = document.getElementById('nv-blk-dq');
+    let curBatchId = '';
+    let curDF = 'all';
+
+    function esc(s) {
+        return String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function syncParentRow(id) {
+        const items = batchItemsStore[id] || [];
+        const tr = hBody.querySelector(`tr[data-batch-id="${CSS.escape(id)}"]`);
+        if (!tr) return;
+        const okCnt = items.filter((i) => i.status === 'Delivered').length;
+        const totCnt = items.length;
+        const anyFail = items.some((i) => i.status === 'Failed');
+        const anyOk = okCnt > 0;
+        const st = !anyFail ? 'Completed' : (anyOk ? 'Partial' : 'Failed');
+        const dc = tr.querySelector('.nv-blk-hdeliv');
+        const pill = tr.querySelector('.nv-blk-hpill');
+        if (dc) dc.textContent = `${okCnt} / ${totCnt} sent`;
+        if (pill) {
+            pill.textContent = st;
+            pill.className = 'nv-pill nv-blk-hpill ' + (st === 'Completed' ? 'is-good' : (st === 'Partial' ? 'is-warn' : 'is-bad'));
+        }
+    }
+
+    function renderBreakdown() {
+        const items = batchItemsStore[curBatchId] || [];
+        const q = (dQ.value || '').trim().toLowerCase();
+        const delivCnt = items.filter((i) => i.status === 'Delivered').length;
+        const failCnt = items.filter((i) => i.status === 'Failed').length;
+        const tr = hBody.querySelector(`tr[data-batch-id="${CSS.escape(curBatchId)}"]`);
+        const totLbl = (tr && tr.dataset.total) || '';
+
+        dSum.innerHTML = `
+            <span class="nv-pill is-good">${delivCnt} delivered</span>
+            ${failCnt > 0 ? `<span class="nv-pill is-bad">${failCnt} failed</span>` : ''}
+            ${totLbl ? `<span class="nv-pill is-info">Total: ${esc(totLbl)}</span>` : ''}`;
+        dFoot.hidden = failCnt === 0;
+
+        const filtered = items.map((item, idx) => ({ item, idx })).filter(({ item }) => {
+            const stOk = curDF === 'all' || item.status.toLowerCase() === curDF;
+            const qOk = !q || `${item.phone} ${item.network} ${item.plan} ${item.reason}`.toLowerCase().includes(q);
+            return stOk && qOk;
+        });
+
+        if (!filtered.length) {
+            dBody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--nv-muted)">No items match this filter.</td></tr>';
+            return;
+        }
+        dBody.innerHTML = filtered.map(({ item, idx }) => {
+            const isFail = item.status === 'Failed';
+            return `<tr>
+                <td data-label="Recipient"><b class="nv-mono">${esc(item.phone)}</b></td>
+                <td data-label="Network">${esc(item.network)}</td>
+                <td data-label="Plan"><span class="nv-muted">${esc(item.plan)}</span></td>
+                <td data-label="Amount" class="is-num"><b>${fmtLocal(Number(item.usd || 0))}</b></td>
+                <td data-label="Status" style="white-space:normal;min-width:190px;max-width:250px">
+                    <span class="nv-pill ${isFail ? 'is-bad' : 'is-good'}">${esc(item.status)}</span>
+                    ${isFail && item.reason ? `<div style="font-size:11.5px;margin-top:4px;color:#B91C1C;white-space:normal;line-height:1.35;overflow-wrap:anywhere">${esc(item.reason)}</div>` : ''}
+                </td>
+                <td data-label="Action" class="is-num">
+                    ${isFail ? `<button type="button" class="nv-pbtn nv-pbtn--add" data-blk-retry="${idx}" style="height:28px;padding:0 11px;font-size:11.5px">Retry</button>` : '<span class="nv-muted" style="font-size:12px">Done</span>'}
+                </td>
+            </tr>`;
+        }).join('');
+
+        dBody.querySelectorAll('[data-blk-retry]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const i = parseInt(btn.dataset.blkRetry, 10);
+                if (!batchItemsStore[curBatchId] || !batchItemsStore[curBatchId][i]) return;
+                batchItemsStore[curBatchId][i].status = 'Delivered';
+                batchItemsStore[curBatchId][i].reason = '';
+                syncParentRow(curBatchId);
+                renderBreakdown();
+                showToast('Recipient retried and delivered');
+            });
+        });
+    }
+
+    hBody.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-blk-view]');
+        if (!btn) return;
+        curBatchId = btn.dataset.blkView;
+        const tr = btn.closest('tr');
+        document.getElementById('nv-blk-dmeta').textContent = `${curBatchId} · ${(tr && tr.dataset.date) || ''}`;
+        document.getElementById('nv-blk-dtitle').textContent = (tr && tr.dataset.title) || 'Batch breakdown';
+        curDF = 'all';
+        dQ.value = '';
+        dModal.querySelectorAll('[data-blk-df]').forEach((x) => {
+            const on = x.dataset.blkDf === 'all';
+            x.classList.toggle('is-active', on); x.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        renderBreakdown();
+        dModal.hidden = false;
+    });
+
+    dModal.querySelectorAll('[data-blk-dclose]').forEach((el) => el.addEventListener('click', () => { dModal.hidden = true; }));
+    dModal.querySelectorAll('[data-blk-df]').forEach((p) => p.addEventListener('click', () => {
+        dModal.querySelectorAll('[data-blk-df]').forEach((x) => { x.classList.remove('is-active'); x.setAttribute('aria-selected', 'false'); });
+        p.classList.add('is-active'); p.setAttribute('aria-selected', 'true');
+        curDF = p.dataset.blkDf;
+        renderBreakdown();
+    }));
+    dQ.addEventListener('input', renderBreakdown);
+
+    document.getElementById('nv-blk-dlfail').addEventListener('click', () => {
+        const failed = (batchItemsStore[curBatchId] || []).filter((i) => i.status === 'Failed');
+        if (!failed.length) return;
+        const lines = ['phone,network,plan,failure_reason'];
+        failed.forEach((f) => lines.push(`"${f.phone}","${f.network}","${f.plan}","${f.reason}"`));
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+        a.download = `${curBatchId.toLowerCase()}-failed-rows.csv`;
+        a.click();
+        showToast(`Downloaded ${failed.length} failed row(s)`);
+    });
+
+    document.getElementById('nv-blk-retryall').addEventListener('click', () => {
+        const items = batchItemsStore[curBatchId] || [];
+        let n = 0;
+        items.forEach((i) => {
+            if (i.status === 'Failed') { i.status = 'Delivered'; i.reason = ''; n++; }
+        });
+        syncParentRow(curBatchId);
+        renderBreakdown();
+        showToast(`Retried ${n} failed row(s)`);
     });
 
     renderQueue();
