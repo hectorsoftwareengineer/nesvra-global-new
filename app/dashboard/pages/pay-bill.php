@@ -12,8 +12,7 @@ require dirname(__DIR__) . '/partials/bills-data.php';
 require dirname(__DIR__) . '/partials/receipt-modal.php';
 
 require_once dirname(__DIR__) . '/partials/wallets-data.php';
-$usdAvail = 248.50;
-$isConverted = ($nvActiveCur !== 'USD');
+$defaultWallet = strtoupper((string) ($nvCustomerDefaultWallet ?? 'NGN'));
 
 // URL query prefill
 $qCc      = strtoupper(trim((string) ($_GET['cc'] ?? '')));
@@ -347,16 +346,15 @@ $initFee = ($initCat === 'electricity') ? 0.50 : 0.00;
 
 			<div id="nv-pb-amt-wrap">
 				<div class="nv-pb-lbl">
-					<span>Amount (USD)</span>
-					<?php nv_render_wallet_select('nv-pb-wallet', 'USD'); ?>
+					<span>Amount (USD value)</span>
 				</div>
 				<div class="nv-rcg-amts" id="nv-pb-presets">
 					<?php foreach ([10, 25, 50, 100] as $p): ?>
-						<button type="button" class="nv-rcg-amt<?= $p === 25 ? ' is-active' : '' ?>" data-pb-amt="<?= $p ?>">$<?= $p ?></button>
+						<button type="button" class="nv-rcg-amt<?= $p === 25 ? ' is-active' : '' ?>" data-pb-amt="<?= $p ?>"><?= nv_fmt_local((float) $p) ?></button>
 					<?php endforeach; ?>
 				</div>
 				<div class="nv-rcg-custom">
-					<span style="font-family:var(--nv-mono);font-weight:700;color:var(--nv-muted)">$</span>
+					<span style="font-family:var(--nv-mono);font-weight:700;color:var(--nv-muted);font-size:12px">USD</span>
 					<input type="number" id="nv-pb-usd" min="1" max="2000" step="0.5" value="25">
 					<small id="nv-pb-local-hint"><?= nv_fmt_local($initUsd) ?></small>
 				</div>
@@ -383,15 +381,22 @@ $initFee = ($initCat === 'electricity') ? 0.50 : 0.00;
 				<div class="nv-rcg-navy__hero">
 					<small>Total to pay</small>
 					<b id="nv-pb-sum-total"><?= nv_fmt_local($initUsd + $initFee) ?></b>
-					<span id="nv-pb-sum-usd"><?= nv_fmt_usd($initUsd + $initFee) ?> USD</span>
+					<span id="nv-pb-sum-usd"><?= htmlspecialchars($defaultWallet, ENT_QUOTES, 'UTF-8') ?> wallet debit</span>
+				</div>
+				<div style="margin-bottom:14px">
+					<label for="nv-pb-wallet" style="display:block;font-size:11.5px;color:rgba(255,255,255,0.72);margin-bottom:5px">Pay from wallet</label>
+					<select id="nv-pb-wallet" aria-label="Choose wallet currency" style="width:100%;height:38px;padding:0 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.08);color:#FFFFFF;font:600 12.5px/1 var(--nv-mono);outline:0;cursor:pointer"></select>
 				</div>
 				<div class="nv-rcg-navy__dl">
 					<div><span>Provider</span><b id="nv-pb-sum-prov">-</b></div>
 					<div><span>Account</span><b id="nv-pb-sum-acc">-</b></div>
 					<div><span>Customer</span><b id="nv-pb-sum-cust">Not verified</b></div>
-					<div><span>Amount</span><b id="nv-pb-sum-amt"><?= nv_fmt_usd($initUsd) ?></b></div>
-					<div><span>Fee</span><b id="nv-pb-sum-fee"><?= nv_fmt_usd($initFee) ?></b></div>
+					<div><span>Amount</span><b id="nv-pb-sum-amt"><?= nv_fmt_local($initUsd) ?></b></div>
+					<div><span>Fee</span><b id="nv-pb-sum-fee"><?= nv_fmt_local($initFee) ?></b></div>
+					<div><span>Wallet debit</span><b id="nv-pb-sum-debit">-</b></div>
+					<div><span>Available balance</span><b id="nv-pb-sum-bal">-</b></div>
 				</div>
+				<div id="nv-pb-warn" hidden style="margin-bottom:10px;padding:9px 11px;border-radius:10px;background:rgba(220,38,38,0.18);border:1px solid rgba(248,113,113,0.45);color:#FECACA;font-size:12px;line-height:1.35"></div>
 				<button type="button" class="nv-pbtn nv-pbtn--add" id="nv-pb-pay" style="width:100%;height:46px;font-size:14px">
 					Pay bill now
 				</button>
@@ -399,7 +404,7 @@ $initFee = ($initCat === 'electricity') ? 0.50 : 0.00;
 
 			<div class="nv-footnote">
 				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-				<span>Electricity top-ups carry a $0.50 processing fee and generate an instant prepaid meter token.</span>
+				<span>Electricity top-ups carry a <?= nv_fmt_local(0.50) ?> processing fee and generate an instant prepaid meter token.</span>
 			</div>
 		</aside>
 
@@ -454,10 +459,10 @@ $initFee = ($initCat === 'electricity') ? 0.50 : 0.00;
 	const rate = <?= json_encode((float) ($nvCurMeta['rate'] ?? 1)) ?>;
 	const sym  = <?= json_encode((string) ($nvCurMeta['symbol'] ?? '$')) ?>;
 	const dec  = <?= json_encode((int) ($nvCurMeta['decimals'] ?? 2)) ?>;
-	const activeCur = <?= json_encode((string) $nvActiveCur) ?>;
+	const W    = window.nvCustomerWallets;
+	const API  = window.nvCustomerApi;
 
-	const fmtLocal = (usd) => sym + (usd * rate).toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec });
-	const fmtUsd   = (usd) => '$' + Number(usd || 0).toFixed(2);
+	const fmtLocal = (usd) => sym + (Number(usd || 0) * rate).toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec });
 
 	function loadStore(key, seed) {
 		try {
@@ -475,7 +480,6 @@ $initFee = ($initCat === 'electricity') ? 0.50 : 0.00;
 
 	let savedBillers = loadStore(BILLERS_KEY, BILLERS_SEED);
 	let billHistory  = loadStore(HISTORY_KEY, HISTORY_SEED);
-	let walletBal    = <?= json_encode($usdAvail) ?>;
 
 	const state = {
 		cc: <?= json_encode($initCc) ?>,
@@ -509,7 +513,21 @@ $initFee = ($initCat === 'electricity') ? 0.50 : 0.00;
 	const localHint   = document.getElementById('nv-pb-local-hint');
 	const saveChk     = document.getElementById('nv-pb-savechk');
 	const saveLbl     = document.getElementById('nv-pb-savelbl');
+	const walletSel   = document.getElementById('nv-pb-wallet');
+	const warnEl      = document.getElementById('nv-pb-warn');
+	const payBtn      = document.getElementById('nv-pb-pay');
 	const toastEl     = document.getElementById('nv-pb-toast');
+
+	function syncWalletSelect(preferred) {
+		if (walletSel && W) {
+			W.syncSelect(walletSel, preferred || walletSel.value || W.defaultCode);
+			walletSel.querySelectorAll('option').forEach((o) => {
+				o.style.background = '#061B52';
+				o.style.color = '#FFFFFF';
+			});
+		}
+	}
+	syncWalletSelect(W ? W.defaultCode : 'NGN');
 
 	let toastTimer;
 	const showToast = (msg) => {
@@ -634,7 +652,7 @@ $initFee = ($initCat === 'electricity') ? 0.50 : 0.00;
 				const btn = document.createElement('button');
 				btn.type = 'button';
 				btn.className = 'nv-pb-pkg' + (idx === state.pkgIdx ? ' is-active' : '');
-				btn.innerHTML = `<span>${label}</span><b>${fmtUsd(price)}</b>`;
+				btn.innerHTML = `<span>${label}</span><b>${fmtLocal(price)}</b>`;
 				btn.addEventListener('click', () => {
 					state.pkgIdx = idx;
 					state.usd = Number(price);
@@ -659,15 +677,42 @@ $initFee = ($initCat === 'electricity') ? 0.50 : 0.00;
 		const fee = (state.cat === 'electricity') ? 0.50 : 0.00;
 		const amt = Math.max(0, Number(state.usd) || 0);
 		const total = amt + fee;
+		const walCode = walletSel ? walletSel.value : (W ? W.defaultCode : 'NGN');
+		const wObj = W ? W.get(walCode) : null;
+		const debitNative = W ? W.nativeFromUsd(total, walCode) : total;
+		const debitFmt = W ? W.fmtNative(debitNative, walCode) : fmtLocal(total);
+		const availFmt = (W && wObj) ? W.fmtNative(wObj.amount, walCode) : fmtLocal(0);
+		const affordable = W ? W.canAfford(total, walCode) : true;
 
-		document.getElementById('nv-pb-sum-total').textContent = fmtLocal(total);
-		document.getElementById('nv-pb-sum-usd').textContent   = `${fmtUsd(total)} USD`;
+		document.getElementById('nv-pb-sum-total').textContent = debitFmt;
+		document.getElementById('nv-pb-sum-usd').textContent   = `${walCode} wallet debit`;
 		document.getElementById('nv-pb-sum-prov').textContent  = p ? p.name : '-';
 		document.getElementById('nv-pb-sum-acc').textContent   = state.account || '-';
 		document.getElementById('nv-pb-sum-cust').textContent  = state.verifiedName || 'Not verified';
-		document.getElementById('nv-pb-sum-amt').textContent   = fmtUsd(amt);
-		document.getElementById('nv-pb-sum-fee').textContent   = fmtUsd(fee);
+		document.getElementById('nv-pb-sum-amt').textContent   = fmtLocal(amt);
+		document.getElementById('nv-pb-sum-fee').textContent   = fmtLocal(fee);
+		document.getElementById('nv-pb-sum-debit').textContent = debitFmt;
+		document.getElementById('nv-pb-sum-bal').textContent   = availFmt;
+
+		if (warnEl) {
+			if (!affordable) {
+				warnEl.textContent = `Insufficient ${walCode} wallet balance. Need ${debitFmt}, available ${availFmt}.`;
+				warnEl.hidden = false;
+			} else {
+				warnEl.hidden = true;
+			}
+		}
+		if (payBtn) {
+			payBtn.disabled = !affordable;
+			payBtn.style.opacity = affordable ? '1' : '0.55';
+		}
 	}
+
+	if (walletSel) walletSel.addEventListener('change', syncSummary);
+	window.addEventListener('nv:customer:wallets', () => {
+		syncWalletSelect();
+		syncSummary();
+	});
 
 	function renderAll() {
 		renderChips();
@@ -710,7 +755,7 @@ $initFee = ($initCat === 'electricity') ? 0.50 : 0.00;
 		return sampleNames[sum % sampleNames.length];
 	}
 
-	verifyBtn.addEventListener('click', () => {
+	verifyBtn.addEventListener('click', async () => {
 		const acc = accInput.value.trim();
 		if (acc.length < 5) {
 			showToast('Enter a valid account or meter number');
@@ -719,7 +764,19 @@ $initFee = ($initCat === 'electricity') ? 0.50 : 0.00;
 		}
 		state.account = acc;
 		const p = getProv();
-		showVerified(resolveCustomerName(acc), p ? p.name : '');
+		try {
+			if (API) {
+				await API.dispatch('bills.verify', {
+					country: state.cc,
+					category: state.cat,
+					provider: p ? p.slug : state.providerSlug,
+					account: acc,
+				});
+			}
+			showVerified(resolveCustomerName(acc), p ? p.name : '');
+		} catch (err) {
+			showToast((err && err.message) || 'Could not verify account');
+		}
 	});
 
 	presetBtns.forEach((b) => {
@@ -770,7 +827,7 @@ $initFee = ($initCat === 'electricity') ? 0.50 : 0.00;
 		try { window.nvOpenReceipt(JSON.parse(doneRcpBtn.dataset.rcpOpen)); } catch (e) {}
 	});
 
-	document.getElementById('nv-pb-pay').addEventListener('click', () => {
+	payBtn.addEventListener('click', async () => {
 		const p = getProv();
 		if (!p) { showToast('Select a service provider'); return; }
 		const acc = accInput.value.trim();
@@ -782,20 +839,55 @@ $initFee = ($initCat === 'electricity') ? 0.50 : 0.00;
 		}
 
 		const amt = Math.max(0, Number(state.usd) || 0);
-		if (amt < 1) { showToast('Enter an amount of at least $1.00'); return; }
+		if (amt < 1) { showToast('Enter an amount of at least ' + fmtLocal(1)); return; }
 		const fee = (state.cat === 'electricity') ? 0.50 : 0.00;
 		const total = amt + fee;
-		if (total > walletBal) { showToast('Insufficient USD wallet balance'); return; }
+		const walCode = walletSel ? walletSel.value : (W ? W.defaultCode : 'NGN');
+		if (W && !W.canAfford(total, walCode)) {
+			showToast(`Insufficient ${walCode} wallet balance`);
+			syncSummary();
+			return;
+		}
 
-		walletBal -= total;
-		document.getElementById('nv-pb-bal').textContent = fmtUsd(walletBal);
-
+		const debitNative = W ? W.nativeFromUsd(total, walCode) : total;
+		const debitFmt = W ? W.fmtNative(debitNative, walCode) : fmtLocal(total);
 		const isElec = state.cat === 'electricity';
 		const token = isElec ? generateToken() : '';
 		const detail = (p.packages && p.packages[state.pkgIdx]) ? p.packages[state.pkgIdx][0] : (isElec ? 'Prepaid Power Top-up' : 'Bill Payment');
 		const id = 'BIL-' + Math.floor(7100 + Math.random() * 2800);
 		const ref = 'TXN-' + Math.floor(991000 + Math.random() * 89000);
 		const today = new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+
+		payBtn.disabled = true;
+		try {
+			if (API) {
+				await API.dispatch('bills.pay', {
+					country: state.cc,
+					category: state.cat,
+					provider: p.slug,
+					provider_name: p.name,
+					account: acc,
+					customer: state.verifiedName,
+					detail,
+					amount_usd: amt,
+					fee_usd: fee,
+					total_usd: total,
+					wallet: walCode,
+					amount_native: debitNative,
+				});
+			}
+			if (W && !W.debitUsd(total, walCode)) {
+				showToast(`Insufficient ${walCode} wallet balance`);
+				syncSummary();
+				return;
+			}
+			syncWalletSelect(walCode);
+			syncSummary();
+		} catch (err) {
+			showToast((err && err.message) || 'Bill payment failed');
+			syncSummary();
+			return;
+		}
 
 		const entry = {
 			id,
@@ -809,6 +901,7 @@ $initFee = ($initCat === 'electricity') ? 0.50 : 0.00;
 			token,
 			usd: amt,
 			fee,
+			wallet: walCode,
 			status: 'Completed'
 		};
 		billHistory.unshift(entry);
@@ -828,6 +921,9 @@ $initFee = ($initCat === 'electricity') ? 0.50 : 0.00;
 			};
 			savedBillers = [blr, ...savedBillers.filter((x) => !(x.provider === p.slug && x.account === acc))];
 			saveStore(BILLERS_KEY, savedBillers);
+			if (API) {
+				API.dispatch('bills.save_biller', blr).catch(() => {});
+			}
 			renderChips();
 		}
 
@@ -837,16 +933,16 @@ $initFee = ($initCat === 'electricity') ? 0.50 : 0.00;
 			ref,
 			item: `${p.name} · ${detail} (${acc})`,
 			date: today,
-			method: activeCur === 'USD' ? 'USD Wallet' : `USD Wallet (${activeCur})`,
+			method: `${walCode} Wallet`,
 			billedTo: state.verifiedName,
-			localSub: fmtLocal(amt),
-			localFee: fmtLocal(fee),
-			localTotal: fmtLocal(total)
+			localSub: W ? W.fmtNative(W.nativeFromUsd(amt, walCode), walCode) : fmtLocal(amt),
+			localFee: W ? W.fmtNative(W.nativeFromUsd(fee, walCode), walCode) : fmtLocal(fee),
+			localTotal: debitFmt
 		};
 
 		document.getElementById('nv-pb-done-sub').textContent = `${p.name} · ${detail}`;
 		document.getElementById('nv-pb-done-acc').textContent = acc;
-		document.getElementById('nv-pb-done-amt').textContent = `${fmtLocal(total)} (${fmtUsd(total)})`;
+		document.getElementById('nv-pb-done-amt').textContent = `${debitFmt} (${walCode})`;
 		document.getElementById('nv-pb-done-ref').textContent = ref;
 
 		const tokWrap = document.getElementById('nv-pb-done-tokenwrap');

@@ -85,13 +85,8 @@ foreach ($nvMerchantChannelNov as $seg) {
     $donutCursor += $pct;
 }
 
-// Fulfilment SLA breakdown rows (replaces generic 4-box widget)
-$slaRows = [
-    ['label' => 'Delivered instantly', 'count' => 3060, 'pct' => 96.1, 'meta' => '1.2s median',    'color' => '#0A8F5E'],
-    ['label' => 'Pending / queued',    'count' => 70,   'pct' => 2.2,  'meta' => '18s queue',      'color' => '#D97706'],
-    ['label' => 'Failed (auto-refund)','count' => 35,   'pct' => 1.1,  'meta' => 'Instant credit', 'color' => '#DC2626'],
-    ['label' => 'Manual refunds',      'count' => 19,   'pct' => 0.6,  'meta' => 'Under 4m',       'color' => '#64748B'],
-];
+// Fulfilment SLA breakdown hydrated from merchant-data.php single source of truth
+$slaRows = $nvMerchantSlaRows;
 ?>
 
 <style>
@@ -896,7 +891,16 @@ $slaRows = [
                                     </div>
                                 </div>
                                 <div class="nv-sla-row__right">
-                                    <span class="nv-pill is-info" style="font-size:11px;padding:3px 9px"><?= htmlspecialchars($sr['meta'], ENT_QUOTES, 'UTF-8') ?></span>
+                                    <?php
+                                    $srTone = (string) ($sr['tone'] ?? 'is-info');
+                                    $srMeta = (string) ($sr['meta'] ?? match ($srTone) {
+                                        'is-good' => 'Healthy',
+                                        'is-warn' => 'Queued',
+                                        'is-bad'  => 'Auto-refund',
+                                        default   => 'Reviewed',
+                                    });
+                                    ?>
+                                    <span class="nv-pill <?= htmlspecialchars($srTone, ENT_QUOTES, 'UTF-8') ?>" style="font-size:11px;padding:3px 9px"><?= htmlspecialchars($srMeta, ENT_QUOTES, 'UTF-8') ?></span>
                                     <span class="nv-sla-row__pct"><?= number_format((float) $sr['pct'], 1) ?>%</span>
                                 </div>
                             </div>
@@ -972,9 +976,23 @@ $slaRows = [
 <script>
 (() => {
     const yearData = <?= json_encode($nvMerchantYear2026, JSON_HEX_TAG) ?>;
+    const activeCur = <?= json_encode([
+        'code'     => $nvActiveCur,
+        'symbol'   => (string) ($nvCurMeta['symbol'] ?? '$'),
+        'rate'     => (float) ($nvCurMeta['rate'] ?? 1),
+        'decimals' => (int) ($nvCurMeta['decimals'] ?? 2),
+    ], JSON_HEX_TAG) ?>;
     const labels = yearData.map((r) => r.m);
-    const fmtUsd = (v) => '$' + Math.round(v).toLocaleString();
-    const fmtAxis = (v) => v >= 1000 ? '$' + (v / 1000).toFixed(v % 1000 === 0 ? 0 : 1) + 'k' : '$' + Math.round(v);
+    const fmtUsd = (v) => {
+        const val = Number(v || 0) * activeCur.rate;
+        return activeCur.symbol + val.toLocaleString(undefined, { minimumFractionDigits: activeCur.decimals, maximumFractionDigits: activeCur.decimals });
+    };
+    const fmtAxis = (v) => {
+        const val = Number(v || 0) * activeCur.rate;
+        if (val >= 1e6) return activeCur.symbol + (val / 1e6).toFixed(1) + 'M';
+        if (val >= 1e3) return activeCur.symbol + (val / 1e3).toFixed(val % 1000 === 0 ? 0 : 1) + 'k';
+        return activeCur.symbol + Math.round(val);
+    };
 
     function niceScale(maxVal, ticks) {
         const raw = Math.max(1, maxVal) / ticks;

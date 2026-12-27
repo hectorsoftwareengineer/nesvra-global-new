@@ -224,7 +224,7 @@ $activeTab = $tabParam === 'add' ? 'add' : 'list';
         </section>
 
         <p class="nv-ord-spent-line" style="margin-top:14px">
-            Gift cards are delivered directly by email. Values are settled in USD (displayed in <?= htmlspecialchars($nvActiveCur, ENT_QUOTES, 'UTF-8') ?> &middot; <?= htmlspecialchars($nvCurMeta['name'], ENT_QUOTES, 'UTF-8') ?>; sample $25 card = <?= nv_fmt_local(25.00) ?><?= $nvActiveCur !== 'USD' ? ' / ' . nv_fmt_usd(25.00) : '' ?>).
+            Gift cards are delivered directly by email. Values are settled in USD (displayed in <?= htmlspecialchars($nvActiveCur, ENT_QUOTES, 'UTF-8') ?> &middot; <?= htmlspecialchars($nvCurMeta['name'], ENT_QUOTES, 'UTF-8') ?>; sample <?= nv_fmt_local(25.00) ?> card<?= $nvActiveCur !== 'USD' ? ' / ' . nv_fmt_usd(25.00) : '' ?>).
         </p>
     </div>
 
@@ -397,6 +397,9 @@ $activeTab = $tabParam === 'add' ? 'add' : 'list';
             tr.querySelector('.nv-sn-del').addEventListener('click', () => {
                 list = list.filter((x) => x.email.toLowerCase() !== r.email.toLowerCase());
                 saveList(list);
+                if (window.nvCustomerApi && typeof window.nvCustomerApi.dispatch === 'function') {
+                    window.nvCustomerApi.dispatch('gifts.delete_recipient', { email: r.email, name: r.name });
+                }
                 renderTable();
                 showToast(`Removed ${r.name}`);
             });
@@ -471,6 +474,9 @@ $activeTab = $tabParam === 'add' ? 'add' : 'list';
         };
         list = [entry, ...list.filter((x) => x.email.toLowerCase() !== email)];
         saveList(list);
+        if (window.nvCustomerApi && typeof window.nvCustomerApi.dispatch === 'function') {
+            window.nvCustomerApi.dispatch('gifts.add_recipient', { name, email, note });
+        }
         qInput.value = '';
         fName.value = '';
         fEmail.value = '';

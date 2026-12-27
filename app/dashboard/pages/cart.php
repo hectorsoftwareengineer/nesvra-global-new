@@ -202,6 +202,48 @@ $initPtsUsd     = $initPoints / 100;
 	.nv-saved-row .nv-saved-acts { grid-column: 1 / -1; }
 }
 .nv-saved-acts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.nv-cart-wallet-box {
+	margin: 12px 0 14px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+.nv-cart-wallet-box label {
+	font-size: 11.5px;
+	font-weight: 600;
+	color: rgba(255, 255, 255, 0.78);
+}
+.nv-cart-wallet-box select {
+	width: 100%;
+	height: 40px;
+	padding: 0 12px;
+	border-radius: 11px;
+	border: 1px solid rgba(255, 255, 255, 0.22);
+	background: rgba(255, 255, 255, 0.1);
+	color: #FFFFFF;
+	font: inherit;
+	font-size: 12.5px;
+	font-weight: 600;
+	outline: none;
+}
+.nv-cart-wallet-box select option { color: #111827; background: #FFFFFF; }
+.nv-cart-wallet-meta {
+	display: flex;
+	justify-content: space-between;
+	gap: 8px;
+	font-size: 11.5px;
+	color: rgba(255, 255, 255, 0.76);
+	font-variant-numeric: tabular-nums;
+}
+.nv-cart-wallet-warn {
+	padding: 9px 11px;
+	border-radius: 10px;
+	background: rgba(239, 68, 68, 0.18);
+	border: 1px solid rgba(248, 113, 113, 0.42);
+	color: #FECACA;
+	font-size: 12px;
+	line-height: 1.4;
+}
 </style>
 
 <div class="nv-ov" id="nv-cart-page">
@@ -240,13 +282,23 @@ $initPtsUsd     = $initPoints / 100;
 				<section class="nv-rcg-navy">
 					<div class="nv-rcg-navy__top">
 						<span style="font-size:13.5px;font-weight:600">Order summary</span>
-						<span class="nv-rcg-navy__tag">USD Wallet</span>
+						<span class="nv-rcg-navy__tag" id="nv-cart-wallet-tag"><?= htmlspecialchars((string) ($nvCustomerDefaultWallet ?? 'NGN'), ENT_QUOTES, 'UTF-8') ?> Wallet</span>
 					</div>
 
 					<div class="nv-rcg-navy__hero">
 						<small>Total payable</small>
 						<b id="nv-sum-total-local"><?= nv_fmt_local(0) ?></b>
-						<span class="nv-rcg-navy__subusd" id="nv-sum-total-usd"><?= nv_fmt_usd(0) ?> USD</span>
+						<span class="nv-rcg-navy__subusd" id="nv-sum-total-usd"><?= nv_fmt_local(0) ?></span>
+					</div>
+
+					<div class="nv-cart-wallet-box">
+						<label for="nv-cart-wallet">Pay from wallet</label>
+						<select id="nv-cart-wallet" aria-label="Pay from wallet"></select>
+						<div class="nv-cart-wallet-meta">
+							<span id="nv-cart-wallet-bal">Available: ...</span>
+							<span id="nv-cart-wallet-debit">Debit: ...</span>
+						</div>
+						<div class="nv-cart-wallet-warn" id="nv-cart-wallet-warn" hidden></div>
 					</div>
 
 					<form class="nv-cart-promo" id="nv-promo-form" autocomplete="off">
@@ -257,17 +309,17 @@ $initPtsUsd     = $initPoints / 100;
 
 					<label class="nv-cart-pts" id="nv-pts-wrap">
 						<input type="checkbox" id="nv-pts-toggle">
-						<span id="nv-pts-label">Apply reward points (<b><?= number_format($initPoints) ?> pts</b> = <b><?= nv_fmt_usd($initPtsUsd) ?></b>)</span>
+						<span id="nv-pts-label">Apply reward points (<b><?= number_format($initPoints) ?> pts</b> = <b><?= nv_fmt_local($initPtsUsd) ?></b>)</span>
 					</label>
 
 					<div class="nv-rcg-navy__dl">
-						<div><span>Subtotal</span><b id="nv-sum-sub"><?= nv_fmt_local(0) ?> (<?= nv_fmt_usd(0) ?>)</b></div>
-						<div><span>Discount</span><b id="nv-sum-disc">-<?= nv_fmt_usd(0) ?></b></div>
-						<div><span>Delivery fee</span><b>$0.00</b></div>
+						<div><span>Subtotal</span><b id="nv-sum-sub"><?= nv_fmt_local(0) ?></b></div>
+						<div><span>Discount</span><b id="nv-sum-disc">-<?= nv_fmt_local(0) ?></b></div>
+						<div><span>Delivery fee</span><b><?= nv_fmt_local(0) ?></b></div>
 					</div>
 
 					<button type="button" class="nv-pbtn nv-pbtn--add" id="nv-checkout-btn" style="width:100%;height:44px;font-size:14px">
-						Checkout with USD Wallet
+						Checkout with <?= htmlspecialchars((string) ($nvCustomerDefaultWallet ?? 'NGN'), ENT_QUOTES, 'UTF-8') ?> Wallet
 					</button>
 				</section>
 
@@ -306,10 +358,10 @@ $initPtsUsd     = $initPoints / 100;
 			<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
 		</div>
 		<h2 id="nv-chk-title" style="margin:0;font-size:20px;font-weight:700;color:var(--nv-ink)">Order confirmed</h2>
-		<p style="margin:8px 0 18px;font-size:13.5px;color:var(--nv-muted)" id="nv-chk-desc">Your digital order has been paid with USD Wallet.</p>
+		<p style="margin:8px 0 18px;font-size:13.5px;color:var(--nv-muted)" id="nv-chk-desc">Your digital order has been paid.</p>
 		<div style="padding:14px 16px;border-radius:14px;background:var(--nv-card-2);border:1px solid var(--nv-line);margin-bottom:20px;font-size:13px;display:flex;flex-direction:column;gap:8px">
 			<div style="display:flex;justify-content:space-between;gap:12px"><span style="color:var(--nv-muted)">Order ID</span><b id="nv-chk-ord" style="font-family:var(--nv-mono)">ORD-0000</b></div>
-			<div style="display:flex;justify-content:space-between;gap:12px"><span style="color:var(--nv-muted)">Total paid</span><b id="nv-chk-paid">$0.00</b></div>
+			<div style="display:flex;justify-content:space-between;gap:12px"><span style="color:var(--nv-muted)">Total paid</span><b id="nv-chk-paid"><?= htmlspecialchars(nv_fmt_local(0), ENT_QUOTES, 'UTF-8') ?></b></div>
 		</div>
 		<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
 			<button type="button" class="nv-pbtn nv-pbtn--ghost" id="nv-chk-done" style="height:42px">Continue</button>
@@ -339,9 +391,13 @@ $initPtsUsd     = $initPoints / 100;
 	const CUR_RATE = <?= json_encode($curRate) ?>;
 	const CUR_DEC  = <?= json_encode($curDec) ?>;
 	const IS_CONV  = <?= $isConverted ? 'true' : 'false' ?>;
+	const DEFAULT_WALLET = <?= json_encode((string) ($nvCustomerDefaultWallet ?? 'NGN')) ?>;
+	const WALLETS = window.nvCustomerWallets;
+	const API = window.nvCustomerApi;
 
 	const fmtUsd = (u) => '$' + Number(u || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 	const fmtLocal = (u) => CUR_SYM + Number((u || 0) * CUR_RATE).toLocaleString('en-US', { minimumFractionDigits: CUR_DEC, maximumFractionDigits: CUR_DEC });
+	const fmtWallet = (amt, code) => WALLETS ? WALLETS.fmtNative(amt, code) : fmtLocal(amt);
 	const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 	const readJson = (key, fallback) => {
@@ -405,6 +461,23 @@ $initPtsUsd     = $initPoints / 100;
 	const ptsToggle   = document.getElementById('nv-pts-toggle');
 	const ptsLabel    = document.getElementById('nv-pts-label');
 	const checkoutBtn = document.getElementById('nv-checkout-btn');
+	const walletSel   = document.getElementById('nv-cart-wallet');
+	const walletTag   = document.getElementById('nv-cart-wallet-tag');
+	const walletBalEl = document.getElementById('nv-cart-wallet-bal');
+	const walletDebEl = document.getElementById('nv-cart-wallet-debit');
+	const walletWarn  = document.getElementById('nv-cart-wallet-warn');
+
+	if (WALLETS && walletSel) {
+		WALLETS.syncSelect(walletSel, DEFAULT_WALLET);
+	}
+	const getSelectedWallet = () => (walletSel && walletSel.value) ? walletSel.value.toUpperCase() : DEFAULT_WALLET;
+	walletSel?.addEventListener('change', () => render());
+	window.addEventListener('nv:customer:wallets', () => {
+		if (WALLETS && walletSel) {
+			WALLETS.syncSelect(walletSel, getSelectedWallet());
+		}
+		render();
+	});
 
 	const getPromoCode = () => {
 		try { return (localStorage.getItem(PROMO_KEY) || '').trim().toUpperCase(); } catch (e) { return ''; }
@@ -422,7 +495,7 @@ $initPtsUsd     = $initPoints / 100;
 		if (!offer) return { discount: 0, offer: null, error: 'Promo code not recognized.' };
 		if (subtotal <= 0) return { discount: 0, offer, error: 'Add items to your cart to apply this code.' };
 		if (subtotal < Number(offer.min || 0)) {
-			return { discount: 0, offer, error: `Minimum subtotal of ${fmtUsd(offer.min)} required for ${offer.code}.` };
+			return { discount: 0, offer, error: `Minimum subtotal of ${fmtLocal(offer.min)} required for ${offer.code}.` };
 		}
 		let disc = offer.type === 'pct'
 			? subtotal * (Number(offer.val || 0) / 100)
@@ -442,6 +515,7 @@ $initPtsUsd     = $initPoints / 100;
 		const totalQty = cart.reduce((s, it) => s + Math.max(1, Number(it.qty || 1)), 0);
 		if (cartCntEl) cartCntEl.textContent = String(totalQty);
 		if (savedCntEl) savedCntEl.textContent = String(saved.length);
+		if (WALLETS && typeof WALLETS.syncCartBadge === 'function') WALLETS.syncCartBadge();
 
 		/* Render Cart */
 		if (!cart.length) {
@@ -534,17 +608,18 @@ $initPtsUsd     = $initPoints / 100;
 			} else {
 				promoMsgEl.hidden = false;
 				promoMsgEl.className = 'nv-cart-promo-msg is-ok';
-				promoMsgEl.innerHTML = `<span>${esc(promoRes.offer.code)} applied (-${fmtUsd(promoRes.discount)})</span><button type="button" id="nv-promo-clear">Remove</button>`;
+				promoMsgEl.innerHTML = `<span>${esc(promoRes.offer.code)} applied (-${fmtLocal(promoRes.discount)})</span><button type="button" id="nv-promo-clear">Remove</button>`;
 			}
 			document.getElementById('nv-promo-clear')?.addEventListener('click', () => {
 				setPromoCode('');
 				if (promoInput) promoInput.value = '';
+				API?.dispatch('cart.update', { action: 'promo_clear' });
 				render();
 			});
 		}
 
 		if (ptsLabel) {
-			ptsLabel.innerHTML = `Apply reward points (<b>${availPts.toLocaleString('en-US')} pts</b> = <b>${fmtUsd(ptsUsdMax)}</b>)`;
+			ptsLabel.innerHTML = `Apply reward points (<b>${availPts.toLocaleString('en-US')} pts</b> = <b>${fmtLocal(ptsUsdMax)}</b>)`;
 		}
 		if (ptsToggle) {
 			ptsToggle.disabled = availPts <= 0 || subtotal <= 0;
@@ -559,17 +634,38 @@ $initPtsUsd     = $initPoints / 100;
 		const totalDiscount = Math.round((promoRes.discount + ptsAppliedUsd) * 100) / 100;
 		const totalPayable  = Math.max(0, Math.round((subtotal - totalDiscount) * 100) / 100);
 
-		document.getElementById('nv-sum-total-local').textContent = fmtLocal(totalPayable);
-		document.getElementById('nv-sum-total-usd').textContent   = `${fmtUsd(totalPayable)} USD${IS_CONV ? ' (' + CUR_CODE + ' equiv.)' : ''}`;
-		document.getElementById('nv-sum-sub').textContent         = `${fmtLocal(subtotal)} (${fmtUsd(subtotal)})`;
-		document.getElementById('nv-sum-disc').textContent        = totalDiscount > 0 ? `-${fmtLocal(totalDiscount)} (-${fmtUsd(totalDiscount)})` : `-${fmtUsd(0)}`;
+		const walletCode = getSelectedWallet();
+		const wObj = WALLETS ? WALLETS.get(walletCode) : null;
+		const nativeDebit = WALLETS ? WALLETS.nativeFromUsd(totalPayable, walletCode) : totalPayable * CUR_RATE;
+		const walletBal = wObj ? Number(wObj.amount || 0) : 0;
+		const affordable = !WALLETS || totalPayable <= 0 || WALLETS.canAfford(totalPayable, walletCode);
 
-		if (checkoutBtn) {
-			checkoutBtn.disabled = cart.length === 0;
-			checkoutBtn.style.opacity = cart.length === 0 ? '0.55' : '1';
+		if (walletTag) walletTag.textContent = `${walletCode} Wallet`;
+		if (walletBalEl) walletBalEl.textContent = `Available: ${fmtWallet(walletBal, walletCode)}`;
+		if (walletDebEl) walletDebEl.textContent = `Debit: ${fmtWallet(nativeDebit, walletCode)}`;
+		if (walletWarn) {
+			if (cart.length > 0 && !affordable) {
+				walletWarn.hidden = false;
+				walletWarn.textContent = `Insufficient ${walletCode} balance. Need ${fmtWallet(nativeDebit, walletCode)}, available ${fmtWallet(walletBal, walletCode)}. Switch wallet or fund your balance.`;
+			} else {
+				walletWarn.hidden = true;
+				walletWarn.textContent = '';
+			}
 		}
 
-		return { cart, subtotal, promoRes, usePts, ptsUsed, totalDiscount, totalPayable };
+		document.getElementById('nv-sum-total-local').textContent = fmtLocal(totalPayable);
+		document.getElementById('nv-sum-total-usd').textContent   = `${fmtWallet(nativeDebit, walletCode)} (${walletCode} debit)`;
+		document.getElementById('nv-sum-sub').textContent         = `${fmtLocal(subtotal)}`;
+		document.getElementById('nv-sum-disc').textContent        = totalDiscount > 0 ? `-${fmtLocal(totalDiscount)}` : `-${fmtLocal(0)}`;
+
+		if (checkoutBtn) {
+			checkoutBtn.textContent = `Checkout with ${walletCode} Wallet`;
+			const blocked = cart.length === 0 || !affordable;
+			checkoutBtn.disabled = blocked;
+			checkoutBtn.style.opacity = blocked ? '0.55' : '1';
+		}
+
+		return { cart, subtotal, promoRes, usePts, ptsUsed, totalDiscount, totalPayable, walletCode, nativeDebit, affordable };
 	}
 
 	/* Event delegation for Cart & Saved lists */
@@ -582,14 +678,25 @@ $initPtsUsd     = $initPoints / 100;
 
 		if (dec) {
 			const i = Number(dec.dataset.qtyDec);
-			if (cart[i] && cart[i].qty > 1) { cart[i].qty -= 1; writeJson(CART_KEY, cart); render(); }
+			if (cart[i] && cart[i].qty > 1) {
+				cart[i].qty -= 1;
+				writeJson(CART_KEY, cart);
+				API?.dispatch('cart.update', { action: 'qty', id: cart[i].id, qty: cart[i].qty });
+				render();
+			}
 		} else if (inc) {
 			const i = Number(inc.dataset.qtyInc);
-			if (cart[i] && (cart[i].qty || 1) < 20) { cart[i].qty = (cart[i].qty || 1) + 1; writeJson(CART_KEY, cart); render(); }
+			if (cart[i] && (cart[i].qty || 1) < 20) {
+				cart[i].qty = (cart[i].qty || 1) + 1;
+				writeJson(CART_KEY, cart);
+				API?.dispatch('cart.update', { action: 'qty', id: cart[i].id, qty: cart[i].qty });
+				render();
+			}
 		} else if (rem) {
 			const i = Number(rem.dataset.removeCart);
 			const removed = cart.splice(i, 1)[0];
 			writeJson(CART_KEY, cart);
+			if (removed) API?.dispatch('cart.update', { action: 'remove', id: removed.id });
 			render();
 			if (removed) showToast(`Removed ${removed.name}`);
 		} else if (sav) {
@@ -600,6 +707,7 @@ $initPtsUsd     = $initPoints / 100;
 				if (!saved.some((s) => s.id === item.id)) saved.unshift({ ...item, qty: 1 });
 				writeJson(CART_KEY, cart);
 				writeJson(SAVED_KEY, saved);
+				API?.dispatch('cart.update', { action: 'save_for_later', id: item.id });
 				render();
 				showToast(`Saved ${item.name} for later`);
 			}
@@ -621,6 +729,7 @@ $initPtsUsd     = $initPoints / 100;
 				else cart.push({ ...item, qty: 1 });
 				writeJson(SAVED_KEY, saved);
 				writeJson(CART_KEY, cart);
+				API?.dispatch('cart.update', { action: 'move_to_cart', id: item.id });
 				render();
 				showToast(`Moved ${item.name} to cart`);
 			}
@@ -628,6 +737,7 @@ $initPtsUsd     = $initPoints / 100;
 			const i = Number(rem.dataset.removeSaved);
 			const removed = saved.splice(i, 1)[0];
 			writeJson(SAVED_KEY, saved);
+			if (removed) API?.dispatch('cart.update', { action: 'remove_saved', id: removed.id });
 			render();
 			if (removed) showToast(`Removed ${removed.name}`);
 		}
@@ -646,6 +756,7 @@ $initPtsUsd     = $initPoints / 100;
 		if (state.promoRes.error) {
 			showToast(state.promoRes.error);
 		} else {
+			API?.dispatch('cart.update', { action: 'promo_apply', code });
 			showToast(`Promo ${code} applied`);
 		}
 	});
@@ -681,6 +792,19 @@ $initPtsUsd     = $initPoints / 100;
 		const state = render();
 		if (!state.cart.length) return;
 
+		if (WALLETS && state.totalPayable > 0 && !WALLETS.canAfford(state.totalPayable, state.walletCode)) {
+			showToast(`Insufficient ${state.walletCode} wallet balance.`);
+			return;
+		}
+
+		if (WALLETS && state.totalPayable > 0) {
+			const ok = WALLETS.debitUsd(state.totalPayable, state.walletCode);
+			if (!ok) {
+				showToast(`Insufficient ${state.walletCode} wallet balance.`);
+				return;
+			}
+		}
+
 		/* Deduct reward points if redeemed */
 		if (state.usePts && state.ptsUsed > 0) {
 			const rwd = readJson(RWD_KEY, RWD_SEED);
@@ -702,6 +826,7 @@ $initPtsUsd     = $initPoints / 100;
 		const itemDesc = state.cart.length === 1
 			? `${state.cart[0].name} x${state.cart[0].qty || 1}`
 			: `${state.cart[0].name} + ${state.cart.length - 1} more`;
+		const paidLabel = fmtWallet(state.nativeDebit, state.walletCode);
 
 		const rcpPayload = {
 			inv: invId,
@@ -709,22 +834,37 @@ $initPtsUsd     = $initPoints / 100;
 			ref: refId,
 			item: itemDesc,
 			date: new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }),
-			method: 'USD Wallet',
+			method: `${state.walletCode} Wallet`,
 			localSub: fmtLocal(state.subtotal),
 			localFee: fmtLocal(0),
-			localTotal: fmtLocal(state.totalPayable),
+			localTotal: paidLabel,
 		};
+
+		API?.dispatch('cart.checkout', {
+			order_id: orderId,
+			inv_id: invId,
+			ref: refId,
+			wallet_code: state.walletCode,
+			native_amount: state.nativeDebit,
+			usd_subtotal: state.subtotal,
+			usd_discount: state.totalDiscount,
+			usd_total: state.totalPayable,
+			promo_code: state.promoRes.offer ? state.promoRes.offer.code : '',
+			points_used: state.ptsUsed,
+			items: state.cart,
+		});
 
 		/* Clear cart & promo */
 		writeJson(CART_KEY, []);
 		setPromoCode('');
 		if (promoInput) promoInput.value = '';
 		if (ptsToggle) ptsToggle.checked = false;
+		if (WALLETS && walletSel) WALLETS.syncSelect(walletSel, state.walletCode);
 		render();
 
 		document.getElementById('nv-chk-ord').textContent  = orderId;
-		document.getElementById('nv-chk-paid').textContent = `${fmtLocal(state.totalPayable)} (${fmtUsd(state.totalPayable)})`;
-		document.getElementById('nv-chk-desc').textContent = `${itemDesc} paid from your USD Wallet.`;
+		document.getElementById('nv-chk-paid').textContent = `${paidLabel} (${state.walletCode})`;
+		document.getElementById('nv-chk-desc').textContent = `${itemDesc} paid from your ${state.walletCode} Wallet.`;
 		if (chkRcp) chkRcp.dataset.rcpOpen = JSON.stringify(rcpPayload);
 
 		chkModal?.classList.add('is-open');

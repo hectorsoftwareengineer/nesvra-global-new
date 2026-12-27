@@ -439,6 +439,9 @@ $activeTab = $tabParam === 'add' ? 'add' : 'list';
             tr.querySelector('.nv-sn-del').addEventListener('click', () => {
                 list = list.filter((x) => !(x.cc === s.cc && x.phone === s.phone));
                 saveList(list);
+                if (window.nvCustomerApi) {
+                    window.nvCustomerApi.dispatch('recharge.delete_number', { cc: s.cc, phone: s.phone, name: s.name }).catch(() => {});
+                }
                 renderPills();
                 renderTable();
                 showToast(`Removed ${s.name}`);
@@ -532,6 +535,9 @@ $activeTab = $tabParam === 'add' ? 'add' : 'list';
         const entry = { name, cc: formCc, phone: digits, op: formOp || 'Mobile' };
         list = [entry, ...list.filter((x) => !(x.cc === formCc && x.phone === digits))];
         saveList(list);
+        if (window.nvCustomerApi) {
+            window.nvCustomerApi.dispatch('recharge.save_number', entry).catch(() => {});
+        }
         curCcFilter = 'all';
         qInput.value = '';
         fName.value = '';

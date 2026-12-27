@@ -387,12 +387,12 @@ $statusCls = static fn(string $st): string => match ($st) {
             <div class="nv-qmodal__label">Platform instructions</div>
             <ol class="nv-gm-steps" id="nv-gm-msteps"></ol>
 
-            <div class="nv-qmodal__foot">
-                <div>
-                    <small>Need troubleshooting?</small>
-                    <span style="font-size:13px;font-weight:600;color:var(--nv-ink)">Step-by-step guide</span>
+            <div class="nv-qmodal__foot" style="flex-wrap:wrap;gap:10px">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                    <select id="nv-gm-wallet" class="nv-mkt-sort" style="height:36px;font-size:12px" aria-label="Pay from wallet"></select>
+                    <button type="button" class="nv-pbtn nv-pbtn--add" id="nv-gm-rebuy" style="padding:0 14px;height:36px;font-size:12.5px">Buy again</button>
                 </div>
-                <a href="index.php?page=redemption-help" class="nv-pbtn nv-pbtn--add" id="nv-qm-add" style="padding:0 16px;height:38px">Redemption help</a>
+                <a href="index.php?page=redemption-help" class="nv-link-pill" id="nv-qm-add" style="padding:0 14px;height:36px">Redemption help</a>
             </div>
         </div>
     </div>
@@ -537,10 +537,54 @@ $statusCls = static fn(string $st): string => match ($st) {
         });
     });
 
+    const gmWalletSel = document.getElementById('nv-gm-wallet');
+    const gmRebuyBtn  = document.getElementById('nv-gm-rebuy');
+    if (gmWalletSel && window.nvCustomerWallets) {
+        window.nvCustomerWallets.syncSelect(gmWalletSel, window.nvCustomerWallets.defaultCode);
+    }
+
+    if (gmRebuyBtn) {
+        gmRebuyBtn.addEventListener('click', async () => {
+            if (!curItem) return;
+            const ws = window.nvCustomerWallets;
+            const walCode = gmWalletSel ? gmWalletSel.value : (ws ? ws.defaultCode : 'NGN');
+            const usd = Number(curItem.usd || 0);
+            if (ws && !ws.canAfford(usd, walCode)) {
+                showToast(`Insufficient balance in ${walCode} wallet`);
+                return;
+            }
+            const nativeAmt = ws ? ws.nativeFromUsd(usd, walCode) : usd;
+            gmRebuyBtn.disabled = true;
+            try {
+                await window.nvCustomerApi?.dispatch('catalog.buy', {
+                    division: 'gaming',
+                    product: curItem.product,
+                    brand: curItem.brand,
+                    amount_usd: usd,
+                    wallet: walCode,
+                    amount_native: nativeAmt,
+                });
+                if (ws) {
+                    ws.debitUsd(usd, walCode);
+                    if (gmWalletSel) ws.syncSelect(gmWalletSel, walCode);
+                }
+                showToast(`Purchased ${curItem.product} from ${walCode} wallet`);
+                closeModal();
+            } catch (err) {
+                showToast((err && err.message) || 'Purchase failed');
+            } finally {
+                gmRebuyBtn.disabled = false;
+            }
+        });
+    }
+
     mReveal.addEventListener('click', () => {
         if (!curItem || !curItem.full) return;
         isRevealed = !isRevealed;
         mCode.textContent = isRevealed ? curItem.full : curItem.masked;
+        if (isRevealed) {
+            window.nvCustomerApi?.dispatch('codes.reveal', { id: curItem.id, order: curItem.order });
+        }
     });
 
     mCopy.addEventListener('click', async () => {

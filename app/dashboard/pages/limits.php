@@ -10,21 +10,15 @@ declare(strict_types=1);
 $isConverted  = ($nvActiveCur !== 'USD');
 $activeLimTab = (($_GET['tab'] ?? '') === 'tiers') ? 'tiers' : 'limits';
 
-$nvLimits = [
-    ['label' => 'Daily spend',        'desc' => 'Purchases across gift cards, eSIMs and bills', 'used' => 120.00, 'cap' => 500.00,  'reset' => 'Resets daily at 00:00 UTC'],
-    ['label' => 'Monthly spend',      'desc' => 'Combined purchases and wallet activity',       'used' => 500.00, 'cap' => 1000.00, 'reset' => 'Resets Dec 01, 2026'],
-    ['label' => 'Single transfer',    'desc' => 'Maximum per peer or bank transfer',            'used' => 40.00,  'cap' => 250.00,  'reset' => 'Per transaction limit'],
-    ['label' => 'Daily withdrawal',   'desc' => 'Bank and mobile money payouts',                'used' => 60.00,  'cap' => 300.00,  'reset' => 'Resets daily at 00:00 UTC'],
-    ['label' => 'Virtual card spend', 'desc' => 'Online checkout via virtual USD card',         'used' => 180.00, 'cap' => 500.00,  'reset' => 'Resets Dec 01, 2026'],
-];
+$nvLimits = $nvCustomerLimits;
 
 $nvTierRows = [
-    ['metric' => 'Daily spend',        'l0' => '$100',   'l1' => '$500',     'l2' => '$2,500'],
-    ['metric' => 'Monthly spend',      'l0' => '$250',   'l1' => '$1,000',   'l2' => '$10,000'],
-    ['metric' => 'Single transfer',    'l0' => '$50',    'l1' => '$250',     'l2' => '$2,000'],
-    ['metric' => 'Daily withdrawal',   'l0' => 'Locked', 'l1' => '$300',     'l2' => '$2,000'],
-    ['metric' => 'Virtual card spend', 'l0' => 'Locked', 'l1' => '$500',     'l2' => '$5,000'],
-    ['metric' => 'Priority support',   'l0' => 'No',     'l1' => 'Standard', 'l2' => 'Yes'],
+    ['metric' => 'Daily spend',        'l0' => nv_fmt_local(100.0), 'l1' => nv_fmt_local(500.0),  'l2' => nv_fmt_local(2500.0)],
+    ['metric' => 'Monthly spend',      'l0' => nv_fmt_local(250.0), 'l1' => nv_fmt_local(1000.0), 'l2' => nv_fmt_local(10000.0)],
+    ['metric' => 'Single transfer',    'l0' => nv_fmt_local(50.0),  'l1' => nv_fmt_local(250.0),  'l2' => nv_fmt_local(2000.0)],
+    ['metric' => 'Daily withdrawal',   'l0' => 'Locked',            'l1' => nv_fmt_local(300.0),  'l2' => nv_fmt_local(2000.0)],
+    ['metric' => 'Virtual card spend', 'l0' => 'Locked',            'l1' => nv_fmt_local(500.0),  'l2' => nv_fmt_local(5000.0)],
+    ['metric' => 'Priority support',   'l0' => 'No',                'l1' => 'Standard',           'l2' => 'Yes'],
 ];
 ?>
 

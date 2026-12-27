@@ -6,13 +6,17 @@ declare(strict_types=1);
  * Multi-currency wallet bento hero using partials/wallet-balance.php alongside KPI cards & Quick Actions.
  */
 require __DIR__ . '/partials/layout-start.php';
-require_once __DIR__ . '/partials/wallets-data.php';
+require_once __DIR__ . '/partials/customer-data.php';
+require __DIR__ . '/partials/api-client.php';
 
 $nvQuickAlias = [
-    'buy-airtime' => 'airtime',
-    'buy-data'    => 'mobile-data',
-    'add-money'   => 'deposits',
-    'two-factor'  => 'security',
+    'buy-airtime'        => 'airtime',
+    'buy-data'           => 'mobile-data',
+    'add-money'          => 'deposits',
+    'two-factor'         => 'security',
+    'notifications-pref' => 'account',
+    'verification'       => 'verify',
+    'payment-methods'    => 'account',
 ];
 if (isset($nvQuickAlias[$activeSlug])) {
     $activeSlug = $nvQuickAlias[$activeSlug];
@@ -82,12 +86,14 @@ if ($activeSlug !== 'overview'):
     return;
 endif;
 
-// Multi-currency wallets (core/views/workspace/views/wallet.php) + KPI metrics
-$ovWallets     = nv_get_wallets();
-$ovTotalUsd    = nv_wallets_usd_total($ovWallets);
-$usdSpentNov   = 154.00;
-$rewardPts     = 1240;
-$rewardUsd     = 12.40;
+// Multi-currency wallets + reconciled Customer metrics from customer-data.php
+$ovWallets     = $nvCustomerWallets;
+$ovTotalUsd    = $nvCustomerTotalUsd;
+$usdSpentNov   = $nvCustomerNovSpendUsd;
+$rewardPts     = (int) $nvCustomerProfile['reward_pts'];
+$rewardUsd     = (float) $nvCustomerProfile['reward_usd'];
+$monthlyLimUsd = (float) $nvCustomerProfile['monthly_limit_usd'];
+$monthlyPct    = $monthlyLimUsd > 0 ? min(100, (int) round(($usdSpentNov / $monthlyLimUsd) * 100)) : 0;
 $isConverted   = ($nvActiveCur !== 'USD');
 
 $kpiCards = [
@@ -131,25 +137,10 @@ $quickActions = [
     ['send',        'Send',       'P2P transfer',  'qa-indigo',  '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>'],
 ];
 
-// Monthly spending stored in USD (from core/views/workspace/overview/app.php)
-$months = [
-    ['m' => 'Jun', 'gc' => 40, 'rc' => 22, 'es' => 0],
-    ['m' => 'Jul', 'gc' => 65, 'rc' => 18, 'es' => 24],
-    ['m' => 'Aug', 'gc' => 30, 'rc' => 30, 'es' => 0],
-    ['m' => 'Sep', 'gc' => 80, 'rc' => 26, 'es' => 13],
-    ['m' => 'Oct', 'gc' => 55, 'rc' => 34, 'es' => 0],
-    ['m' => 'Nov', 'gc' => 92, 'rc' => 28, 'es' => 34],
-];
-$maxTotal = 160;
-
-// Recent orders stored in USD; display auto-converts via nv_fmt_local()
-$recentOrders = [
-    ['id' => 'ORD-8421', 'item' => 'Apple Gift Card $50', 'service' => 'Gift cards', 'date' => 'Nov 24, 2:14 PM', 'method' => 'USD Wallet', 'status' => 'Completed', 'cls' => 'is-good', 'usd' => 50.00],
-    ['id' => 'ORD-8418', 'item' => 'MTN 5GB Data Bundle', 'service' => 'Mobile data', 'date' => 'Nov 23, 6:40 PM', 'method' => 'NGN Wallet', 'status' => 'Completed', 'cls' => 'is-good', 'usd' => 8.50],
-    ['id' => 'ORD-8412', 'item' => 'Europe Travel eSIM · 10GB', 'service' => 'eSIM', 'date' => 'Nov 22, 11:05 AM', 'method' => 'EUR Wallet', 'status' => 'Pending', 'cls' => 'is-warn', 'usd' => 24.00],
-    ['id' => 'ORD-8407', 'item' => 'Steam Wallet $25', 'service' => 'Gaming', 'date' => 'Nov 20, 9:32 PM', 'method' => 'USD Wallet', 'status' => 'Completed', 'cls' => 'is-good', 'usd' => 25.00],
-    ['id' => 'ORD-8401', 'item' => 'Metro Power Prepaid', 'service' => 'Bills', 'date' => 'Nov 18, 4:19 PM', 'method' => 'NGN Wallet', 'status' => 'Pending', 'cls' => 'is-warn', 'usd' => 30.00],
-];
+// Monthly spending & recent orders hydrated from customer-data.php
+$months = $nvCustomerMonthly;
+$maxTotal = max(160.0, ...array_map(static fn(array $m): float => (float) $m['gc'] + (float) $m['rc'] + (float) $m['es'], $months)) * 1.08;
+$recentOrders = array_slice($nvCustomerOrders, 0, 5);
 ?>
 
 <style>
@@ -216,7 +207,7 @@ $recentOrders = [
     <section class="nv-figs" aria-label="Multi-currency wallet and key metrics">
         <?php
         $wbWallets      = $ovWallets;
-        $wbDefaultCur   = 'USD';
+        $wbDefaultCur   = $nvCustomerDefaultWallet;
         $wbMode         = 'compact';
         $wbFill         = true;
         $wbWalletHref   = 'index.php?page=wallet';
@@ -343,12 +334,12 @@ $recentOrders = [
                         <small>Monthly limit <?= nv_fmt_usd(1000) ?></small>
                     </div>
                 </div>
-                <div class="nv-meter" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100">
-                    <i style="width:50%"></i>
+                <div class="nv-meter" role="progressbar" aria-valuenow="<?= $monthlyPct ?>" aria-valuemin="0" aria-valuemax="100">
+                    <i style="width:<?= $monthlyPct ?>%"></i>
                 </div>
                 <div class="nv-meter-meta">
-                    <span><?= nv_fmt_usd(500) ?> used this month</span>
-                    <span>50%</span>
+                    <span><?= nv_fmt_local($usdSpentNov) ?> used this month</span>
+                    <span><?= $monthlyPct ?>%</span>
                 </div>
                 <a href="index.php?page=verify" class="nv-link-pill" style="width:100%;justify-content:center;height:38px">
                     Upgrade to level 2

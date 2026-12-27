@@ -17,7 +17,22 @@ $curDecimals = (int) ($nvCurMeta['decimals'] ?? 2);
 $offersList = [];
 foreach ($nvShopOffers as $offer) {
     $minUsd = (float) ($offer['min'] ?? 0);
+    $valUsd = (float) ($offer['val'] ?? 0);
+    $isFixed = ($offer['type'] ?? '') === 'fixed';
+    $badge = $isFixed ? (nv_fmt_local($valUsd) . ' OFF') : (string) ($offer['badge'] ?? '');
+    $title = (string) ($offer['title'] ?? '');
+    $desc  = (string) ($offer['desc'] ?? '');
+    $terms = (string) ($offer['terms'] ?? '');
+    $replaceUsd = static function (string $txt): string {
+        return (string) preg_replace_callback('/\$([0-9]+(?:\.[0-9]+)?)/', static function (array $m): string {
+            return nv_fmt_local((float) $m[1]);
+        }, $txt);
+    };
     $offersList[] = array_merge($offer, [
+        'badge'     => $badge,
+        'title'     => $replaceUsd($title),
+        'desc'      => $replaceUsd($desc),
+        'terms'     => $replaceUsd($terms),
         'min_local' => nv_fmt_local($minUsd),
         'min_usd_f' => nv_fmt_usd($minUsd),
     ]);
@@ -235,7 +250,7 @@ html[data-theme="dark"] .nv-off-filter-pill.is-active {
             <div class="nv-off-cur-note">
                 Thresholds shown in <strong><?= htmlspecialchars($curCode, ENT_QUOTES, 'UTF-8') ?></strong>
                 <?php if ($isConverted): ?>
-                    (<?= htmlspecialchars($curSymbol . number_format($curRate, $curDecimals), ENT_QUOTES, 'UTF-8') ?> / $1.00 USD)
+                    (<?= htmlspecialchars($curSymbol . number_format($curRate, $curDecimals), ENT_QUOTES, 'UTF-8') ?> per <?= htmlspecialchars(nv_fmt_usd(1.00), ENT_QUOTES, 'UTF-8') ?>)
                 <?php endif; ?>
             </div>
         </div>
@@ -366,6 +381,9 @@ html[data-theme="dark"] .nv-off-filter-pill.is-active {
             localStorage.setItem(PROMO_KEY, code);
         } catch (e) {
             // Ignore storage errors
+        }
+        if (window.nvCustomerApi && typeof window.nvCustomerApi.dispatch === 'function') {
+            window.nvCustomerApi.dispatch('offers.apply', { code, source: 'offers' });
         }
     }
 

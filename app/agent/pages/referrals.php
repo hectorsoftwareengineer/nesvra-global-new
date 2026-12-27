@@ -54,10 +54,17 @@ $waText = rawurlencode("Join NESVRA with my agent code {$refCode} for fast airti
                     <label class="nv-field__label" for="nv-aref-url">Referral link</label>
                     <input type="text" id="nv-aref-url" class="nv-input" readonly value="<?= htmlspecialchars($refLink, ENT_QUOTES, 'UTF-8') ?>">
                 </div>
+                <div class="nv-fgrid-2" style="align-items:end">
+                    <div>
+                        <label class="nv-field__label" for="nv-aref-campaign">Campaign tag (optional)</label>
+                        <input type="text" id="nv-aref-campaign" class="nv-input" maxlength="32" placeholder="e.g. ikeja-flyer">
+                    </div>
+                    <button type="button" class="nv-btn-ghost" id="nv-aref-genlink" style="height:44px;justify-content:center">Generate tracked link</button>
+                </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap">
                     <button type="button" class="nv-pbtn nv-pbtn--add" id="nv-aref-copylink" style="height:40px;padding:0 16px">Copy referral link</button>
                     <button type="button" class="nv-btn-ghost" id="nv-aref-copycode" style="height:40px;padding:0 14px">Copy code: <?= htmlspecialchars($refCode, ENT_QUOTES, 'UTF-8') ?></button>
-                    <a href="https://wa.me/?text=<?= $waText ?>" target="_blank" rel="noopener noreferrer" class="nv-btn-ghost" style="height:40px;padding:0 14px">Share via WhatsApp</a>
+                    <a href="https://wa.me/?text=<?= $waText ?>" id="nv-aref-wa" target="_blank" rel="noopener noreferrer" class="nv-btn-ghost" style="height:40px;padding:0 14px">Share via WhatsApp</a>
                 </div>
             </div>
         </section>
@@ -130,15 +137,44 @@ $waText = rawurlencode("Join NESVRA with my agent code {$refCode} for fast airti
 
 <script>
 (() => {
-    const refLink = <?= json_encode($refLink) ?>;
-    const refCode = <?= json_encode($refCode) ?>;
+    const baseRefLink = <?= json_encode($refLink, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES) ?>;
+    const refCode = <?= json_encode($refCode, JSON_HEX_TAG) ?>;
+    const urlInput = document.getElementById('nv-aref-url');
+    const campInput = document.getElementById('nv-aref-campaign');
+    const waAnchor = document.getElementById('nv-aref-wa');
+    let currentRefLink = baseRefLink;
+
+    function dispatchLinkEvent(action, campaign) {
+        if (window.nvAgentApi && typeof window.nvAgentApi.dispatch === 'function') {
+            window.nvAgentApi.dispatch('referrals.create_link', {
+                action,
+                code: refCode,
+                campaign: campaign || 'default',
+                url: currentRefLink,
+            }).catch(() => {});
+        }
+    }
+
+    document.getElementById('nv-aref-genlink').addEventListener('click', () => {
+        const raw = (campInput.value || '').trim().toLowerCase().replace(/[^a-z0-9-_]+/g, '-').replace(/^-+|-+$/g, '');
+        currentRefLink = raw ? `${baseRefLink}?src=${encodeURIComponent(raw)}` : baseRefLink;
+        urlInput.value = currentRefLink;
+        if (waAnchor) {
+            const msg = `Join NESVRA with my agent code ${refCode} for fast airtime, data, gift cards, and bills: ${currentRefLink}`;
+            waAnchor.href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+        }
+        dispatchLinkEvent('generate', raw);
+        if (window.nvToast) window.nvToast(raw ? `Tracked link ready for "${raw}".` : 'Reset to default referral link.');
+    });
 
     document.getElementById('nv-aref-copylink').addEventListener('click', () => {
-        if (navigator.clipboard) navigator.clipboard.writeText(refLink).catch(() => {});
+        if (navigator.clipboard) navigator.clipboard.writeText(currentRefLink).catch(() => {});
+        dispatchLinkEvent('copy_link', (campInput.value || '').trim());
         if (window.nvToast) window.nvToast('Referral link copied to clipboard.');
     });
     document.getElementById('nv-aref-copycode').addEventListener('click', () => {
         if (navigator.clipboard) navigator.clipboard.writeText(refCode).catch(() => {});
+        dispatchLinkEvent('copy_code', (campInput.value || '').trim());
         if (window.nvToast) window.nvToast(`Copied code ${refCode}.`);
     });
 

@@ -25,13 +25,37 @@ $nvShopWishlistSeed = [
     ['id' => 'PRD-ESM-UK5', 'name' => 'United Kingdom 5 GB eSIM',       'cat' => 'eSIM',       'region' => 'UK (5G Ready)', 'logo' => '',                                      'bg' => '#061B52', 'usd' => 9.50, 'mono' => 'UK'],
 ];
 
-$nvShopComparePlans = [
-    ['id' => 'PRD-ESM-EU10', 'name' => 'Europe 10 GB',         'region' => '34 EU Countries', 'data' => '10 GB', 'gb' => 10, 'days' => '30 days', 'speed' => '5G / LTE', 'hotspot' => 'Included', 'usd' => 14.50, 'best' => true],
-    ['id' => 'PRD-ESM-UK5',  'name' => 'United Kingdom 5 GB',  'region' => 'United Kingdom',  'data' => '5 GB',  'gb' => 5,  'days' => '15 days', 'speed' => '5G / LTE', 'hotspot' => 'Included', 'usd' => 9.50,  'best' => false],
-    ['id' => 'PRD-ESM-US10', 'name' => 'United States 10 GB',  'region' => 'USA (T-Mobile)',  'data' => '10 GB', 'gb' => 10, 'days' => '30 days', 'speed' => '5G Ultra', 'hotspot' => 'Included', 'usd' => 16.00, 'best' => false],
-    ['id' => 'PRD-ESM-GL3',  'name' => 'Global Explorer 3 GB', 'region' => '112 Countries',   'data' => '3 GB',  'gb' => 3,  'days' => '30 days', 'speed' => '4G / 5G',  'hotspot' => 'Included', 'usd' => 19.00, 'best' => false],
-    ['id' => 'PRD-ESM-AF5',  'name' => 'Africa Regional 5 GB', 'region' => '14 African Mkts', 'data' => '5 GB',  'gb' => 5,  'days' => '15 days', 'speed' => '4G LTE',   'hotspot' => 'Included', 'usd' => 13.50, 'best' => false],
-];
+$nvShopComparePlans = [];
+if (is_file(dirname(__DIR__, 2) . '/data/platform-api.php')) {
+    require_once dirname(__DIR__, 2) . '/data/platform-api.php';
+    foreach (array_slice(nv_platform_esims(null, '../'), 0, 5) as $idx => $ep) {
+        $gbVal = (float) ($ep['data_gb'] ?? 0);
+        $dataLbl = $gbVal > 0 ? (rtrim(rtrim(number_format($gbVal, 1), '0'), '.') . ' GB') : 'Unlimited';
+        $scopeLbl = (string) ($ep['coverage'] ?? ucfirst((string) ($ep['scope'] ?? 'Global')));
+        $nvShopComparePlans[] = [
+            'id'      => 'PRD-ESM-' . strtoupper(substr(preg_replace('/[^a-zA-Z0-9]/', '', (string) ($ep['slug'] ?? ('PLAN' . $idx))), 0, 6)),
+            'slug'    => (string) ($ep['slug'] ?? ''),
+            'name'    => (string) ($ep['name'] ?? 'Travel eSIM'),
+            'region'  => $scopeLbl,
+            'data'    => $dataLbl,
+            'gb'      => $gbVal > 0 ? $gbVal : 50,
+            'days'    => (int) ($ep['days'] ?? 30) . ' days',
+            'speed'   => (string) ($ep['network'] ?? '5G / LTE'),
+            'hotspot' => 'Included',
+            'usd'     => (float) ($ep['price'] ?? 15.00),
+            'best'    => $idx === 0,
+        ];
+    }
+}
+if (!$nvShopComparePlans) {
+    $nvShopComparePlans = [
+        ['id' => 'PRD-ESM-EU10', 'name' => 'Europe 10 GB',         'region' => '34 EU Countries', 'data' => '10 GB', 'gb' => 10, 'days' => '30 days', 'speed' => '5G / LTE', 'hotspot' => 'Included', 'usd' => 14.50, 'best' => true],
+        ['id' => 'PRD-ESM-UK5',  'name' => 'United Kingdom 5 GB',  'region' => 'United Kingdom',  'data' => '5 GB',  'gb' => 5,  'days' => '15 days', 'speed' => '5G / LTE', 'hotspot' => 'Included', 'usd' => 9.50,  'best' => false],
+        ['id' => 'PRD-ESM-US10', 'name' => 'United States 10 GB',  'region' => 'USA (T-Mobile)',  'data' => '10 GB', 'gb' => 10, 'days' => '30 days', 'speed' => '5G Ultra', 'hotspot' => 'Included', 'usd' => 16.00, 'best' => false],
+        ['id' => 'PRD-ESM-GL3',  'name' => 'Global Explorer 3 GB', 'region' => '112 Countries',   'data' => '3 GB',  'gb' => 3,  'days' => '30 days', 'speed' => '4G / 5G',  'hotspot' => 'Included', 'usd' => 19.00, 'best' => false],
+        ['id' => 'PRD-ESM-AF5',  'name' => 'Africa Regional 5 GB', 'region' => '14 African Mkts', 'data' => '5 GB',  'gb' => 5,  'days' => '15 days', 'speed' => '4G LTE',   'hotspot' => 'Included', 'usd' => 13.50, 'best' => false],
+    ];
+}
 
 $nvShopOffers = [
     ['code' => 'NESVRA10',  'badge' => '10% OFF', 'type' => 'pct',   'val' => 10, 'min' => 25, 'title' => '10% off gift cards & gaming',   'desc' => 'Applies to orders of $25.00 or more across Gift cards and Gaming.', 'ends' => 'Dec 31, 2026', 'status' => 'Active',        'terms' => 'Valid once per customer on orders of $25.00 USD or above. Cannot be combined with another promo code.'],

@@ -1105,6 +1105,19 @@ $loginHistory = [
         }
     }
 
+    function esc(str) {
+        return String(str ?? '').replace(/[&<>"']/g, (ch) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[ch]));
+    }
+
+    async function dispatchSecApi(routeKey, payload) {
+        if (!window.nvCustomerApi || typeof window.nvCustomerApi.dispatch !== 'function') {
+            return { ok: true, mode: 'preview' };
+        }
+        return await window.nvCustomerApi.dispatch(routeKey, payload);
+    }
+
     /* ---------------------------------------------------------------------
      * 1. Tabs Switching (Synced with dashboard.js .nv-tabs underline)
      * --------------------------------------------------------------------- */
@@ -1144,8 +1157,18 @@ $loginHistory = [
      * --------------------------------------------------------------------- */
     const alertToggle = document.getElementById('nv-login-alerts-toggle');
     if (alertToggle) {
-        alertToggle.addEventListener('change', () => {
-            showToast(alertToggle.checked ? 'Login alerts enabled' : 'Login alerts paused');
+        alertToggle.addEventListener('change', async () => {
+            const nextVal = alertToggle.checked;
+            try {
+                await dispatchSecApi('security.update_2fa', {
+                    action: 'login_alerts',
+                    login_alerts: nextVal,
+                });
+                showToast(nextVal ? 'Login alerts enabled' : 'Login alerts paused');
+            } catch (err) {
+                alertToggle.checked = !nextVal;
+                showToast((err && err.message) || 'Could not update login alerts.');
+            }
         });
     }
 
@@ -1338,15 +1361,25 @@ $loginHistory = [
     twoFaModal?.addEventListener('click', (e) => { if (e.target === twoFaModal) close2faCard(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && twoFaModal?.classList.contains('is-open')) close2faCard(); });
 
-    function complete2faSetup(method) {
-        twoFaState.enabled = true;
-        twoFaState.method = method;
-        twoFaState.codes = generateCodes();
-        saveTwoFa(twoFaState);
-        if (codeInput) codeInput.value = '';
-        renderTwoFaSummary();
-        set2faStep(3);
-        showToast('Two-step verification enabled');
+    async function complete2faSetup(method, verificationCode) {
+        try {
+            await dispatchSecApi('security.update_2fa', {
+                action: 'enable',
+                enabled: true,
+                method: method,
+                code: verificationCode || '',
+            });
+            twoFaState.enabled = true;
+            twoFaState.method = method;
+            twoFaState.codes = generateCodes();
+            saveTwoFa(twoFaState);
+            if (codeInput) codeInput.value = '';
+            renderTwoFaSummary();
+            set2faStep(3);
+            showToast('Two-step verification enabled');
+        } catch (err) {
+            showToast((err && err.message) || 'Could not enable two-step verification.');
+        }
     }
 
     open2faBtn?.addEventListener('click', () => {
@@ -1373,11 +1406,14 @@ $loginHistory = [
         copyText('JBSWY3DPEHPK3PXP', 'Setup key copied');
     });
 
-    document.getElementById('nv-2fa-passkey-btn')?.addEventListener('click', () => {
-        complete2faSetup('passkey');
+    document.getElementById('nv-2fa-passkey-btn')?.addEventListener('click', async (e) => {
+        const btn = e.currentTarget;
+        btn.disabled = true;
+        await complete2faSetup('passkey', '');
+        btn.disabled = false;
     });
 
-    verifyForm?.addEventListener('submit', (e) => {
+    verifyForm?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const code = (codeInput?.value || '').trim();
         if (!/^\d{6}$/.test(code)) {
@@ -1385,16 +1421,31 @@ $loginHistory = [
             codeInput?.focus();
             return;
         }
-        complete2faSetup(pendingMethod);
+        const submitBtn = verifyForm.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+        await complete2faSetup(pendingMethod, code);
+        if (submitBtn) submitBtn.disabled = false;
     });
 
-    disable2faBtn?.addEventListener('click', () => {
-        twoFaState.enabled = false;
-        twoFaState.codes = [];
-        saveTwoFa(twoFaState);
-        renderTwoFaSummary();
-        close2faCard();
-        showToast('Two-step verification disabled');
+    disable2faBtn?.addEventListener('click', async () => {
+        disable2faBtn.disabled = true;
+        try {
+            await dispatchSecApi('security.update_2fa', {
+                action: 'disable',
+                enabled: false,
+                method: twoFaState.method,
+            });
+            twoFaState.enabled = false;
+            twoFaState.codes = [];
+            saveTwoFa(twoFaState);
+            renderTwoFaSummary();
+            close2faCard();
+            showToast('Two-step verification disabled');
+        } catch (err) {
+            showToast((err && err.message) || 'Could not disable two-step verification.');
+        } finally {
+            disable2faBtn.disabled = false;
+        }
     });
 
     document.getElementById('nv-2fa-copy-codes')?.addEventListener('click', () => {
@@ -1495,18 +1546,28 @@ $loginHistory = [
     const signoutBtn = document.getElementById('nv-signout-others');
     const postureSesPill = document.getElementById('nv-posture-ses-pill');
 
-    signoutBtn?.addEventListener('click', () => {
+    signoutBtn?.addEventListener('click', async () => {
         if (!sesTbody) return;
-        const others = sesTbody.querySelectorAll('tr[data-current="0"]');
+        const others = Array.from(sesTbody.querySelectorAll('tr[data-current="0"]'));
         if (!others.length) {
             showToast('No other active sessions');
             return;
         }
-        others.forEach((tr) => tr.remove());
-        if (postureSesPill) postureSesPill.textContent = '1 active';
+        const sessionIds = others.map((tr) => tr.getAttribute('data-session-id')).filter(Boolean);
         signoutBtn.disabled = true;
-        signoutBtn.textContent = 'Only this session active';
-        showToast('Signed out of all other sessions');
+        try {
+            await dispatchSecApi('security.signout_session', {
+                scope: 'others',
+                session_ids: sessionIds,
+            });
+            others.forEach((tr) => tr.remove());
+            if (postureSesPill) postureSesPill.textContent = '1 active';
+            signoutBtn.textContent = 'Only this session active';
+            showToast('Signed out of all other sessions');
+        } catch (err) {
+            signoutBtn.disabled = false;
+            showToast((err && err.message) || 'Could not sign out other sessions.');
+        }
     });
 
     function loadDevices() {
@@ -1547,24 +1608,34 @@ $loginHistory = [
         if (devEmpty) devEmpty.hidden = true;
         devTbody.innerHTML = trustedDevices.map((d) => (
             '<tr>' +
-                '<td><b>' + d.name + '</b><small>' + d.os + '</small></td>' +
-                '<td>' + d.loc + '</td>' +
-                '<td>' + d.added + '</td>' +
-                '<td>' + d.last + '</td>' +
-                '<td class="r"><button type="button" class="nv-pbtn nv-pbtn--ghost" data-revoke-dev="' + d.id + '" style="height:30px;font-size:12px">Revoke</button></td>' +
+                '<td><b>' + esc(d.name) + '</b><small>' + esc(d.os) + '</small></td>' +
+                '<td>' + esc(d.loc) + '</td>' +
+                '<td>' + esc(d.added) + '</td>' +
+                '<td>' + esc(d.last) + '</td>' +
+                '<td class="r"><button type="button" class="nv-pbtn nv-pbtn--ghost" data-revoke-dev="' + esc(d.id) + '" style="height:30px;font-size:12px">Revoke</button></td>' +
             '</tr>'
         )).join('');
     }
 
-    devTbody?.addEventListener('click', (e) => {
+    devTbody?.addEventListener('click', async (e) => {
         const btn = e.target.closest('[data-revoke-dev]');
         if (!btn) return;
         const id = btn.getAttribute('data-revoke-dev');
         const target = trustedDevices.find((d) => d.id === id);
-        trustedDevices = trustedDevices.filter((d) => d.id !== id);
-        saveDevices(trustedDevices);
-        renderDevices();
-        showToast((target ? target.name : 'Device') + ' revoked');
+        btn.disabled = true;
+        try {
+            await dispatchSecApi('security.revoke_device', {
+                device_id: id,
+                name: target ? target.name : '',
+            });
+            trustedDevices = trustedDevices.filter((d) => d.id !== id);
+            saveDevices(trustedDevices);
+            renderDevices();
+            showToast((target ? target.name : 'Device') + ' revoked');
+        } catch (err) {
+            btn.disabled = false;
+            showToast((err && err.message) || 'Could not revoke device.');
+        }
     });
 
     renderDevices();
@@ -1600,14 +1671,27 @@ $loginHistory = [
         if (backupConfirmBar) backupConfirmBar.hidden = true;
     });
 
-    document.getElementById('nv-backup-confirm')?.addEventListener('click', () => {
-        latestBackupCodes = generateCodes();
-        if (backupConfirmBar) backupConfirmBar.hidden = true;
-        if (backupGrid) {
-            backupGrid.innerHTML = latestBackupCodes.map((c) => '<div class="nv-sec-code-item">' + c + '</div>').join('');
+    document.getElementById('nv-backup-confirm')?.addEventListener('click', async (e) => {
+        const btn = e.currentTarget;
+        btn.disabled = true;
+        try {
+            await dispatchSecApi('security.update_2fa', {
+                action: 'regenerate_codes',
+                enabled: Boolean(twoFaState.enabled),
+                method: twoFaState.method,
+            });
+            latestBackupCodes = generateCodes();
+            if (backupConfirmBar) backupConfirmBar.hidden = true;
+            if (backupGrid) {
+                backupGrid.innerHTML = latestBackupCodes.map((c) => '<div class="nv-sec-code-item">' + c + '</div>').join('');
+            }
+            if (backupResult) backupResult.hidden = false;
+            showToast('Generated 6 new backup codes');
+        } catch (err) {
+            showToast((err && err.message) || 'Could not regenerate backup codes.');
+        } finally {
+            btn.disabled = false;
         }
-        if (backupResult) backupResult.hidden = false;
-        showToast('Generated 6 new backup codes');
     });
 
     document.getElementById('nv-backup-copy')?.addEventListener('click', () => {

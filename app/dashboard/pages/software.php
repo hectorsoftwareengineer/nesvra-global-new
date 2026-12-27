@@ -350,12 +350,16 @@ $statusCls = static fn(string $st): string => match ($st) {
 
             <div class="nv-sw-note" id="nv-sw-mportal"></div>
 
-            <div class="nv-qmodal__foot">
+            <div class="nv-qmodal__foot" style="flex-wrap:wrap;gap:10px">
                 <div>
                     <small>Renewal / Expiry</small>
                     <span id="nv-sw-mexpiry" style="font-size:13.5px;font-weight:600;color:var(--nv-ink)"></span>
                 </div>
-                <a href="index.php?page=redemption-help" class="nv-pbtn nv-pbtn--add" id="nv-qm-add" style="padding:0 16px;height:38px">Full guide</a>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                    <select id="nv-sw-wallet" class="nv-mkt-sort" style="height:36px;font-size:12px" aria-label="Pay from wallet"></select>
+                    <button type="button" class="nv-pbtn nv-pbtn--add" id="nv-sw-rebuy" style="padding:0 14px;height:36px;font-size:12.5px">Renew key</button>
+                    <a href="index.php?page=redemption-help" class="nv-link-pill" id="nv-qm-add" style="padding:0 12px;height:36px">Guide</a>
+                </div>
             </div>
         </div>
     </div>
@@ -492,10 +496,54 @@ $statusCls = static fn(string $st): string => match ($st) {
         });
     });
 
+    const swWalletSel = document.getElementById('nv-sw-wallet');
+    const swRebuyBtn  = document.getElementById('nv-sw-rebuy');
+    if (swWalletSel && window.nvCustomerWallets) {
+        window.nvCustomerWallets.syncSelect(swWalletSel, window.nvCustomerWallets.defaultCode);
+    }
+
+    if (swRebuyBtn) {
+        swRebuyBtn.addEventListener('click', async () => {
+            if (!curItem) return;
+            const ws = window.nvCustomerWallets;
+            const walCode = swWalletSel ? swWalletSel.value : (ws ? ws.defaultCode : 'NGN');
+            const usd = Number(curItem.usd || 0);
+            if (ws && !ws.canAfford(usd, walCode)) {
+                showToast(`Insufficient balance in ${walCode} wallet`);
+                return;
+            }
+            const nativeAmt = ws ? ws.nativeFromUsd(usd, walCode) : usd;
+            swRebuyBtn.disabled = true;
+            try {
+                await window.nvCustomerApi?.dispatch('catalog.buy', {
+                    division: 'digital-products',
+                    product: curItem.product,
+                    brand: curItem.brand,
+                    amount_usd: usd,
+                    wallet: walCode,
+                    amount_native: nativeAmt,
+                });
+                if (ws) {
+                    ws.debitUsd(usd, walCode);
+                    if (swWalletSel) ws.syncSelect(swWalletSel, walCode);
+                }
+                showToast(`Renewed ${curItem.product} from ${walCode} wallet`);
+                closeModal();
+            } catch (err) {
+                showToast((err && err.message) || 'Renewal failed');
+            } finally {
+                swRebuyBtn.disabled = false;
+            }
+        });
+    }
+
     mReveal.addEventListener('click', () => {
         if (!curItem || !curItem.full) return;
         isRevealed = !isRevealed;
         mKey.textContent = isRevealed ? curItem.full : curItem.masked;
+        if (isRevealed) {
+            window.nvCustomerApi?.dispatch('codes.reveal', { id: curItem.id, order: curItem.order });
+        }
     });
 
     mCopy.addEventListener('click', async () => {

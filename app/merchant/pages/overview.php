@@ -45,7 +45,7 @@ $quickActions = [
     ['payouts',       'New payout',   'Bank & MoMo',     'qa-amber',   '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>'],
     ['developers',    'API & keys',   'Live & sandbox',  'qa-teal',    '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>'],
     ['webhooks',      'Webhooks',     '99.2% success',   'qa-emerald', '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>'],
-    ['settlements',   'Settlements',  'Next: $2,310',    'qa-indigo',  '<path d="M3 21h18"/><path d="M3 10h18"/><path d="M5 6l7-3 7 3"/><path d="M6 10v8"/><path d="M18 10v8"/>'],
+    ['settlements',   'Settlements',  'Next: ' . nv_fmt_local((float) $m['next_settle_usd']),    'qa-indigo',  '<path d="M3 21h18"/><path d="M3 10h18"/><path d="M5 6l7-3 7 3"/><path d="M6 10v8"/><path d="M18 10v8"/>'],
 ];
 
 $maxSales = 52000;
@@ -104,7 +104,7 @@ $statusCls = static fn(string $st): string => match ($st) {
     <section class="nv-figs" aria-label="Business wallet and key performance metrics">
         <?php
         $wbWallets    = $nvMerchantWallets;
-        $wbDefaultCur = 'USD';
+        $wbDefaultCur = $nvMerchantDefaultWallet;
         $wbMode       = 'compact';
         $wbFill       = true;
         $wbWalletHref = 'index.php?page=balances';

@@ -14,7 +14,7 @@ $activeTab = in_array($tabParam, ['endpoints', 'logs'], true) ? $tabParam : 'end
 
     <nav class="nv-tabs" role="tablist" aria-label="Webhooks sections">
         <button type="button" class="nv-tabs__item<?= $activeTab === 'endpoints' ? ' is-active' : '' ?>" data-mwhk-tab="endpoints" role="tab" aria-selected="<?= $activeTab === 'endpoints' ? 'true' : 'false' ?>">
-            Endpoints <span class="nv-tabs__badge"><?= count($nvMerchantWebhooks) ?></span>
+            Endpoints <span class="nv-tabs__badge" id="nv-mwhk-epcnt"><?= count($nvMerchantWebhooks) ?></span>
         </button>
         <button type="button" class="nv-tabs__item<?= $activeTab === 'logs' ? ' is-active' : '' ?>" data-mwhk-tab="logs" role="tab" aria-selected="<?= $activeTab === 'logs' ? 'true' : 'false' ?>">
             Event delivery logs <span class="nv-tabs__badge"><?= count($nvMerchantWebhookLogs) ?></span>
@@ -32,7 +32,7 @@ $activeTab = in_array($tabParam, ['endpoints', 'logs'], true) ? $tabParam : 'end
             <button type="button" id="nv-mwhk-addbtn" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">+ Add endpoint</button>
         </div>
         <div class="nv-table-wrap">
-            <table class="nv-table nv-table--cards">
+            <table class="nv-table nv-table--cards" id="nv-mwhk-etable">
                 <thead>
                     <tr>
                         <th>Endpoint URL &amp; Events</th>
@@ -47,7 +47,7 @@ $activeTab = in_array($tabParam, ['endpoints', 'logs'], true) ? $tabParam : 'end
                         $isAct = $w['status'] === 'Active';
                         $masked = substr($w['secret'], 0, 14) . '••••••••';
                     ?>
-                        <tr>
+                        <tr data-id="<?= htmlspecialchars($w['id'], ENT_QUOTES, 'UTF-8') ?>">
                             <td data-label="Endpoint">
                                 <strong style="font-size:13px;word-break:break-all"><?= htmlspecialchars($w['url'], ENT_QUOTES, 'UTF-8') ?></strong>
                                 <div class="nv-muted" style="font-size:12px"><?= htmlspecialchars($w['events'], ENT_QUOTES, 'UTF-8') ?></div>
@@ -62,8 +62,8 @@ $activeTab = in_array($tabParam, ['endpoints', 'logs'], true) ? $tabParam : 'end
                             <td data-label="Status"><span class="nv-pill nv-mwhk-pill <?= $isAct ? 'is-good' : 'is-warn' ?>"><?= htmlspecialchars($w['status'], ENT_QUOTES, 'UTF-8') ?></span></td>
                             <td data-label="Actions" class="is-num">
                                 <div style="display:inline-flex;gap:6px;justify-content:flex-end">
-                                    <button type="button" class="nv-btn-ghost nv-mwhk-ping" data-url="<?= htmlspecialchars($w['url'], ENT_QUOTES, 'UTF-8') ?>" style="height:30px;padding:0 10px;font-size:12px">Test ping</button>
-                                    <button type="button" class="nv-btn-ghost nv-mwhk-tog" style="height:30px;padding:0 10px;font-size:12px"><?= $isAct ? 'Disable' : 'Enable' ?></button>
+                                    <button type="button" class="nv-btn-ghost nv-mwhk-ping" data-id="<?= htmlspecialchars($w['id'], ENT_QUOTES, 'UTF-8') ?>" data-url="<?= htmlspecialchars($w['url'], ENT_QUOTES, 'UTF-8') ?>" style="height:30px;padding:0 10px;font-size:12px">Test ping</button>
+                                    <button type="button" class="nv-btn-ghost nv-mwhk-tog" data-id="<?= htmlspecialchars($w['id'], ENT_QUOTES, 'UTF-8') ?>" data-url="<?= htmlspecialchars($w['url'], ENT_QUOTES, 'UTF-8') ?>" style="height:30px;padding:0 10px;font-size:12px"><?= $isAct ? 'Disable' : 'Enable' ?></button>
                                 </div>
                             </td>
                         </tr>
@@ -145,8 +145,8 @@ $activeTab = in_array($tabParam, ['endpoints', 'logs'], true) ? $tabParam : 'end
         <span class="nv-modal__cat">Outbound HTTPS</span>
         <h3 class="nv-modal__title">Add webhook endpoint</h3>
         <form id="nv-mwhk-aform" style="margin-top:14px;display:flex;flex-direction:column;gap:12px">
-            <div><label class="nv-field__label">Endpoint URL</label><input type="url" class="nv-input" placeholder="https://api.example.com/webhooks" required></div>
-            <div><label class="nv-field__label">Subscribed events</label><input type="text" class="nv-input" value="order.completed, payout.completed" required></div>
+            <div><label class="nv-field__label" for="nv-mwhk-aurl">Endpoint URL</label><input type="url" id="nv-mwhk-aurl" class="nv-input" placeholder="https://api.example.com/webhooks" required></div>
+            <div><label class="nv-field__label" for="nv-mwhk-aev">Subscribed events</label><input type="text" id="nv-mwhk-aev" class="nv-input" value="order.completed, payout.completed" required></div>
             <div style="display:flex;justify-content:flex-end;gap:10px"><button type="button" class="nv-btn-ghost" data-mwhk-close>Cancel</button><button type="submit" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Save endpoint</button></div>
         </form>
     </div>
@@ -166,21 +166,54 @@ $activeTab = in_array($tabParam, ['endpoints', 'logs'], true) ? $tabParam : 'end
         panels.forEach((p) => { p.hidden = p.dataset.mwhkPanel !== tg; });
     }));
 
-    document.querySelectorAll('.nv-mwhk-rev').forEach((b) => b.addEventListener('click', () => {
-        const code = b.previousElementSibling;
-        const shown = b.dataset.shown === '1';
-        code.textContent = shown ? code.dataset.masked : code.dataset.plain;
-        b.dataset.shown = shown ? '0' : '1';
-        b.textContent = shown ? 'Reveal' : 'Hide';
-    }));
-    document.querySelectorAll('.nv-mwhk-ping').forEach((b) => b.addEventListener('click', () => window.nvToast?.('Test ping sent (200 OK).')));
-    document.querySelectorAll('.nv-mwhk-tog').forEach((b) => b.addEventListener('click', () => {
-        const pill = b.closest('tr').querySelector('.nv-mwhk-pill');
-        const on = pill.textContent === 'Active';
-        pill.textContent = on ? 'Disabled' : 'Active';
-        pill.className = 'nv-pill nv-mwhk-pill ' + (on ? 'is-warn' : 'is-good');
-        b.textContent = on ? 'Enable' : 'Disable';
-    }));
+    const epBody = document.querySelector('#nv-mwhk-etable tbody');
+    const epCnt = document.getElementById('nv-mwhk-epcnt');
+
+    function esc(v) {
+        return String(v == null ? '' : v)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    epBody?.addEventListener('click', (e) => {
+        const revBtn = e.target.closest('.nv-mwhk-rev');
+        if (revBtn) {
+            const code = revBtn.previousElementSibling;
+            const shown = revBtn.dataset.shown === '1';
+            code.textContent = shown ? code.dataset.masked : code.dataset.plain;
+            revBtn.dataset.shown = shown ? '0' : '1';
+            revBtn.textContent = shown ? 'Reveal' : 'Hide';
+            return;
+        }
+        const pingBtn = e.target.closest('.nv-mwhk-ping');
+        if (pingBtn) {
+            window.nvMerchantApi?.dispatch('webhooks.ping', {
+                id: pingBtn.dataset.id || '',
+                url: pingBtn.dataset.url || '',
+            });
+            window.nvToast?.('Test ping sent (200 OK).');
+            return;
+        }
+        const togBtn = e.target.closest('.nv-mwhk-tog');
+        if (togBtn) {
+            const tr = togBtn.closest('tr');
+            const pill = tr.querySelector('.nv-mwhk-pill');
+            const on = pill.textContent === 'Active';
+            const nextStatus = on ? 'Disabled' : 'Active';
+            pill.textContent = nextStatus;
+            pill.className = 'nv-pill nv-mwhk-pill ' + (on ? 'is-warn' : 'is-good');
+            togBtn.textContent = on ? 'Enable' : 'Disable';
+            window.nvMerchantApi?.dispatch('webhooks.toggle', {
+                id: togBtn.dataset.id || (tr && tr.dataset.id) || '',
+                url: togBtn.dataset.url || '',
+                status: nextStatus,
+            });
+            window.nvToast?.(`Endpoint ${nextStatus.toLowerCase()}.`);
+        }
+    });
 
     const qEl = document.getElementById('nv-mwhk-q');
     const lRows = Array.from(document.querySelectorAll('#nv-mwhk-ltable tbody tr'));
@@ -201,12 +234,44 @@ $activeTab = in_array($tabParam, ['endpoints', 'logs'], true) ? $tabParam : 'end
         catch { document.getElementById('nv-mwhk-jpre').textContent = b.dataset.payload; }
         document.getElementById('nv-mwhk-jmodal').hidden = false;
     }));
-    document.querySelectorAll('.nv-mwhk-retry').forEach((b) => b.addEventListener('click', () => window.nvToast?.(`Event ${b.dataset.id} queued for retry.`)));
+    document.querySelectorAll('.nv-mwhk-retry').forEach((b) => b.addEventListener('click', () => {
+        window.nvMerchantApi?.dispatch('webhooks.retry_event', { id: b.dataset.id || '' });
+        window.nvToast?.(`Event ${b.dataset.id} queued for retry.`);
+    }));
     document.getElementById('nv-mwhk-addbtn').addEventListener('click', () => { document.getElementById('nv-mwhk-amodal').hidden = false; });
     document.querySelectorAll('[data-mwhk-close]').forEach((el) => el.addEventListener('click', () => {
         document.getElementById('nv-mwhk-jmodal').hidden = true;
         document.getElementById('nv-mwhk-amodal').hidden = true;
     }));
-    document.getElementById('nv-mwhk-aform').addEventListener('submit', (e) => { e.preventDefault(); document.getElementById('nv-mwhk-amodal').hidden = true; window.nvToast?.('Webhook endpoint added.'); });
+    document.getElementById('nv-mwhk-aform').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const url = document.getElementById('nv-mwhk-aurl').value.trim();
+        const events = document.getElementById('nv-mwhk-aev').value.trim();
+        if (!url || !events) return;
+        const id = 'WHK-' + (400 + (epBody ? epBody.querySelectorAll('tr').length : 0) + 1);
+        const secret = 'whsec_live_' + Math.random().toString(16).slice(2, 10) + Math.random().toString(16).slice(2, 10);
+        const masked = secret.slice(0, 14) + '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022';
+
+        if (epBody) {
+            const tr = document.createElement('tr');
+            tr.dataset.id = id;
+            tr.innerHTML = `<td data-label="Endpoint"><strong style="font-size:13px;word-break:break-all">${esc(url)}</strong><div class="nv-muted" style="font-size:12px">${esc(events)}</div></td>`
+                + `<td data-label="Secret"><div style="display:inline-flex;align-items:center;gap:6px"><code class="nv-mwhk-sec" data-masked="${esc(masked)}" data-plain="${esc(secret)}" style="font-size:11.5px">${esc(masked)}</code><button type="button" class="nv-btn-ghost nv-mwhk-rev" style="height:26px;padding:0 8px;font-size:11px">Reveal</button></div></td>`
+                + `<td data-label="Rate" class="is-num"><strong>100.0%</strong></td>`
+                + `<td data-label="Status"><span class="nv-pill nv-mwhk-pill is-good">Active</span></td>`
+                + `<td data-label="Actions" class="is-num"><div style="display:inline-flex;gap:6px;justify-content:flex-end">`
+                + `<button type="button" class="nv-btn-ghost nv-mwhk-ping" data-id="${esc(id)}" data-url="${esc(url)}" style="height:30px;padding:0 10px;font-size:12px">Test ping</button>`
+                + `<button type="button" class="nv-btn-ghost nv-mwhk-tog" data-id="${esc(id)}" data-url="${esc(url)}" style="height:30px;padding:0 10px;font-size:12px">Disable</button>`
+                + `</div></td>`;
+            epBody.prepend(tr);
+            if (epCnt) epCnt.textContent = String(epBody.querySelectorAll('tr').length);
+        }
+
+        e.target.reset();
+        document.getElementById('nv-mwhk-aev').value = 'order.completed, payout.completed';
+        document.getElementById('nv-mwhk-amodal').hidden = true;
+        window.nvMerchantApi?.dispatch('webhooks.create', { id, url, events, status: 'Active' });
+        window.nvToast?.('Webhook endpoint added.');
+    });
 })();
 </script>

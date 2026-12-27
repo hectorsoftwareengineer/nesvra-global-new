@@ -12,7 +12,7 @@ require dirname(__DIR__) . '/partials/bills-data.php';
 
 $tabParam  = $_GET['tab'] ?? 'list';
 $activeTab = $tabParam === 'add' ? 'add' : 'list';
-$sampleAmt = nv_fmt_local(25.00) . ' (' . nv_fmt_usd(25.00) . ')';
+$sampleAmt = nv_fmt_local(25.00);
 ?>
 <style>
 .nv-sn-av {
@@ -415,6 +415,9 @@ $sampleAmt = nv_fmt_local(25.00) . ' (' . nv_fmt_usd(25.00) . ')';
 			tr.querySelector('.nv-sn-del').addEventListener('click', () => {
 				list = list.filter((x) => !(x.id === b.id && x.account === b.account));
 				saveList(list);
+				if (window.nvCustomerApi) {
+					window.nvCustomerApi.dispatch('bills.delete_biller', { id: b.id, provider: b.provider, account: b.account }).catch(() => {});
+				}
 				renderPills();
 				renderTable();
 				showToast(`Removed ${b.label}`);
@@ -536,6 +539,9 @@ $sampleAmt = nv_fmt_local(25.00) . ' (' . nv_fmt_usd(25.00) . ')';
 		};
 		list = [entry, ...list.filter((x) => !(x.provider === prov.slug && x.account === acc))];
 		saveList(list);
+		if (window.nvCustomerApi) {
+			window.nvCustomerApi.dispatch('bills.save_biller', entry).catch(() => {});
+		}
 
 		curCatFilter = 'all';
 		qInput.value = '';

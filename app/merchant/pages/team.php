@@ -19,7 +19,7 @@ $activeTab = in_array($tabParam, ['staff', 'roles', 'activity'], true) ? $tabPar
 <div class="nv-ov" id="nv-mteam-page">
 
     <nav class="nv-tabs" role="tablist" aria-label="Team and access sections">
-        <button type="button" class="nv-tabs__item<?= $activeTab === 'staff' ? ' is-active' : '' ?>" data-mteam-tab="staff" role="tab" aria-selected="<?= $activeTab === 'staff' ? 'true' : 'false' ?>">Staff members <span class="nv-tabs__badge"><?= count($nvMerchantTeam) ?></span></button>
+        <button type="button" class="nv-tabs__item<?= $activeTab === 'staff' ? ' is-active' : '' ?>" data-mteam-tab="staff" role="tab" aria-selected="<?= $activeTab === 'staff' ? 'true' : 'false' ?>">Staff members <span class="nv-tabs__badge" id="nv-mteam-cnt"><?= count($nvMerchantTeam) ?></span></button>
         <button type="button" class="nv-tabs__item<?= $activeTab === 'roles' ? ' is-active' : '' ?>" data-mteam-tab="roles" role="tab" aria-selected="<?= $activeTab === 'roles' ? 'true' : 'false' ?>">Roles &amp; permissions</button>
         <button type="button" class="nv-tabs__item<?= $activeTab === 'activity' ? ' is-active' : '' ?>" data-mteam-tab="activity" role="tab" aria-selected="<?= $activeTab === 'activity' ? 'true' : 'false' ?>">Activity log <span class="nv-tabs__badge"><?= count($nvMerchantAuditLog) ?></span></button>
         <span class="nv-tabs__line" aria-hidden="true"></span>
@@ -32,7 +32,7 @@ $activeTab = in_array($tabParam, ['staff', 'roles', 'activity'], true) ? $tabPar
             <button type="button" id="nv-mteam-invbtn" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">+ Invite member</button>
         </div>
         <div class="nv-table-wrap">
-            <table class="nv-table nv-table--cards">
+            <table class="nv-table nv-table--cards" id="nv-mteam-stable">
                 <thead><tr><th>Member</th><th>Role</th><th>2FA</th><th>Last active</th><th>Status</th></tr></thead>
                 <tbody>
                     <?php foreach ($nvMerchantTeam as $tm): ?>
@@ -56,20 +56,16 @@ $activeTab = in_array($tabParam, ['staff', 'roles', 'activity'], true) ? $tabPar
             <button type="button" id="nv-mteam-saveroles" class="nv-pbtn nv-pbtn--add" style="height:36px;padding:0 16px">Save matrix</button>
         </div>
         <div class="nv-table-wrap">
-            <table class="nv-table nv-table--cards">
-                <thead><tr><th>Role</th><th>Catalogue &amp; Orders</th><th>Payouts &amp; FX</th><th>API Keys &amp; Webhooks</th><th>Team Admin</th></tr></thead>
+            <table class="nv-table nv-table--cards" id="nv-mteam-rtable">
+                <thead><tr><th>Capability</th><th>Owner</th><th>Finance</th><th>Developer</th><th>Support</th><th>Viewer</th></tr></thead>
                 <tbody>
-                    <?php foreach ([
-                        ['Owner',     [true,  true,  true,  true]],
-                        ['Finance',   [true,  true,  false, false]],
-                        ['Developer', [true,  false, true,  false]],
-                        ['Support',   [true,  false, false, false]],
-                        ['Viewer',    [false, false, false, false]],
-                    ] as [$role, $perms]): ?>
-                        <tr>
-                            <td data-label="Role"><strong><?= $role ?></strong></td>
-                            <?php foreach (['Catalogue & Orders', 'Payouts & FX', 'API Keys & Webhooks', 'Team Admin'] as $i => $lbl): ?>
-                                <td data-label="<?= $lbl ?>"><input type="checkbox" <?= $perms[$i] ? 'checked' : '' ?> <?= $role === 'Owner' ? 'disabled' : '' ?> style="width:16px;height:16px;accent-color:#2B5BFF"></td>
+                    <?php foreach ($nvMerchantTeamMatrix as $row):
+                        $cap = (string) ($row['cap'] ?? '');
+                    ?>
+                        <tr data-cap="<?= htmlspecialchars($cap, ENT_QUOTES, 'UTF-8') ?>">
+                            <td data-label="Capability"><strong><?= htmlspecialchars($cap, ENT_QUOTES, 'UTF-8') ?></strong></td>
+                            <?php foreach (['owner' => 'Owner', 'finance' => 'Finance', 'developer' => 'Developer', 'support' => 'Support', 'viewer' => 'Viewer'] as $rKey => $rLbl): ?>
+                                <td data-label="<?= $rLbl ?>"><input type="checkbox" class="nv-mteam-perm" data-cap="<?= htmlspecialchars($cap, ENT_QUOTES, 'UTF-8') ?>" data-role="<?= $rKey ?>" <?= !empty($row[$rKey]) ? 'checked' : '' ?> <?= $rKey === 'owner' ? 'disabled' : '' ?> style="width:16px;height:16px;accent-color:#2B5BFF"></td>
                             <?php endforeach; ?>
                         </tr>
                     <?php endforeach; ?>
@@ -114,8 +110,8 @@ $activeTab = in_array($tabParam, ['staff', 'roles', 'activity'], true) ? $tabPar
         <span class="nv-modal__cat">Team invite</span>
         <h3 class="nv-modal__title">Invite staff member</h3>
         <form id="nv-mteam-form" style="margin-top:14px;display:flex;flex-direction:column;gap:12px">
-            <div><label class="nv-field__label">Work email</label><input type="email" class="nv-input" placeholder="colleague@brightpath.example" required></div>
-            <div><label class="nv-field__label">Role</label><select class="nv-input"><option>Finance</option><option>Developer</option><option>Support</option><option>Viewer</option></select></div>
+            <div><label class="nv-field__label" for="nv-mteam-email">Work email</label><input type="email" id="nv-mteam-email" class="nv-input" placeholder="colleague@brightpath.example" required></div>
+            <div><label class="nv-field__label" for="nv-mteam-role">Role</label><select id="nv-mteam-role" class="nv-input"><option>Finance</option><option>Developer</option><option>Support</option><option>Viewer</option></select></div>
             <div style="display:flex;justify-content:flex-end;gap:10px"><button type="button" class="nv-btn-ghost" data-mteam-close>Cancel</button><button type="submit" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Send invite</button></div>
         </form>
     </div>
@@ -134,7 +130,34 @@ $activeTab = in_array($tabParam, ['staff', 'roles', 'activity'], true) ? $tabPar
         tabs.forEach((x) => { const on = x === t; x.classList.toggle('is-active', on); x.setAttribute('aria-selected', on ? 'true' : 'false'); if (on) moveLine(x); });
         panels.forEach((p) => { p.hidden = p.dataset.mteamPanel !== tg; });
     }));
-    document.getElementById('nv-mteam-saveroles').addEventListener('click', () => window.nvToast?.('Permissions matrix saved.'));
+    const staffBody = document.querySelector('#nv-mteam-stable tbody');
+    const staffCnt = document.getElementById('nv-mteam-cnt');
+
+    function esc(v) {
+        return String(v == null ? '' : v)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function nameFromEmail(email) {
+        const local = String(email || '').split('@')[0] || 'New Member';
+        return local.split(/[._-]+/).filter(Boolean).map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(' ') || 'New Member';
+    }
+
+    document.getElementById('nv-mteam-saveroles').addEventListener('click', () => {
+        const matrix = Array.from(document.querySelectorAll('#nv-mteam-rtable tbody tr')).map((tr) => {
+            const entry = { cap: tr.dataset.cap || '' };
+            tr.querySelectorAll('.nv-mteam-perm').forEach((cb) => {
+                entry[cb.dataset.role] = cb.checked;
+            });
+            return entry;
+        });
+        window.nvMerchantApi?.dispatch('team.save_roles', { matrix });
+        window.nvToast?.('Permissions matrix saved.');
+    });
     const q = document.getElementById('nv-mteam-q');
     const rows = Array.from(document.querySelectorAll('#nv-mteam-atable tbody tr'));
     q.addEventListener('input', () => {
@@ -144,6 +167,27 @@ $activeTab = in_array($tabParam, ['staff', 'roles', 'activity'], true) ? $tabPar
     const modal = document.getElementById('nv-mteam-modal');
     document.getElementById('nv-mteam-invbtn').addEventListener('click', () => { modal.hidden = false; });
     document.querySelectorAll('[data-mteam-close]').forEach((el) => el.addEventListener('click', () => { modal.hidden = true; }));
-    document.getElementById('nv-mteam-form').addEventListener('submit', (e) => { e.preventDefault(); modal.hidden = true; window.nvToast?.('Invitation email sent.'); });
+    document.getElementById('nv-mteam-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('nv-mteam-email').value.trim();
+        const role = document.getElementById('nv-mteam-role').value;
+        if (!email) return;
+        const name = nameFromEmail(email);
+        const id = 'TM-' + String((staffBody ? staffBody.querySelectorAll('tr').length : 0) + 1).padStart(2, '0');
+        if (staffBody) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td data-label="Member"><strong>${esc(name)}</strong><div class="nv-muted" style="font-size:12px">${esc(email)}</div></td>`
+                + `<td data-label="Role"><span class="nv-pill is-info">${esc(role)}</span></td>`
+                + `<td data-label="2FA"><span class="nv-pill is-warn">Pending</span></td>`
+                + `<td data-label="Last active"><span class="nv-muted">Invited just now</span></td>`
+                + `<td data-label="Status"><span class="nv-pill is-warn">Invited</span></td>`;
+            staffBody.appendChild(tr);
+            if (staffCnt) staffCnt.textContent = String(staffBody.querySelectorAll('tr').length);
+        }
+        e.target.reset();
+        modal.hidden = true;
+        window.nvMerchantApi?.dispatch('team.invite', { id, name, email, role });
+        window.nvToast?.('Invitation email sent.');
+    });
 })();
 </script>

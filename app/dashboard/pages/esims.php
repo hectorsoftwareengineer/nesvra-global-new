@@ -10,6 +10,7 @@ declare(strict_types=1);
  */
 
 $isConverted = ($nvActiveCur !== 'USD');
+$nvEsimCatalog = nv_platform_esims(null, '../');
 
 $nvEsims = [
     [
@@ -472,10 +473,10 @@ $activeEsimTab = (($_GET['tab'] ?? '') === 'all') ? 'all' : 'active';
                 <h2>Active &amp; ready eSIMs</h2>
                 <small><?= $cntActive ?> installed, <?= $cntReady ?> ready to install</small>
             </div>
-            <a href="index.php?page=marketplace" class="nv-pbtn nv-pbtn--add" style="height:36px;padding:0 16px">
+            <button type="button" class="nv-pbtn nv-pbtn--add" id="nv-esim-buyopen" style="height:36px;padding:0 16px">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 Buy new eSIM
-            </a>
+            </button>
         </div>
 
         <div class="nv-esim-grid">
@@ -726,9 +727,57 @@ $activeEsimTab = (($_GET['tab'] ?? '') === 'all') ? 'all' : 'active';
             </ol>
         </div>
 
-        <div class="nv-qr-foot">
+        <div class="nv-qr-foot" style="flex-wrap:wrap;gap:10px">
             <span class="nv-mono" id="nv-em-id" style="font-size:12px">ESM-0000</span>
-            <button type="button" class="nv-pbtn nv-pbtn--add" id="nv-em-done" style="height:36px;padding:0 18px">Done</button>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <select id="nv-em-wallet" class="nv-mkt-sort" style="height:36px;font-size:12px" aria-label="Pay from wallet"></select>
+                <button type="button" class="nv-pbtn nv-pbtn--ghost" id="nv-em-topup" style="height:36px;padding:0 14px;font-size:12.5px">Top up +1 GB</button>
+                <button type="button" class="nv-pbtn nv-pbtn--add" id="nv-em-done" style="height:36px;padding:0 18px">Done</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Buy New Travel eSIM Modal (hydrated from app/data/esim.php) -->
+<div class="nv-qmodal" id="nv-esim-buy-modal" aria-hidden="true">
+    <div class="nv-qmodal__box nv-qr-box" role="dialog" aria-modal="true" aria-labelledby="nv-eb-title" style="max-width:480px">
+        <div class="nv-qr-head">
+            <div>
+                <span class="nv-pill is-info">Travel eSIM</span>
+                <h2 id="nv-eb-title">Buy travel eSIM plan</h2>
+                <p>Instant QR delivery billed from your wallet</p>
+            </div>
+            <button type="button" class="nv-qmodal__close" id="nv-eb-close" aria-label="Close" style="position:static;background:var(--nv-card-2);color:var(--nv-ink)">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="nv-qr-body">
+            <div>
+                <label class="nv-field__label" for="nv-eb-plan">Destination plan</label>
+                <select id="nv-eb-plan" class="nv-input" style="width:100%">
+                    <?php foreach (array_slice($nvEsimCatalog, 0, 12) as $ep):
+                        $epUsd = (float) ($ep['price'] ?? 15.0);
+                        $epLbl = (string) ($ep['name'] ?? 'Travel eSIM') . ' (' . (int) ($ep['days'] ?? 30) . 'd) - ' . nv_fmt_local($epUsd);
+                    ?>
+                        <option value="<?= htmlspecialchars((string) ($ep['slug'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" data-usd="<?= htmlspecialchars(number_format($epUsd, 2, '.', ''), ENT_QUOTES, 'UTF-8') ?>" data-name="<?= htmlspecialchars((string) ($ep['name'] ?? 'Travel eSIM'), ENT_QUOTES, 'UTF-8') ?>">
+                            <?= htmlspecialchars($epLbl, ENT_QUOTES, 'UTF-8') ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div>
+                <label class="nv-field__label" for="nv-eb-wallet">Pay from wallet</label>
+                <select id="nv-eb-wallet" class="nv-input" style="width:100%"></select>
+                <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--nv-muted);margin-top:6px">
+                    <span id="nv-eb-bal">Available: ...</span>
+                    <span id="nv-eb-debit">Debit: ...</span>
+                </div>
+                <div id="nv-eb-warn" style="color:#B91C1C;font-size:12px;margin-top:6px;font-weight:600" hidden></div>
+            </div>
+        </div>
+        <div class="nv-qr-foot">
+            <button type="button" class="nv-pbtn nv-pbtn--ghost" id="nv-eb-cancel" style="height:38px;padding:0 16px">Cancel</button>
+            <button type="button" class="nv-pbtn nv-pbtn--add" id="nv-eb-confirm" style="height:38px;padding:0 18px">Buy eSIM now</button>
         </div>
     </div>
 </div>
@@ -995,6 +1044,130 @@ $activeEsimTab = (($_GET['tab'] ?? '') === 'all') ? 'all' : 'active';
     if (emCopyIccid) {
         emCopyIccid.addEventListener('click', () => {
             if (currentEsim) copyText(currentEsim.iccid, 'ICCID copied');
+        });
+    }
+
+    // eSIM Top-up & Buy New eSIM wallet wiring
+    const ws = window.nvCustomerWallets;
+    const emWalSel = document.getElementById('nv-em-wallet');
+    const emTopupBtn = document.getElementById('nv-em-topup');
+    const buyModal = document.getElementById('nv-esim-buy-modal');
+    const buyOpenBtn = document.getElementById('nv-esim-buyopen');
+    const buyCloseBtn = document.getElementById('nv-eb-close');
+    const buyCancelBtn = document.getElementById('nv-eb-cancel');
+    const buyPlanSel = document.getElementById('nv-eb-plan');
+    const buyWalSel = document.getElementById('nv-eb-wallet');
+    const buyBalEl = document.getElementById('nv-eb-bal');
+    const buyDebEl = document.getElementById('nv-eb-debit');
+    const buyWarnEl = document.getElementById('nv-eb-warn');
+    const buyConfirmBtn = document.getElementById('nv-eb-confirm');
+
+    if (ws) {
+        if (emWalSel) ws.syncSelect(emWalSel, ws.defaultCode);
+        if (buyWalSel) ws.syncSelect(buyWalSel, ws.defaultCode);
+    }
+
+    if (emTopupBtn) {
+        emTopupBtn.addEventListener('click', async () => {
+            if (!currentEsim) return;
+            const walCode = emWalSel ? emWalSel.value : (ws ? ws.defaultCode : 'NGN');
+            const usd = 5.0;
+            if (ws && !ws.canAfford(usd, walCode)) {
+                showToast(`Insufficient balance in ${walCode} wallet`);
+                return;
+            }
+            const nativeAmt = ws ? ws.nativeFromUsd(usd, walCode) : usd;
+            emTopupBtn.disabled = true;
+            try {
+                await window.nvCustomerApi?.dispatch('esim.topup', {
+                    esim_id: currentEsim.id,
+                    add_gb: 1,
+                    amount_usd: usd,
+                    wallet: walCode,
+                    amount_native: nativeAmt,
+                });
+                if (ws) {
+                    ws.debitUsd(usd, walCode);
+                    if (emWalSel) ws.syncSelect(emWalSel, walCode);
+                    if (buyWalSel) ws.syncSelect(buyWalSel, walCode);
+                }
+                showToast(`Added +1 GB to ${currentEsim.plan} (${walCode} wallet)`);
+            } catch (err) {
+                showToast((err && err.message) || 'Top-up failed');
+            } finally {
+                emTopupBtn.disabled = false;
+            }
+        });
+    }
+
+    function syncBuyUi() {
+        if (!buyPlanSel || !buyWalSel || !ws) return;
+        const opt = buyPlanSel.options[buyPlanSel.selectedIndex];
+        const usd = Number((opt && opt.dataset.usd) || 15);
+        const code = buyWalSel.value || ws.defaultCode;
+        const w = ws.get(code);
+        const debit = ws.nativeFromUsd(usd, code);
+        const ok = ws.canAfford(usd, code);
+        if (buyBalEl) buyBalEl.textContent = 'Available: ' + ws.fmtNative(w ? w.amount : 0, code);
+        if (buyDebEl) buyDebEl.textContent = 'Debit: ' + ws.fmtNative(debit, code);
+        if (buyWarnEl) {
+            buyWarnEl.hidden = ok;
+            buyWarnEl.textContent = ok ? '' : `Insufficient ${code} wallet balance. Choose another wallet or add funds.`;
+        }
+        if (buyConfirmBtn) buyConfirmBtn.disabled = !ok;
+    }
+
+    const closeBuy = () => {
+        if (!buyModal) return;
+        buyModal.classList.remove('is-open');
+        buyModal.setAttribute('aria-hidden', 'true');
+    };
+    if (buyOpenBtn && buyModal) {
+        buyOpenBtn.addEventListener('click', () => {
+            if (ws && buyWalSel) ws.syncSelect(buyWalSel, buyWalSel.value || ws.defaultCode);
+            syncBuyUi();
+            buyModal.classList.add('is-open');
+            buyModal.setAttribute('aria-hidden', 'false');
+        });
+    }
+    if (buyCloseBtn) buyCloseBtn.addEventListener('click', closeBuy);
+    if (buyCancelBtn) buyCancelBtn.addEventListener('click', closeBuy);
+    if (buyModal) buyModal.addEventListener('click', (e) => { if (e.target === buyModal) closeBuy(); });
+    if (buyPlanSel) buyPlanSel.addEventListener('change', syncBuyUi);
+    if (buyWalSel) buyWalSel.addEventListener('change', syncBuyUi);
+    if (buyConfirmBtn) {
+        buyConfirmBtn.addEventListener('click', async () => {
+            const opt = buyPlanSel && buyPlanSel.options[buyPlanSel.selectedIndex];
+            if (!opt) return;
+            const usd = Number(opt.dataset.usd || 15);
+            const planName = opt.dataset.name || 'Travel eSIM';
+            const slug = opt.value || '';
+            const walCode = buyWalSel ? buyWalSel.value : (ws ? ws.defaultCode : 'NGN');
+            if (ws && !ws.canAfford(usd, walCode)) {
+                syncBuyUi();
+                return;
+            }
+            const nativeAmt = ws ? ws.nativeFromUsd(usd, walCode) : usd;
+            buyConfirmBtn.disabled = true;
+            try {
+                await window.nvCustomerApi?.dispatch('esim.buy', {
+                    slug,
+                    plan: planName,
+                    amount_usd: usd,
+                    wallet: walCode,
+                    amount_native: nativeAmt,
+                });
+                if (ws) {
+                    ws.debitUsd(usd, walCode);
+                    if (emWalSel) ws.syncSelect(emWalSel, walCode);
+                    if (buyWalSel) ws.syncSelect(buyWalSel, walCode);
+                }
+                showToast(`Purchased ${planName} from ${walCode} wallet`);
+                closeBuy();
+            } catch (err) {
+                showToast((err && err.message) || 'eSIM purchase failed');
+                syncBuyUi();
+            }
         });
     }
 })();

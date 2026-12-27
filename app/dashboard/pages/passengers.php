@@ -437,6 +437,13 @@ $activeTab = $tabParam === 'add' ? 'add' : 'list';
             tr.querySelector('.nv-sn-del').addEventListener('click', () => {
                 list = list.filter((x) => x.id !== p.id);
                 saveList(list);
+                if (window.nvCustomerApi && typeof window.nvCustomerApi.dispatch === 'function') {
+                    window.nvCustomerApi.dispatch('travel.delete_passenger', {
+                        id: p.id,
+                        name: fullName,
+                        passport: p.passport || '',
+                    });
+                }
                 renderTable();
                 showToast(`Removed ${fullName}`);
             });
@@ -548,6 +555,9 @@ $activeTab = $tabParam === 'add' ? 'add' : 'list';
 
         list = [entry, ...list.filter((x) => x.passport !== passport)];
         saveList(list);
+        if (window.nvCustomerApi && typeof window.nvCustomerApi.dispatch === 'function') {
+            window.nvCustomerApi.dispatch('travel.save_passenger', entry);
+        }
         qInput.value = '';
         e.target.reset();
         updatePreview();

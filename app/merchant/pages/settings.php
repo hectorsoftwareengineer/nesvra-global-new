@@ -26,27 +26,26 @@ $activeTab = in_array($tabParam, ['general', 'notifications', 'terms'], true) ? 
         <h2 class="nv-card__title" style="margin:0 0 4px">General &amp; receipt settings</h2>
         <p class="nv-muted" style="margin:0 0 18px;font-size:13px">Control how your brand appears on printed receipts, invoices, and settlements.</p>
         <form id="nv-mset-gform" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;max-width:720px">
-            <div><label class="nv-field__label">Receipt trading name</label><input type="text" class="nv-input" value="<?= htmlspecialchars($nvMerchantProfile['trading'], ENT_QUOTES, 'UTF-8') ?>" required></div>
-            <div><label class="nv-field__label">Default display currency</label><select class="nv-input"><option>USD</option><option>NGN</option><option>EUR</option><option>GBP</option><option>GHS</option><option>KES</option></select></div>
-            <div><label class="nv-field__label">Auto-settlement schedule</label><select class="nv-input"><option>Daily (T+1)</option><option>Weekly (Monday)</option><option>Manual hold</option></select></div>
-            <div><label class="nv-field__label">Support contact email</label><input type="email" class="nv-input" value="support@brightpath.example" required></div>
+            <div><label class="nv-field__label" for="nv-mset-trading">Receipt trading name</label><input type="text" id="nv-mset-trading" name="trading" class="nv-input" value="<?= htmlspecialchars($nvMerchantProfile['trading'], ENT_QUOTES, 'UTF-8') ?>" required></div>
+            <div><label class="nv-field__label" for="nv-mset-currency">Default display currency</label><select id="nv-mset-currency" name="currency" class="nv-input"><option>USD</option><option>NGN</option><option>EUR</option><option>GBP</option><option>GHS</option><option>KES</option></select></div>
+            <div><label class="nv-field__label" for="nv-mset-schedule">Auto-settlement schedule</label><select id="nv-mset-schedule" name="schedule" class="nv-input"><option>Daily (T+1)</option><option>Weekly (Monday)</option><option>Manual hold</option></select></div>
+            <div><label class="nv-field__label" for="nv-mset-email">Support contact email</label><input type="email" id="nv-mset-email" name="support_email" class="nv-input" value="support@brightpath.example" required></div>
             <div style="grid-column:1 / -1;margin-top:4px"><button type="submit" class="nv-pbtn nv-pbtn--add" style="height:40px;padding:0 18px">Save settings</button></div>
         </form>
     </section>
 
     <!-- Tab 2: Notifications -->
     <div data-mset-panel="notifications"<?= $activeTab === 'notifications' ? '' : ' hidden' ?> style="display:flex;flex-direction:column;gap:12px">
-        <?php foreach ([
-            ['Settlement batch emails',      'Send summary receipts when daily settlements clear into wallets.', true],
-            ['Failed API order alerts',      'Immediate alert when a live /v1/orders call fails or times out.',  true],
-            ['Low Code Vault inventory',     'Notify ops when encrypted stock drops below 10 units per SKU.',    true],
-            ['Payout approval requests',     'Alert Owners & Finance on payouts above $1,000 USD equiv.',        true],
-            ['Weekly analytics digest',      'Every Monday summary of sales, margin, and API uptime.',           false],
-        ] as [$title, $desc, $on]): ?>
+        <?php foreach ($nvMerchantNotifPrefs as $pref):
+            $pId = (string) ($pref['id'] ?? '');
+            $pLabel = (string) ($pref['label'] ?? '');
+            $pSub = (string) ($pref['sub'] ?? '');
+            $pOn = !empty($pref['enabled']);
+        ?>
             <section class="nv-card" style="padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
-                <div><strong style="font-size:15px"><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></strong><p class="nv-muted" style="margin:3px 0 0;font-size:13px"><?= htmlspecialchars($desc, ENT_QUOTES, 'UTF-8') ?></p></div>
+                <div><strong style="font-size:15px"><?= htmlspecialchars($pLabel, ENT_QUOTES, 'UTF-8') ?></strong><p class="nv-muted" style="margin:3px 0 0;font-size:13px"><?= htmlspecialchars($pSub, ENT_QUOTES, 'UTF-8') ?></p></div>
                 <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer">
-                    <input type="checkbox" class="nv-mset-ntog" data-title="<?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?>" <?= $on ? 'checked' : '' ?> style="width:18px;height:18px;accent-color:#2B5BFF">
+                    <input type="checkbox" class="nv-mset-ntog" data-id="<?= htmlspecialchars($pId, ENT_QUOTES, 'UTF-8') ?>" data-title="<?= htmlspecialchars($pLabel, ENT_QUOTES, 'UTF-8') ?>" <?= $pOn ? 'checked' : '' ?> style="width:18px;height:18px;accent-color:#2B5BFF">
                     Email
                 </label>
             </section>
@@ -81,7 +80,25 @@ $activeTab = in_array($tabParam, ['general', 'notifications', 'terms'], true) ? 
         tabs.forEach((x) => { const on = x === t; x.classList.toggle('is-active', on); x.setAttribute('aria-selected', on ? 'true' : 'false'); if (on) moveLine(x); });
         panels.forEach((p) => { p.hidden = p.dataset.msetPanel !== tg; });
     }));
-    document.getElementById('nv-mset-gform').addEventListener('submit', (e) => { e.preventDefault(); window.nvToast?.('Merchant settings saved.'); });
-    document.querySelectorAll('.nv-mset-ntog').forEach((cb) => cb.addEventListener('change', () => window.nvToast?.(`${cb.dataset.title}: ${cb.checked ? 'on' : 'off'}.`)));
+    document.getElementById('nv-mset-gform').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const payload = {
+            trading: document.getElementById('nv-mset-trading').value.trim(),
+            currency: document.getElementById('nv-mset-currency').value,
+            schedule: document.getElementById('nv-mset-schedule').value,
+            support_email: document.getElementById('nv-mset-email').value.trim(),
+        };
+        window.nvMerchantApi?.dispatch('settings.save', payload);
+        window.nvToast?.('Merchant settings saved.');
+    });
+    document.querySelectorAll('.nv-mset-ntog').forEach((cb) => cb.addEventListener('change', () => {
+        const payload = {
+            id: cb.dataset.id || '',
+            label: cb.dataset.title || '',
+            enabled: cb.checked,
+        };
+        window.nvMerchantApi?.dispatch('settings.toggle_notif', payload);
+        window.nvToast?.(`${cb.dataset.title}: ${cb.checked ? 'on' : 'off'}.`);
+    }));
 })();
 </script>

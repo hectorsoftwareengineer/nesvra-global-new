@@ -6,6 +6,12 @@ declare(strict_types=1);
  * Combines Business Alerts (synced with header bell) and Provider & Service Notices.
  */
 $activeTab = (($_GET['tab'] ?? '') === 'notices') ? 'notices' : 'alerts';
+$unreadCount = 0;
+foreach ($nvMerchantNotifs as $nItem) {
+    if (($nItem['unread'] ?? false) === true) {
+        $unreadCount++;
+    }
+}
 $sevCls = static fn(string $sev): string => match ($sev) {
     'High', 'Critical' => 'is-bad',
     'Medium'           => 'is-warn',
@@ -43,7 +49,7 @@ $stCls = static fn(string $st): string => $st === 'Resolved' ? 'is-good' : 'is-w
     <div class="nv-tabs" role="tablist" aria-label="Notifications sections">
         <button type="button" data-mn-tab="alerts" role="tab" aria-selected="<?= $activeTab === 'alerts' ? 'true' : 'false' ?>">
             Business alerts
-            <span class="nv-tabs__badge" data-nv-unread-badge>2</span>
+            <span class="nv-tabs__badge" data-nv-unread-badge><?= $unreadCount ?></span>
         </button>
         <button type="button" data-mn-tab="notices" role="tab" aria-selected="<?= $activeTab === 'notices' ? 'true' : 'false' ?>">
             Provider &amp; service notices
@@ -152,5 +158,17 @@ $stCls = static fn(string $st): string => $st === 'Resolved' ? 'is-good' : 'is-w
         } catch (e) {}
     }
     tabBtns.forEach((b) => b.addEventListener('click', () => setTab(b.dataset.mnTab)));
+
+    document.querySelectorAll('[data-nv-mark-all]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const rows = Array.from(document.querySelectorAll('#nv-mn-panel-alerts .nv-mn-row.is-unread'));
+            const ids = rows.map((r) => r.dataset.ntfId).filter(Boolean);
+            rows.forEach((r) => r.classList.remove('is-unread'));
+            const badge = document.querySelector('#nv-mn-page [data-nv-unread-badge]');
+            if (badge) badge.textContent = '0';
+            window.nvMerchantApi?.dispatch('notifications.mark_all_read', { ids });
+            window.nvToast?.('All alerts marked as read.');
+        });
+    });
 })();
 </script>

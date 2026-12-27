@@ -40,12 +40,12 @@ $activeTab = in_array($tabParam, ['profile', 'kyb', 'owners', 'locations', 'tax'
             <span class="nv-pill is-good">Verified · Production active</span>
         </div>
         <form id="nv-mbiz-pform" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;max-width:780px">
-            <div><label class="nv-field__label">Legal entity name</label><input type="text" class="nv-input" value="<?= htmlspecialchars($nvMerchantProfile['legal'], ENT_QUOTES, 'UTF-8') ?>" required></div>
-            <div><label class="nv-field__label">Trading name</label><input type="text" class="nv-input" value="<?= htmlspecialchars($nvMerchantProfile['trading'], ENT_QUOTES, 'UTF-8') ?>" required></div>
-            <div><label class="nv-field__label">Registration number</label><input type="text" class="nv-input" value="<?= htmlspecialchars($nvMerchantProfile['reg_no'], ENT_QUOTES, 'UTF-8') ?>" required></div>
-            <div><label class="nv-field__label">Country of incorporation</label><input type="text" class="nv-input" value="<?= htmlspecialchars($nvMerchantProfile['country'], ENT_QUOTES, 'UTF-8') ?>" required></div>
-            <div><label class="nv-field__label">Settlement email</label><input type="email" class="nv-input" value="<?= htmlspecialchars($nvMerchantProfile['email'], ENT_QUOTES, 'UTF-8') ?>" required></div>
-            <div><label class="nv-field__label">Customer support URL</label><input type="url" class="nv-input" value="https://brightpath.example/support"></div>
+            <div><label class="nv-field__label" for="nv-mbiz-legal">Legal entity name</label><input type="text" id="nv-mbiz-legal" name="legal" class="nv-input" value="<?= htmlspecialchars($nvMerchantProfile['legal'], ENT_QUOTES, 'UTF-8') ?>" required></div>
+            <div><label class="nv-field__label" for="nv-mbiz-trading">Trading name</label><input type="text" id="nv-mbiz-trading" name="trading" class="nv-input" value="<?= htmlspecialchars($nvMerchantProfile['trading'], ENT_QUOTES, 'UTF-8') ?>" required></div>
+            <div><label class="nv-field__label" for="nv-mbiz-regno">Registration number</label><input type="text" id="nv-mbiz-regno" name="reg_no" class="nv-input" value="<?= htmlspecialchars($nvMerchantProfile['reg_no'], ENT_QUOTES, 'UTF-8') ?>" required></div>
+            <div><label class="nv-field__label" for="nv-mbiz-country">Country of incorporation</label><input type="text" id="nv-mbiz-country" name="country" class="nv-input" value="<?= htmlspecialchars($nvMerchantProfile['country'], ENT_QUOTES, 'UTF-8') ?>" required></div>
+            <div><label class="nv-field__label" for="nv-mbiz-email">Settlement email</label><input type="email" id="nv-mbiz-email" name="email" class="nv-input" value="<?= htmlspecialchars($nvMerchantProfile['email'], ENT_QUOTES, 'UTF-8') ?>" required></div>
+            <div><label class="nv-field__label" for="nv-mbiz-support">Customer support URL</label><input type="url" id="nv-mbiz-support" name="support_url" class="nv-input" value="https://brightpath.example/support"></div>
             <div style="grid-column:1 / -1;margin-top:4px"><button type="submit" class="nv-pbtn nv-pbtn--add" style="height:40px;padding:0 18px">Save business profile</button></div>
         </form>
     </section>
@@ -109,7 +109,7 @@ $activeTab = in_array($tabParam, ['profile', 'kyb', 'owners', 'locations', 'tax'
             <button type="button" id="nv-mbiz-locbtn" class="nv-pbtn nv-pbtn--add" style="height:36px;padding:0 14px;font-size:12.5px">+ Add location</button>
         </div>
         <div class="nv-table-wrap">
-            <table class="nv-table nv-table--cards">
+            <table class="nv-table nv-table--cards" id="nv-mbiz-loctable">
                 <thead><tr><th>Location</th><th>Address</th><th>Country</th><th>Type</th><th>Status</th></tr></thead>
                 <tbody>
                     <?php foreach ($nvMerchantLocations as $l): ?>
@@ -131,10 +131,10 @@ $activeTab = in_array($tabParam, ['profile', 'kyb', 'owners', 'locations', 'tax'
         <h2 class="nv-card__title" style="margin:0 0 4px">Tax &amp; billing details</h2>
         <p class="nv-muted" style="margin:0 0 18px;font-size:13px">Used on monthly NESVRA fee invoices and annual tax statements.</p>
         <form id="nv-mbiz-tform" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;max-width:680px">
-            <div><label class="nv-field__label">Tax Identification Number (TIN)</label><input type="text" class="nv-input" value="TIN-20881492" required></div>
-            <div><label class="nv-field__label">VAT registration (optional)</label><input type="text" class="nv-input" value="VAT-NG-91044"></div>
-            <div><label class="nv-field__label">Tax residency country</label><input type="text" class="nv-input" value="Nigeria" required></div>
-            <div><label class="nv-field__label">Billing status</label><input type="text" class="nv-input" value="Verified (W-8BEN-E on file)" readonly></div>
+            <div><label class="nv-field__label" for="nv-mbiz-tin">Tax Identification Number (TIN)</label><input type="text" id="nv-mbiz-tin" name="tin" class="nv-input" value="TIN-20881492" required></div>
+            <div><label class="nv-field__label" for="nv-mbiz-vat">VAT registration (optional)</label><input type="text" id="nv-mbiz-vat" name="vat" class="nv-input" value="VAT-NG-91044"></div>
+            <div><label class="nv-field__label" for="nv-mbiz-taxcountry">Tax residency country</label><input type="text" id="nv-mbiz-taxcountry" name="tax_country" class="nv-input" value="Nigeria" required></div>
+            <div><label class="nv-field__label" for="nv-mbiz-bstatus">Billing status</label><input type="text" id="nv-mbiz-bstatus" class="nv-input" value="Verified (W-8BEN-E on file)" readonly></div>
             <div style="grid-column:1 / -1;margin-top:4px"><button type="submit" class="nv-pbtn nv-pbtn--add" style="height:40px;padding:0 18px">Save tax details</button></div>
         </form>
     </section>
@@ -147,8 +147,8 @@ $activeTab = in_array($tabParam, ['profile', 'kyb', 'owners', 'locations', 'tax'
         <span class="nv-modal__cat">Compliance</span>
         <h3 class="nv-modal__title" id="nv-mbiz-mtitle">Upload document</h3>
         <form id="nv-mbiz-mform" style="margin-top:14px;display:flex;flex-direction:column;gap:12px">
-            <div><label class="nv-field__label">Label / Type</label><input type="text" class="nv-input" placeholder="e.g. Renewed utility bill" required></div>
-            <div><label class="nv-field__label">File or address</label><input type="text" class="nv-input" placeholder="Attach PDF or enter branch details" required></div>
+            <div><label class="nv-field__label" for="nv-mbiz-mlabel">Label / Type</label><input type="text" id="nv-mbiz-mlabel" class="nv-input" placeholder="e.g. Renewed utility bill" required></div>
+            <div><label class="nv-field__label" for="nv-mbiz-mdetail">File or address</label><input type="text" id="nv-mbiz-mdetail" class="nv-input" placeholder="Attach PDF or enter branch details" required></div>
             <div style="display:flex;justify-content:flex-end;gap:10px"><button type="button" class="nv-btn-ghost" data-mbiz-close>Cancel</button><button type="submit" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Submit</button></div>
         </form>
     </div>
@@ -167,12 +167,84 @@ $activeTab = in_array($tabParam, ['profile', 'kyb', 'owners', 'locations', 'tax'
         tabs.forEach((x) => { const on = x === t; x.classList.toggle('is-active', on); x.setAttribute('aria-selected', on ? 'true' : 'false'); if (on) moveLine(x); });
         panels.forEach((p) => { p.hidden = p.dataset.mbizPanel !== tg; });
     }));
-    document.getElementById('nv-mbiz-pform').addEventListener('submit', (e) => { e.preventDefault(); window.nvToast?.('Business profile updated.'); });
-    document.getElementById('nv-mbiz-tform').addEventListener('submit', (e) => { e.preventDefault(); window.nvToast?.('Tax details saved.'); });
+    const defaultCountry = <?= json_encode((string) ($nvMerchantProfile['country'] ?? 'Nigeria'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    const locBody = document.querySelector('#nv-mbiz-loctable tbody');
+    let modalMode = 'kyb';
+
+    function esc(v) {
+        return String(v == null ? '' : v)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    document.getElementById('nv-mbiz-pform').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const payload = {
+            legal: document.getElementById('nv-mbiz-legal').value.trim(),
+            trading: document.getElementById('nv-mbiz-trading').value.trim(),
+            reg_no: document.getElementById('nv-mbiz-regno').value.trim(),
+            country: document.getElementById('nv-mbiz-country').value.trim(),
+            email: document.getElementById('nv-mbiz-email').value.trim(),
+            support_url: document.getElementById('nv-mbiz-support').value.trim(),
+        };
+        window.nvMerchantApi?.dispatch('business.save_profile', payload);
+        window.nvToast?.('Business profile updated.');
+    });
+    document.getElementById('nv-mbiz-tform').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const payload = {
+            tin: document.getElementById('nv-mbiz-tin').value.trim(),
+            vat: document.getElementById('nv-mbiz-vat').value.trim(),
+            tax_country: document.getElementById('nv-mbiz-taxcountry').value.trim(),
+        };
+        window.nvMerchantApi?.dispatch('business.save_tax', payload);
+        window.nvToast?.('Tax details saved.');
+    });
     const modal = document.getElementById('nv-mbiz-modal');
-    document.getElementById('nv-mbiz-upbtn').addEventListener('click', () => { document.getElementById('nv-mbiz-mtitle').textContent = 'Upload KYB document'; modal.hidden = false; });
-    document.getElementById('nv-mbiz-locbtn').addEventListener('click', () => { document.getElementById('nv-mbiz-mtitle').textContent = 'Add business location'; modal.hidden = false; });
+    const mForm = document.getElementById('nv-mbiz-mform');
+    document.getElementById('nv-mbiz-upbtn').addEventListener('click', () => {
+        modalMode = 'kyb';
+        mForm.reset();
+        document.getElementById('nv-mbiz-mtitle').textContent = 'Upload KYB document';
+        document.getElementById('nv-mbiz-mlabel').placeholder = 'e.g. Renewed utility bill';
+        document.getElementById('nv-mbiz-mdetail').placeholder = 'Reference number or filename (PDF)';
+        modal.hidden = false;
+    });
+    document.getElementById('nv-mbiz-locbtn').addEventListener('click', () => {
+        modalMode = 'location';
+        mForm.reset();
+        document.getElementById('nv-mbiz-mtitle').textContent = 'Add business location';
+        document.getElementById('nv-mbiz-mlabel').placeholder = 'e.g. Port Harcourt Branch';
+        document.getElementById('nv-mbiz-mdetail').placeholder = 'Full street address';
+        modal.hidden = false;
+    });
     document.querySelectorAll('[data-mbiz-close]').forEach((el) => el.addEventListener('click', () => { modal.hidden = true; }));
-    document.getElementById('nv-mbiz-mform').addEventListener('submit', (e) => { e.preventDefault(); modal.hidden = true; window.nvToast?.('Submission received.'); });
+    mForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const label = document.getElementById('nv-mbiz-mlabel').value.trim();
+        const detail = document.getElementById('nv-mbiz-mdetail').value.trim();
+        if (!label || !detail) return;
+        modal.hidden = true;
+        if (modalMode === 'location') {
+            if (locBody) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td data-label="Location"><strong>${esc(label)}</strong></td>`
+                    + `<td data-label="Address"><span class="nv-muted">${esc(detail)}</span></td>`
+                    + `<td data-label="Country">${esc(defaultCountry)}</td>`
+                    + `<td data-label="Type"><span class="nv-muted">Branch</span></td>`
+                    + `<td data-label="Status"><span class="nv-pill is-good">Active</span></td>`;
+                locBody.appendChild(tr);
+            }
+            window.nvMerchantApi?.dispatch('business.add_location', { label, address: detail, country: defaultCountry, type: 'Branch' });
+            window.nvToast?.('Business location added.');
+        } else {
+            window.nvMerchantApi?.dispatch('business.upload_kyb', { doc: label, ref: detail });
+            window.nvToast?.('KYB document submitted for review.');
+        }
+        mForm.reset();
+    });
 })();
 </script>

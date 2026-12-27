@@ -206,15 +206,40 @@ declare(strict_types=1);
         if (cur && cur.status === 'Under review') showDone(cur.docType);
     } catch (e) {}
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!frontFile) { errEl.textContent = 'Please upload the front of your ID document.'; errEl.hidden = false; return; }
         if (!selfieFile) { errEl.textContent = 'Please upload a selfie photo.'; errEl.hidden = false; return; }
         if (!document.getElementById('nv-ver-consent').checked) { errEl.textContent = 'Please confirm identity verification consent.'; errEl.hidden = false; return; }
         errEl.hidden = true;
         const docType = document.getElementById('nv-ver-type').value;
-        try { localStorage.setItem(KEY, JSON.stringify({ status: 'Under review', docType, frontName: frontFile, selfieName: selfieFile })); } catch (ex) {}
-        showDone(docType);
+        const submitBtn = form.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+        try {
+            if (window.nvCustomerApi && typeof window.nvCustomerApi.dispatch === 'function') {
+                await window.nvCustomerApi.dispatch('verify.submit', {
+                    doc_type: docType,
+                    front_file: frontFile,
+                    selfie_file: selfieFile,
+                    consent: true,
+                });
+            }
+            try {
+                localStorage.setItem(KEY, JSON.stringify({
+                    status: 'Under review',
+                    docType,
+                    frontFile,
+                    frontName: frontFile,
+                    selfieName: selfieFile,
+                }));
+            } catch (ex) {}
+            showDone(docType);
+        } catch (err) {
+            errEl.textContent = (err && err.message) || 'Could not submit verification documents. Please try again.';
+            errEl.hidden = false;
+        } finally {
+            if (submitBtn) submitBtn.disabled = false;
+        }
     });
 })();
 </script>

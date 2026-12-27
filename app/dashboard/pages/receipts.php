@@ -6,18 +6,26 @@ declare(strict_types=1);
  * Tight Tostra-style flush table matching Orders & Codes + crisp printable Invoice Preview modal.
  */
 
-$nvReceipts = [
-    ['inv' => 'INV-8421', 'order' => 'ORD-8421', 'item' => 'Amazon Gift Card $50',      'group' => 'Gift cards',       'date' => 'Nov 24, 2026', 'method' => 'USD Wallet',       'ref' => 'TXN-991042', 'usd' => 50.00,  'fee' => 0.00],
-    ['inv' => 'INV-8418', 'order' => 'ORD-8418', 'item' => 'MTN 5GB Data Bundle',       'group' => 'Connectivity',     'date' => 'Nov 23, 2026', 'method' => 'USD Wallet',       'ref' => 'TXN-990817', 'usd' => 8.50,   'fee' => 0.00],
-    ['inv' => 'INV-8407', 'order' => 'ORD-8407', 'item' => 'Steam PC Wallet Code $25',  'group' => 'Gaming',           'date' => 'Nov 20, 2026', 'method' => 'USD Wallet',       'ref' => 'TXN-989744', 'usd' => 25.00,  'fee' => 0.00],
-    ['inv' => 'INV-8396', 'order' => 'ORD-8396', 'item' => 'NordVPN, 1 year licence',   'group' => 'Digital products', 'date' => 'Nov 16, 2026', 'method' => 'Card ending 4417', 'ref' => 'TXN-988632', 'usd' => 31.20,  'fee' => 0.00],
-    ['inv' => 'INV-8392', 'order' => 'ORD-8392', 'item' => 'Netflix Gift Card $30',     'group' => 'Gift cards',       'date' => 'Nov 14, 2026', 'method' => 'USD Wallet',       'ref' => 'TXN-988190', 'usd' => 30.00,  'fee' => 0.00],
-    ['inv' => 'INV-8384', 'order' => 'ORD-8384', 'item' => 'Airtel Airtime Top-up',     'group' => 'Connectivity',     'date' => 'Nov 10, 2026', 'method' => 'USD Wallet',       'ref' => 'TXN-987205', 'usd' => 10.00,  'fee' => 0.00],
-    ['inv' => 'INV-8379', 'order' => 'ORD-8379', 'item' => 'Figma Pro, 1 year licence', 'group' => 'Digital products', 'date' => 'Nov 08, 2026', 'method' => 'Card ending 4417', 'ref' => 'TXN-986599', 'usd' => 107.10, 'fee' => 0.00],
-    ['inv' => 'INV-8368', 'order' => 'ORD-8368', 'item' => 'Spotify Premium, 3 months', 'group' => 'Digital products', 'date' => 'Nov 02, 2026', 'method' => 'USD Wallet',       'ref' => 'TXN-985418', 'usd' => 33.00,  'fee' => 0.00],
-    ['inv' => 'INV-8354', 'order' => 'ORD-8354', 'item' => 'PlayStation Credit $50',    'group' => 'Gaming',           'date' => 'Oct 29, 2026', 'method' => 'USD Wallet',       'ref' => 'TXN-984901', 'usd' => 50.00,  'fee' => 0.00],
-    ['inv' => 'INV-8341', 'order' => 'ORD-8341', 'item' => 'Apple Store Card $25',      'group' => 'Gift cards',       'date' => 'Oct 21, 2026', 'method' => 'Card ending 4417', 'ref' => 'TXN-984122', 'usd' => 25.00,  'fee' => 0.00],
-];
+$nvReceipts = [];
+foreach ($nvCustomerOrders as $o) {
+    if (($o['status'] ?? '') !== 'Completed') {
+        continue;
+    }
+    $nvReceipts[] = [
+        'inv'    => 'INV-' . substr((string) $o['id'], 4),
+        'order'  => (string) $o['id'],
+        'item'   => (string) $o['item'],
+        'group'  => (string) ($o['group'] ?? $o['service']),
+        'date'   => (string) ($o['date_short'] ?? $o['date']),
+        'method' => (string) $o['method'],
+        'ref'    => (string) $o['ref'],
+        'usd'    => (float) $o['usd'],
+        'fee'    => (float) ($o['fee'] ?? 0.0),
+    ];
+}
+foreach ($nvCustomerArchiveReceipts as $ar) {
+    $nvReceipts[] = $ar;
+}
 
 $totalUsd = array_sum(array_column($nvReceipts, 'usd'));
 $isConverted = ($nvActiveCur !== 'USD');
@@ -210,7 +218,30 @@ $groups = ['All', 'Gift cards', 'Gaming', 'Digital products', 'Connectivity'];
         grpBtns.forEach((x, i) => { x.classList.toggle('is-active', i === 0); x.setAttribute('aria-selected', i === 0 ? 'true' : 'false'); });
         render(true);
     });
-    document.getElementById('nv-rcp-export').addEventListener('click', () => showToast('Receipts CSV export started'));
+    const rcpData = <?= json_encode($nvReceipts, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    document.getElementById('nv-rcp-export').addEventListener('click', () => {
+        const csvEsc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+        const lines = [['Invoice', 'Order', 'Item', 'Group', 'Date', 'Method', 'Reference', 'Amount USD', 'Fee USD'].map(csvEsc).join(',')];
+        const filtered = rcpData.filter((r) => {
+            const q = (qInput.value || '').trim().toLowerCase();
+            return (curGrp === 'all' || String(r.group).toLowerCase() === curGrp) &&
+                (!q || (r.inv + ' ' + r.order + ' ' + r.item + ' ' + r.ref).toLowerCase().includes(q));
+        });
+        filtered.forEach((r) => {
+            lines.push([r.inv, r.order, r.item, r.group, r.date, r.method, r.ref, Number(r.usd).toFixed(2), Number(r.fee || 0).toFixed(2)].map(csvEsc).join(','));
+        });
+        const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'nesvra-receipts.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        window.nvCustomerApi?.dispatch('orders.export', { source: 'receipts', rows: filtered.length, group: curGrp });
+        showToast(`Exported ${filtered.length} receipts to CSV`);
+    });
 
     render(true);
 })();

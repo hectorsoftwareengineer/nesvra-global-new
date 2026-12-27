@@ -9,6 +9,9 @@ declare(strict_types=1);
 $defaultTab = ($requestedSlug === 'recipients') ? 'recipients' : 'customers';
 $rawTab = strtolower(trim((string) ($_GET['tab'] ?? $defaultTab)));
 $activeTab = in_array($rawTab, ['customers', 'recipients'], true) ? $rawTab : $defaultTab;
+$curRate = (float) ($nvCurMeta['rate'] ?? 1);
+$curSym  = (string) ($nvCurMeta['symbol'] ?? '$');
+$curDec  = (int) ($nvCurMeta['decimals'] ?? 2);
 ?>
 
 <div class="nv-ov" id="nv-acus-page">
@@ -86,7 +89,12 @@ $activeTab = in_array($rawTab, ['customers', 'recipients'], true) ? $rawTab : $d
                                 <td data-label="Number / Account"><strong><?= htmlspecialchars($rc['recipient'], ENT_QUOTES, 'UTF-8') ?></strong></td>
                                 <td data-label="Service"><span class="nv-muted"><?= htmlspecialchars($rc['service'], ENT_QUOTES, 'UTF-8') ?></span></td>
                                 <td data-label="Last used"><span class="nv-muted"><?= htmlspecialchars($rc['last_used'], ENT_QUOTES, 'UTF-8') ?></span></td>
-                                <td data-label="Action" class="is-num"><a href="index.php?page=sell" class="nv-pbtn nv-pbtn--add" style="height:32px;padding:0 12px;font-size:12px">Quick sell</a></td>
+                                <td data-label="Action" class="is-num">
+                                    <div style="display:inline-flex;gap:6px;align-items:center">
+                                        <a href="index.php?page=sell&amp;phone=<?= rawurlencode((string) $rc['recipient']) ?>" class="nv-pbtn nv-pbtn--add" style="height:32px;padding:0 12px;font-size:12px">Quick sell</a>
+                                        <button type="button" class="nv-btn-ghost" data-acus-rdel="<?= htmlspecialchars($rc['id'], ENT_QUOTES, 'UTF-8') ?>" data-rname="<?= htmlspecialchars($rc['name'], ENT_QUOTES, 'UTF-8') ?>" style="height:32px;padding:0 10px;font-size:12px">Delete</button>
+                                    </div>
+                                </td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -110,7 +118,7 @@ $activeTab = in_array($rawTab, ['customers', 'recipients'], true) ? $rawTab : $d
             <div style="display:flex;justify-content:space-between"><span class="nv-muted">Total spent</span><strong id="nv-acus-vspent"></strong></div>
         </div>
         <div style="display:flex;gap:8px;margin-top:16px">
-            <a href="index.php?page=sell" class="nv-pbtn nv-pbtn--add" style="flex:1;height:38px;justify-content:center">Sell to customer</a>
+            <a href="index.php?page=sell" id="nv-acus-vsell" class="nv-pbtn nv-pbtn--add" style="flex:1;height:38px;justify-content:center">Sell to customer</a>
             <button type="button" class="nv-btn-ghost" data-acus-close style="height:38px;padding:0 16px">Close</button>
         </div>
     </div>
@@ -148,6 +156,10 @@ $activeTab = in_array($rawTab, ['customers', 'recipients'], true) ? $rawTab : $d
 
 <script>
 (() => {
+    const curRate = <?= json_encode($curRate) ?>, curSym = <?= json_encode($curSym) ?>, curDec = <?= json_encode($curDec) ?>;
+    const fmtLocal = (u) => curSym + (Number(u || 0) * curRate).toLocaleString(undefined, { minimumFractionDigits: curDec, maximumFractionDigits: curDec });
+    const escHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
     const tabs = Array.from(document.querySelectorAll('[data-acus-tab]'));
     const panels = Array.from(document.querySelectorAll('[data-acus-panel]'));
     const line = document.querySelector('#nv-acus-page .nv-tabs__line');
@@ -182,6 +194,8 @@ $activeTab = in_array($rawTab, ['customers', 'recipients'], true) ? $rawTab : $d
         document.getElementById('nv-acus-vseg').textContent = d.segment;
         document.getElementById('nv-acus-vord').textContent = String(d.orders);
         document.getElementById('nv-acus-vspent').textContent = d.spent_str;
+        const sellLink = document.getElementById('nv-acus-vsell');
+        if (sellLink) sellLink.href = `index.php?page=sell&phone=${encodeURIComponent(d.phone || '')}`;
         modals[0].hidden = false;
     }));
 
@@ -192,10 +206,14 @@ $activeTab = in_array($rawTab, ['customers', 'recipients'], true) ? $rawTab : $d
         const seg = document.getElementById('nv-acus-aseg').value;
         const tr = document.createElement('tr');
         tr.dataset.acusRow = ''; tr.dataset.seg = seg; tr.dataset.q = `${name} ${phone}`.toLowerCase();
-        tr.innerHTML = `<td data-label="Customer"><strong>${name}</strong><div class="nv-muted" style="font-size:11.5px">CUS-NEW · Today</div></td><td data-label="Phone">${phone}</td><td data-label="Segment"><span class="nv-pill is-info">${seg}</span></td><td data-label="Orders" class="is-num">0</td><td data-label="Total spent" class="is-num"><strong>$0.00</strong></td><td data-label="Action" class="is-num"><span class="nv-muted">Saved</span></td>`;
+        tr.innerHTML = `<td data-label="Customer"><strong>${escHtml(name)}</strong><div class="nv-muted" style="font-size:11.5px">CUS-NEW · Today</div></td><td data-label="Phone">${escHtml(phone)}</td><td data-label="Segment"><span class="nv-pill is-info">${escHtml(seg)}</span></td><td data-label="Orders" class="is-num">0</td><td data-label="Total spent" class="is-num"><strong>${escHtml(fmtLocal(0))}</strong></td><td data-label="Action" class="is-num"><span class="nv-muted">Saved</span></td>`;
         document.getElementById('nv-acus-body').prepend(tr);
         document.getElementById('nv-acus-cnt').textContent = String(document.querySelectorAll('[data-acus-row]').length);
+        e.target.reset();
         modals[1].hidden = true;
+        if (window.nvAgentApi && typeof window.nvAgentApi.dispatch === 'function') {
+            window.nvAgentApi.dispatch('customers.create', { name, phone, segment: seg }).catch(() => {});
+        }
         if (window.nvToast) window.nvToast(`Added customer ${name}.`);
     });
 
@@ -204,12 +222,31 @@ $activeTab = in_array($rawTab, ['customers', 'recipients'], true) ? $rawTab : $d
         const name = document.getElementById('nv-acus-rname').value.trim();
         const val = document.getElementById('nv-acus-rval').value.trim();
         const svc = document.getElementById('nv-acus-rsvc').value;
+        const recId = 'REC-' + String(Math.floor(200 + Math.random() * 799));
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td data-label="Name"><strong>${name}</strong></td><td data-label="Number / Account"><strong>${val}</strong></td><td data-label="Service"><span class="nv-muted">${svc}</span></td><td data-label="Last used"><span class="nv-muted">Just now</span></td><td data-label="Action" class="is-num"><a href="index.php?page=sell" class="nv-pbtn nv-pbtn--add" style="height:32px;padding:0 12px;font-size:12px">Quick sell</a></td>`;
+        tr.innerHTML = `<td data-label="Name"><strong>${escHtml(name)}</strong></td><td data-label="Number / Account"><strong>${escHtml(val)}</strong></td><td data-label="Service"><span class="nv-muted">${escHtml(svc)}</span></td><td data-label="Last used"><span class="nv-muted">Just now</span></td><td data-label="Action" class="is-num"><div style="display:inline-flex;gap:6px;align-items:center"><a href="index.php?page=sell&amp;phone=${encodeURIComponent(val)}" class="nv-pbtn nv-pbtn--add" style="height:32px;padding:0 12px;font-size:12px">Quick sell</a><button type="button" class="nv-btn-ghost" data-acus-rdel="${escHtml(recId)}" data-rname="${escHtml(name)}" style="height:32px;padding:0 10px;font-size:12px">Delete</button></div></td>`;
         document.getElementById('nv-acus-rbody').prepend(tr);
         document.getElementById('nv-acus-rcnt').textContent = String(document.querySelectorAll('#nv-acus-rbody tr').length);
+        e.target.reset();
         modals[2].hidden = true;
+        if (window.nvAgentApi && typeof window.nvAgentApi.dispatch === 'function') {
+            window.nvAgentApi.dispatch('customers.create_recipient', { id: recId, name, recipient: val, service: svc }).catch(() => {});
+        }
         if (window.nvToast) window.nvToast(`Saved recipient ${name}.`);
+    });
+
+    document.getElementById('nv-acus-rbody').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-acus-rdel]');
+        if (!btn) return;
+        const id = btn.dataset.acusRdel;
+        const name = btn.dataset.rname || id;
+        const tr = btn.closest('tr');
+        if (tr) tr.remove();
+        document.getElementById('nv-acus-rcnt').textContent = String(document.querySelectorAll('#nv-acus-rbody tr').length);
+        if (window.nvAgentApi && typeof window.nvAgentApi.dispatch === 'function') {
+            window.nvAgentApi.dispatch('customers.delete_recipient', { id, name }).catch(() => {});
+        }
+        if (window.nvToast) window.nvToast(`Removed recipient ${name}.`);
     });
 })();
 </script>

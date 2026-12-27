@@ -18,7 +18,9 @@ if ($requestedSlug === 'top-up' && !isset($_GET['tab'])) {
 }
 $activeTab = in_array($tabParam, ['balances', 'history', 'fund', 'fx'], true) ? $tabParam : 'balances';
 
-$firstW = $nvMerchantWallets[0];
+$firstW = nv_find_wallet($nvMerchantWallets, $nvMerchantDefaultWallet);
+$fxDefaultFrom = $nvMerchantDefaultWallet;
+$fxDefaultTo = $fxDefaultFrom === 'USD' ? 'NGN' : 'USD';
 $curFilters = ['All', 'USD', 'NGN', 'EUR', 'GBP', 'GHS', 'KES'];
 $statusCls = static fn(string $s): string => match ($s) {
     'Completed' => 'is-good',
@@ -239,12 +241,12 @@ $statusCls = static fn(string $s): string => match ($s) {
                 </div>
                 <div class="nv-rcg-navy__hero">
                     <small>Amount to credit</small>
-                    <b id="nv-mbal-fp-amt">$1,000.00</b>
+                    <b id="nv-mbal-fp-amt"><?= nv_fmt_local(1000) ?></b>
                 </div>
                 <div class="nv-rcg-navy__dl">
                     <div><span>Wallet</span><b id="nv-mbal-fp-cur">USD</b></div>
                     <div><span>Payment rail</span><b id="nv-mbal-fp-rail">Bank transfer / Wire</b></div>
-                    <div><span>Estimated fee</span><b id="nv-mbal-fp-fee">$0.00</b></div>
+                    <div><span>Estimated fee</span><b id="nv-mbal-fp-fee"><?= nv_fmt_local(0) ?></b></div>
                 </div>
                 <button type="submit" form="nv-mbal-fform" class="nv-pbtn nv-pbtn--add" style="width:100%;height:42px;justify-content:center">Continue to fund</button>
             </section>
@@ -269,7 +271,7 @@ $statusCls = static fn(string $s): string => match ($s) {
                             <label class="nv-field__label" for="nv-mbal-fx-from">From wallet</label>
                             <select id="nv-mbal-fx-from" class="nv-input">
                                 <?php foreach ($nvMerchantWallets as $w): ?>
-                                    <option value="<?= htmlspecialchars($w['code'], ENT_QUOTES, 'UTF-8') ?>" data-rate="<?= (float) $w['rate'] ?>" data-sym="<?= htmlspecialchars($w['symbol'], ENT_QUOTES, 'UTF-8') ?>"<?= $w['code'] === 'NGN' ? ' selected' : '' ?>>
+                                    <option value="<?= htmlspecialchars($w['code'], ENT_QUOTES, 'UTF-8') ?>" data-rate="<?= (float) $w['rate'] ?>" data-sym="<?= htmlspecialchars($w['symbol'], ENT_QUOTES, 'UTF-8') ?>" data-balance="<?= (float) $w['amount'] ?>"<?= $w['code'] === $fxDefaultFrom ? ' selected' : '' ?>>
                                         <?= htmlspecialchars($w['code'] . ' (' . nv_fmt_money((float) $w['amount'], $w['code']) . ')', ENT_QUOTES, 'UTF-8') ?>
                                     </option>
                                 <?php endforeach; ?>
@@ -280,7 +282,7 @@ $statusCls = static fn(string $s): string => match ($s) {
                             <label class="nv-field__label" for="nv-mbal-fx-to">To wallet</label>
                             <select id="nv-mbal-fx-to" class="nv-input">
                                 <?php foreach ($nvMerchantWallets as $w): ?>
-                                    <option value="<?= htmlspecialchars($w['code'], ENT_QUOTES, 'UTF-8') ?>" data-rate="<?= (float) $w['rate'] ?>" data-sym="<?= htmlspecialchars($w['symbol'], ENT_QUOTES, 'UTF-8') ?>"<?= $w['code'] === 'USD' ? ' selected' : '' ?>>
+                                    <option value="<?= htmlspecialchars($w['code'], ENT_QUOTES, 'UTF-8') ?>" data-rate="<?= (float) $w['rate'] ?>" data-sym="<?= htmlspecialchars($w['symbol'], ENT_QUOTES, 'UTF-8') ?>" data-balance="<?= (float) $w['amount'] ?>"<?= $w['code'] === $fxDefaultTo ? ' selected' : '' ?>>
                                         <?= htmlspecialchars($w['code'] . ' (' . nv_fmt_money((float) $w['amount'], $w['code']) . ')', ENT_QUOTES, 'UTF-8') ?>
                                     </option>
                                 <?php endforeach; ?>
@@ -291,6 +293,7 @@ $statusCls = static fn(string $s): string => match ($s) {
                     <div>
                         <label class="nv-field__label" for="nv-mbal-fx-amt">Amount to convert</label>
                         <input type="number" id="nv-mbal-fx-amt" class="nv-input" min="1" step="0.01" value="152000" required>
+                        <div id="nv-mbal-fx-warn" hidden style="margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(220,38,38,0.08);border:1px solid rgba(220,38,38,0.28);font-size:12.5px;color:#B91C1C"></div>
                     </div>
                 </form>
             </section>
@@ -302,13 +305,13 @@ $statusCls = static fn(string $s): string => match ($s) {
                 </div>
                 <div class="nv-rcg-navy__hero">
                     <small>Estimated receive</small>
-                    <b id="nv-mbal-fx-out">$99.55</b>
+                    <b id="nv-mbal-fx-out"><?= nv_fmt_local(99.55) ?></b>
                 </div>
                 <div class="nv-rcg-navy__dl">
                     <div><span>Indicative rate</span><b id="nv-mbal-fx-rate">1 USD = 1,520 NGN</b></div>
                     <div><span>Spread fee</span><b>0.45% included</b></div>
                 </div>
-                <button type="submit" form="nv-mbal-fxform" class="nv-pbtn nv-pbtn--add" style="width:100%;height:42px;justify-content:center">Execute conversion</button>
+                <button type="submit" form="nv-mbal-fxform" id="nv-mbal-fx-submit" class="nv-pbtn nv-pbtn--add" style="width:100%;height:42px;justify-content:center">Execute conversion</button>
             </section>
         </div>
 
@@ -332,7 +335,7 @@ $statusCls = static fn(string $s): string => match ($s) {
                                 <td data-label="Currency"><strong><?= htmlspecialchars($w['code'], ENT_QUOTES, 'UTF-8') ?></strong> <span class="nv-muted">· <?= htmlspecialchars($w['name'], ENT_QUOTES, 'UTF-8') ?></span></td>
                                 <td data-label="Mid rate" class="is-num"><?= number_format((float) $w['rate'], (float) $w['rate'] >= 100 ? 2 : 4) ?></td>
                                 <td data-label="Spread" class="is-num">0.45%</td>
-                                <td data-label="Balance" class="is-num"><strong><?= nv_fmt_money((float) $w['amount'], $w['code']) ?></strong></td>
+                                <td data-label="Balance" class="is-num"><strong data-mbal-ratebal="<?= htmlspecialchars($w['code'], ENT_QUOTES, 'UTF-8') ?>"><?= nv_fmt_money((float) $w['amount'], $w['code']) ?></strong></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -454,40 +457,162 @@ $statusCls = static fn(string $s): string => match ($s) {
     const fCur = document.getElementById('nv-mbal-fcur');
     const fRail = document.getElementById('nv-mbal-frail');
     const fAmt = document.getElementById('nv-mbal-famt');
-    function syncFund() {
-        const opt = fCur.options[fCur.selectedIndex];
-        const sym = opt.dataset.sym || '$';
-        const amt = Math.max(0, parseFloat(fAmt.value) || 0);
-        const fee = fRail.value === 'Corporate card' ? amt * 0.015 : 0;
-        document.getElementById('nv-mbal-fp-amt').textContent = sym + amt.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        document.getElementById('nv-mbal-fp-cur').textContent = opt.value;
-        document.getElementById('nv-mbal-fp-rail').textContent = fRail.value;
-        document.getElementById('nv-mbal-fp-fee').textContent = sym + fee.toFixed(2);
-    }
-    [fCur, fRail, fAmt].forEach((el) => el.addEventListener('input', syncFund));
-    syncFund();
-    document.getElementById('nv-mbal-fform').addEventListener('submit', (e) => {
-        e.preventDefault();
-        if (typeof window.nvToast === 'function') window.nvToast(`Funding request for ${document.getElementById('nv-mbal-fp-amt').textContent} initiated.`);
-    });
-
-    // FX converter + countdown
+    const fRef = document.getElementById('nv-mbal-fref');
     const fxFrom = document.getElementById('nv-mbal-fx-from');
     const fxTo = document.getElementById('nv-mbal-fx-to');
     const fxAmt = document.getElementById('nv-mbal-fx-amt');
+    const fxWarn = document.getElementById('nv-mbal-fx-warn');
+    const fxSubmit = document.getElementById('nv-mbal-fx-submit');
+
+    function getWallet(code) {
+        return wallets.find((x) => x.code === String(code || '').toUpperCase());
+    }
+
+    function refreshWalletUI() {
+        [fxFrom, fxTo].forEach((sel) => {
+            if (!sel) return;
+            Array.from(sel.options).forEach((opt) => {
+                const w = getWallet(opt.value);
+                if (!w) return;
+                opt.dataset.balance = String(w.amount);
+                opt.textContent = `${w.code} (${fmtMoney(w.amount, w)})`;
+            });
+        });
+        document.querySelectorAll('[data-mbal-ratebal]').forEach((el) => {
+            const w = getWallet(el.dataset.mbalRatebal);
+            if (w) el.textContent = fmtMoney(w.amount, w);
+        });
+    }
+
+    function prependHistoryRow({ id, date, desc, type, cur, amount, ref }) {
+        const tbody = hTable ? hTable.querySelector('tbody') : null;
+        if (!tbody) return;
+        const w = getWallet(cur) || { symbol: '', decimals: 2 };
+        const isNeg = Number(amount) < 0;
+        const absStr = fmtMoney(Math.abs(amount), w);
+        const amtStr = (isNeg ? '-' : '+') + absStr;
+        const tr = document.createElement('tr');
+        tr.dataset.mbalHrow = '';
+        tr.dataset.cur = cur;
+        tr.dataset.q = `${id} ${ref} ${desc} ${type} ${cur}`.toLowerCase();
+        tr.innerHTML = `
+            <td data-label="Description">
+                <strong></strong>
+                <div class="nv-muted" style="font-size:12px"></div>
+            </td>
+            <td data-label="Type"><span class="nv-muted"></span></td>
+            <td data-label="Currency"><strong></strong></td>
+            <td data-label="Amount" class="is-num"><strong style="color:${isNeg ? 'var(--nv-ink)' : '#0A8F5E'}"></strong></td>
+            <td data-label="Status"><span class="nv-pill is-good">Completed</span></td>
+            <td data-label="Receipt" class="is-num">
+                <button type="button" class="nv-rcp-btn" data-rcp-open
+                    data-rcp-id="${id}" data-rcp-ref="${ref}" data-rcp-date="${date}"
+                    data-rcp-item="${desc.replace(/"/g, '&quot;')}" data-rcp-method="${cur} Business Wallet"
+                    data-rcp-total="${absStr}" data-rcp-billed="<?= htmlspecialchars($nvMerchantProfile['legal'], ENT_QUOTES, 'UTF-8') ?>">
+                    View receipt
+                </button>
+            </td>`;
+        tr.querySelector('td:nth-child(1) strong').textContent = desc;
+        tr.querySelector('td:nth-child(1) div').textContent = `${id} · ${date}`;
+        tr.querySelector('td:nth-child(2) span').textContent = type;
+        tr.querySelector('td:nth-child(3) strong').textContent = cur;
+        tr.querySelector('td:nth-child(4) strong').textContent = amtStr;
+        tbody.prepend(tr);
+        hRows.unshift(tr);
+        filterHistory();
+    }
+
+    function syncFund() {
+        const opt = fCur.options[fCur.selectedIndex];
+        const w = getWallet(opt.value) || { symbol: opt.dataset.sym || '$', decimals: 2 };
+        const amt = Math.max(0, parseFloat(fAmt.value) || 0);
+        const fee = fRail.value === 'Corporate card' ? amt * 0.015 : 0;
+        document.getElementById('nv-mbal-fp-amt').textContent = fmtMoney(amt, w);
+        document.getElementById('nv-mbal-fp-cur').textContent = opt.value;
+        document.getElementById('nv-mbal-fp-rail').textContent = fRail.value;
+        document.getElementById('nv-mbal-fp-fee').textContent = fmtMoney(fee, w);
+    }
+    [fCur, fRail, fAmt].forEach((el) => el.addEventListener('input', syncFund));
+    syncFund();
+
+    document.getElementById('nv-mbal-fform').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const cur = fCur.value;
+        const w = getWallet(cur);
+        const amt = Math.max(0, parseFloat(fAmt.value) || 0);
+        if (!w || amt <= 0) {
+            if (typeof window.nvToast === 'function') window.nvToast('Enter a valid funding amount.');
+            return;
+        }
+        const rail = fRail.value;
+        const fee = rail === 'Corporate card' ? amt * 0.015 : 0;
+        const refNote = (fRef && fRef.value.trim()) || 'Treasury top-up';
+        try {
+            if (window.nvMerchantApi && typeof window.nvMerchantApi.dispatch === 'function') {
+                await window.nvMerchantApi.dispatch('balances.fund', {
+                    currency: cur,
+                    rail,
+                    amount: amt,
+                    fee,
+                    reference: refNote,
+                });
+            }
+            const dec = Number(w.decimals ?? 2);
+            w.amount = Number((Number(w.amount || 0) + amt).toFixed(dec));
+            refreshWalletUI();
+            syncFx();
+            const id = 'MTX-' + Math.floor(6200 + Math.random() * 3500);
+            prependHistoryRow({
+                id,
+                date: 'Just now',
+                desc: `Wallet funding (${rail})`,
+                type: 'Credit',
+                cur,
+                amount: amt,
+                ref: 'FND-' + id.slice(4),
+            });
+            if (typeof window.nvToast === 'function') {
+                window.nvToast(`Credited ${fmtMoney(amt, w)} to your ${cur} wallet.`);
+            }
+        } catch (err) {
+            if (typeof window.nvToast === 'function') window.nvToast(err.message || 'Funding request failed.');
+        }
+    });
+
+    // FX converter + live sufficiency check + countdown
     let secs = 60;
     function syncFx() {
         const fOpt = fxFrom.options[fxFrom.selectedIndex];
         const tOpt = fxTo.options[fxTo.selectedIndex];
-        const fRate = parseFloat(fOpt.dataset.rate || '1') || 1;
-        const tRate = parseFloat(tOpt.dataset.rate || '1') || 1;
+        const fW = getWallet(fOpt.value) || { code: fOpt.value, rate: 1, symbol: fOpt.dataset.sym || '', amount: 0, decimals: 2 };
+        const tW = getWallet(tOpt.value) || { code: tOpt.value, rate: 1, symbol: tOpt.dataset.sym || '', amount: 0, decimals: 2 };
+        const fRate = Number(fW.rate || 1) || 1;
+        const tRate = Number(tW.rate || 1) || 1;
         const amt = Math.max(0, parseFloat(fxAmt.value) || 0);
-        const out = (amt / fRate) * tRate * 0.9955;
+        const sameCur = fW.code === tW.code;
+        const out = sameCur ? amt : (amt / fRate) * tRate * 0.9955;
         const pairRate = tRate / fRate;
-        document.getElementById('nv-mbal-fx-out').textContent = (tOpt.dataset.sym || '') + out.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        document.getElementById('nv-mbal-fx-rate').textContent = `1 ${fOpt.value} = ${pairRate.toFixed(pairRate >= 10 ? 2 : 4)} ${tOpt.value}`;
+        const avail = Number(fW.amount || 0);
+
+        document.getElementById('nv-mbal-fx-out').textContent = fmtMoney(out, tW);
+        document.getElementById('nv-mbal-fx-rate').textContent = `1 ${fW.code} = ${pairRate.toFixed(pairRate >= 10 ? 2 : 4)} ${tW.code}`;
+
+        let warnMsg = '';
+        if (sameCur) {
+            warnMsg = `Choose two different wallets to convert from ${fW.code}.`;
+        } else if (avail <= 0) {
+            warnMsg = `Insufficient balance: your ${fW.code} wallet balance is ${fmtMoney(0, fW)}. Fund this wallet first.`;
+        } else if (amt > avail) {
+            warnMsg = `Insufficient balance: available ${fmtMoney(avail, fW)} is less than ${fmtMoney(amt, fW)}.`;
+        }
+        if (fxWarn) {
+            fxWarn.textContent = warnMsg;
+            fxWarn.hidden = !warnMsg;
+        }
+        if (fxSubmit) fxSubmit.disabled = Boolean(warnMsg) || amt <= 0;
     }
     [fxFrom, fxTo, fxAmt].forEach((el) => el.addEventListener('input', syncFx));
+    [fxFrom, fxTo].forEach((el) => el.addEventListener('change', syncFx));
     document.getElementById('nv-mbal-fx-swap').addEventListener('click', () => {
         const tmp = fxFrom.value; fxFrom.value = fxTo.value; fxTo.value = tmp; syncFx();
     });
@@ -498,9 +623,55 @@ $statusCls = static fn(string $s): string => match ($s) {
     }, 1000);
     syncFx();
 
-    document.getElementById('nv-mbal-fxform').addEventListener('submit', (e) => {
+    document.getElementById('nv-mbal-fxform').addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (typeof window.nvToast === 'function') window.nvToast(`Converted ${fxFrom.value} to ${document.getElementById('nv-mbal-fx-out').textContent} ${fxTo.value}.`);
+        const fW = getWallet(fxFrom.value);
+        const tW = getWallet(fxTo.value);
+        const amt = Math.max(0, parseFloat(fxAmt.value) || 0);
+        if (!fW || !tW || fW.code === tW.code || amt <= 0) {
+            if (typeof window.nvToast === 'function') window.nvToast('Select two different wallets and enter a valid amount.');
+            return;
+        }
+        if (amt > Number(fW.amount || 0)) {
+            syncFx();
+            if (typeof window.nvToast === 'function') window.nvToast(`Insufficient ${fW.code} balance for this conversion.`);
+            return;
+        }
+        const fRate = Number(fW.rate || 1) || 1;
+        const tRate = Number(tW.rate || 1) || 1;
+        const tDec = Number(tW.decimals ?? 2);
+        const fDec = Number(fW.decimals ?? 2);
+        const out = Number(((amt / fRate) * tRate * 0.9955).toFixed(tDec));
+        try {
+            if (window.nvMerchantApi && typeof window.nvMerchantApi.dispatch === 'function') {
+                await window.nvMerchantApi.dispatch('balances.convert', {
+                    from_currency: fW.code,
+                    to_currency: tW.code,
+                    amount: amt,
+                    received: out,
+                    spread_pct: 0.45,
+                });
+            }
+            fW.amount = Math.max(0, Number((Number(fW.amount || 0) - amt).toFixed(fDec)));
+            tW.amount = Number((Number(tW.amount || 0) + out).toFixed(tDec));
+            refreshWalletUI();
+            syncFx();
+            const id = 'MTX-' + Math.floor(6200 + Math.random() * 3500);
+            prependHistoryRow({
+                id,
+                date: 'Just now',
+                desc: `FX Convert ${fW.code} to ${tW.code} (locked)`,
+                type: 'FX',
+                cur: tW.code,
+                amount: out,
+                ref: 'FX-' + id.slice(4),
+            });
+            if (typeof window.nvToast === 'function') {
+                window.nvToast(`Converted ${fmtMoney(amt, fW)} to ${fmtMoney(out, tW)}.`);
+            }
+        } catch (err) {
+            if (typeof window.nvToast === 'function') window.nvToast(err.message || 'FX conversion failed.');
+        }
     });
 })();
 </script>

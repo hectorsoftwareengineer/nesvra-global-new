@@ -163,7 +163,7 @@ $curDec = (int) ($nvCurMeta['decimals'] ?? 2);
                             </div>
                             <div class="gm-actions">
                                 <button type="button" class="gm-btn-ghost" data-quickview="<?= $payload ?>">Details</button>
-                                <button type="button" class="gm-btn-add" data-add-item="<?= htmlspecialchars($p['name'], ENT_QUOTES, 'UTF-8') ?>" data-add-usd="<?= $priceFrom ?>">
+                                <button type="button" class="gm-btn-add" data-add-item="<?= htmlspecialchars($p['name'], ENT_QUOTES, 'UTF-8') ?>" data-add-usd="<?= $priceFrom ?>" data-add-id="<?= htmlspecialchars($p['slug'], ENT_QUOTES, 'UTF-8') ?>" data-add-cat="Gaming" data-add-region="<?= htmlspecialchars($region, ENT_QUOTES, 'UTF-8') ?>" data-add-logo="<?= $logo ?>" data-add-bg="<?= $c1 ?>">
                                     <?= $cartIcon ?> Add
                                 </button>
                             </div>
@@ -240,7 +240,7 @@ $curDec = (int) ($nvCurMeta['decimals'] ?? 2);
                             </div>
                             <div class="sw-actions">
                                 <button type="button" class="sw-btn-ghost" data-quickview="<?= $payload ?>">Details</button>
-                                <button type="button" class="sw-btn-add" data-add-item="<?= htmlspecialchars($p['name'], ENT_QUOTES, 'UTF-8') ?>" data-add-usd="<?= $priceFrom ?>">
+                                <button type="button" class="sw-btn-add" data-add-item="<?= htmlspecialchars($p['name'], ENT_QUOTES, 'UTF-8') ?>" data-add-usd="<?= $priceFrom ?>" data-add-id="<?= htmlspecialchars($p['slug'], ENT_QUOTES, 'UTF-8') ?>" data-add-cat="Software" data-add-region="<?= htmlspecialchars($region, ENT_QUOTES, 'UTF-8') ?>" data-add-logo="<?= $logo ?>" data-add-bg="<?= $c1 ?>">
                                     <?= $cartIcon ?> Add
                                 </button>
                             </div>
@@ -285,7 +285,7 @@ $curDec = (int) ($nvCurMeta['decimals'] ?? 2);
                             </div>
                             <div class="gc-actions">
                                 <button type="button" class="gc-btn-ghost" data-quickview="<?= $payload ?>">Details</button>
-                                <button type="button" class="gc-btn-add" data-add-item="<?= htmlspecialchars($p['name'], ENT_QUOTES, 'UTF-8') ?>" data-add-usd="<?= $priceFrom ?>">
+                                <button type="button" class="gc-btn-add" data-add-item="<?= htmlspecialchars($p['name'], ENT_QUOTES, 'UTF-8') ?>" data-add-usd="<?= $priceFrom ?>" data-add-id="<?= htmlspecialchars($p['slug'], ENT_QUOTES, 'UTF-8') ?>" data-add-cat="Gift cards" data-add-region="<?= htmlspecialchars($region, ENT_QUOTES, 'UTF-8') ?>" data-add-logo="<?= $logo ?>" data-add-bg="<?= $c1 ?>">
                                     <?= $cartIcon ?> Add
                                 </button>
                             </div>
@@ -341,7 +341,7 @@ $curDec = (int) ($nvCurMeta['decimals'] ?? 2);
             <div class="nv-qmodal__foot">
                 <div>
                     <small>Total</small>
-                    <b id="nv-qm-total">$0.00</b>
+                    <b id="nv-qm-total"><?= htmlspecialchars(nv_fmt_local(0), ENT_QUOTES, 'UTF-8') ?></b>
                 </div>
                 <button type="button" class="nv-pbtn nv-pbtn--add" id="nv-qm-add" style="height:44px;padding:0 22px">
                     <?= $cartIcon ?> Add to cart
@@ -491,27 +491,142 @@ $curDec = (int) ($nvCurMeta['decimals'] ?? 2);
         toastTimer = setTimeout(() => toast.classList.remove('is-show'), 2200);
     }
 
-    const WISH_KEY = 'nv_wishlist';
-    let wishes = [];
-    try { wishes = JSON.parse(localStorage.getItem(WISH_KEY) || '[]'); } catch (e) {}
+    const WISH_KEY = 'nv_wishlist_v1';
+    const CART_KEY = 'nv_cart_v1';
+    const DIV_CAT = { 'gift-cards': 'Gift cards', 'gaming': 'Gaming', 'digital-products': 'Software' };
+
+    function readList(key) {
+        try {
+            const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            return [];
+        }
+    }
+    function writeList(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    function cardMetaFromBtn(btn) {
+        const wrap = btn.closest('[data-pcard]');
+        const qvBtn = wrap ? wrap.querySelector('[data-quickview]') : null;
+        if (qvBtn) {
+            try {
+                const d = JSON.parse(qvBtn.dataset.quickview);
+                return {
+                    id: String(d.slug || ''),
+                    name: String(d.name || ''),
+                    cat: DIV_CAT[d.division] || 'Gift cards',
+                    region: String(d.countries || 'Global'),
+                    logo: String(d.logo || ''),
+                    bg: (Array.isArray(d.colors) && d.colors[0]) ? String(d.colors[0]) : '#061B52',
+                    usd: Number(d.priceFrom || 0),
+                };
+            } catch (e) {}
+        }
+        return {
+            id: String(btn.dataset.addId || btn.dataset.wish || ''),
+            name: String(btn.dataset.addItem || ''),
+            cat: String(btn.dataset.addCat || 'Gift cards'),
+            region: String(btn.dataset.addRegion || 'Global'),
+            logo: String(btn.dataset.addLogo || ''),
+            bg: String(btn.dataset.addBg || '#061B52'),
+            usd: parseFloat(btn.dataset.addUsd || '0') || 0,
+        };
+    }
+
+    function addToCart(item) {
+        if (!item || !item.id) return;
+        const cart = readList(CART_KEY);
+        const existing = cart.find((x) => x && String(x.id) === String(item.id));
+        if (existing) {
+            existing.qty = Math.min(20, (Number(existing.qty) || 1) + 1);
+            if (item.usd > 0) existing.usd = Number(item.usd);
+        } else {
+            cart.push({
+                id: item.id,
+                name: item.name,
+                cat: item.cat || 'Gift cards',
+                region: item.region || 'Global',
+                logo: item.logo || '',
+                bg: item.bg || '#061B52',
+                usd: Number(item.usd || 0),
+                qty: 1,
+            });
+        }
+        writeList(CART_KEY, cart);
+        if (window.nvCustomerWallets && typeof window.nvCustomerWallets.syncCartBadge === 'function') {
+            window.nvCustomerWallets.syncCartBadge();
+        }
+        if (window.nvCustomerApi && typeof window.nvCustomerApi.dispatch === 'function') {
+            window.nvCustomerApi.dispatch('catalog.add_cart', {
+                id: item.id,
+                name: item.name,
+                cat: item.cat,
+                region: item.region,
+                usd: Number(item.usd || 0),
+                qty: 1,
+            });
+        }
+    }
+
+    let wishes = readList(WISH_KEY);
+    const wishMatch = (entry, id) => {
+        if (typeof entry === 'string') return entry === id;
+        return entry && String(entry.id || '') === String(id);
+    };
+
     document.querySelectorAll('[data-wish]').forEach((btn) => {
         const slug = btn.dataset.wish;
-        const on = wishes.includes(slug);
+        const on = wishes.some((x) => wishMatch(x, slug));
         btn.setAttribute('aria-pressed', on ? 'true' : 'false');
         btn.classList.toggle('is-saved', on);
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
-            const has = wishes.includes(slug);
-            wishes = has ? wishes.filter((x) => x !== slug) : [...wishes, slug];
-            try { localStorage.setItem(WISH_KEY, JSON.stringify(wishes)); } catch (err) {}
+            const has = wishes.some((x) => wishMatch(x, slug));
+            const meta = cardMetaFromBtn(btn);
+            if (has) {
+                wishes = wishes.filter((x) => !wishMatch(x, slug));
+            } else {
+                wishes.push({
+                    id: slug,
+                    name: meta.name,
+                    cat: meta.cat,
+                    region: meta.region,
+                    logo: meta.logo,
+                    bg: meta.bg,
+                    usd: meta.usd,
+                });
+            }
+            writeList(WISH_KEY, wishes);
             btn.setAttribute('aria-pressed', has ? 'false' : 'true');
             btn.classList.toggle('is-saved', !has);
+            if (window.nvCustomerApi && typeof window.nvCustomerApi.dispatch === 'function') {
+                window.nvCustomerApi.dispatch('catalog.toggle_wishlist', {
+                    id: slug,
+                    saved: !has,
+                    item: has ? null : meta,
+                });
+            }
             showToast(has ? 'Removed from wishlist' : 'Saved to wishlist');
         });
     });
 
     document.querySelectorAll('[data-add-item]').forEach((btn) => {
-        btn.addEventListener('click', () => showToast(`Added ${btn.dataset.addItem} (${fmtLocal(parseFloat(btn.dataset.addUsd))})`));
+        btn.addEventListener('click', () => {
+            const usd = parseFloat(btn.dataset.addUsd || '0') || 0;
+            const meta = cardMetaFromBtn(btn);
+            addToCart({
+                id: btn.dataset.addId || meta.id,
+                name: btn.dataset.addItem || meta.name,
+                cat: btn.dataset.addCat || meta.cat,
+                region: btn.dataset.addRegion || meta.region,
+                logo: btn.dataset.addLogo || meta.logo,
+                bg: btn.dataset.addBg || meta.bg,
+                usd,
+            });
+            showToast(`Added ${btn.dataset.addItem} (${fmtLocal(usd)}) to cart`);
+        });
     });
 
     const modal = document.getElementById('nv-qmodal');
@@ -587,7 +702,7 @@ $curDec = (int) ($nvCurMeta['decimals'] ?? 2);
             const b = document.createElement('button');
             b.type = 'button';
             b.className = 'nv-denom' + (idx === 0 ? ' is-active' : '');
-            b.textContent = activeCur === 'USD' ? `$${d}` : fmtLocal(d);
+            b.textContent = fmtLocal(d);
             b.addEventListener('click', () => {
                 qmDenoms.querySelectorAll('.nv-denom').forEach((x) => x.classList.remove('is-active'));
                 b.classList.add('is-active');
@@ -606,7 +721,20 @@ $curDec = (int) ($nvCurMeta['decimals'] ?? 2);
     document.querySelectorAll('[data-quickview]').forEach((el) => {
         el.addEventListener('click', () => { try { openModal(JSON.parse(el.dataset.quickview)); } catch (e) {} });
     });
-    qmAdd.addEventListener('click', () => { if (qmCurrent) { showToast(`Added ${qmCurrent.name} (${fmtLocal(qmPrice)})`); closeModal(); } });
+    qmAdd.addEventListener('click', () => {
+        if (!qmCurrent) return;
+        addToCart({
+            id: String(qmCurrent.slug || ''),
+            name: String(qmCurrent.name || ''),
+            cat: DIV_CAT[qmCurrent.division] || 'Gift cards',
+            region: String(qmCurrent.countries || 'Global'),
+            logo: String(qmCurrent.logo || ''),
+            bg: (Array.isArray(qmCurrent.colors) && qmCurrent.colors[0]) ? String(qmCurrent.colors[0]) : '#061B52',
+            usd: Number(qmPrice || 0),
+        });
+        showToast(`Added ${qmCurrent.name} (${fmtLocal(qmPrice)}) to cart`);
+        closeModal();
+    });
     qmClose.addEventListener('click', closeModal);
     modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });

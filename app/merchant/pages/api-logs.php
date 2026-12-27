@@ -9,6 +9,17 @@ declare(strict_types=1);
 
 $tabParam = $_GET['tab'] ?? 'requests';
 $activeTab = in_array($tabParam, ['requests', 'usage'], true) ? $tabParam : 'requests';
+$apiStats = is_array($nvMerchantApiLogStats ?? null) ? $nvMerchantApiLogStats : [];
+$reqToday = (int) ($apiStats['requests_today'] ?? 0);
+$successRate = (float) ($apiStats['success_rate'] ?? 0.0);
+$p95Latency = (int) ($apiStats['p95_latency_ms'] ?? 0);
+$errors24h = (int) ($apiStats['errors_24h'] ?? 0);
+$rateLimitStr = (string) ($apiStats['rate_limit'] ?? '0 / 600 req/min');
+$ratePct = 0.0;
+if (preg_match('/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/', $rateLimitStr, $rlMatch) && (float) $rlMatch[2] > 0) {
+    $ratePct = min(100.0, round(((float) $rlMatch[1] / (float) $rlMatch[2]) * 100, 1));
+}
+$statEndpoints = is_array($apiStats['endpoints'] ?? null) ? $apiStats['endpoints'] : [];
 ?>
 <div class="nv-ov" id="nv-mlog-page">
 
@@ -90,10 +101,10 @@ $activeTab = in_array($tabParam, ['requests', 'usage'], true) ? $tabParam : 'req
     <!-- Tab 2: Usage & rate limits -->
     <div data-mlog-panel="usage"<?= $activeTab === 'usage' ? '' : ' hidden' ?>>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--nv-gap);margin-bottom:var(--nv-gap)">
-            <div class="nv-card"><small class="nv-muted">24h volume</small><div style="font-size:26px;font-weight:700;margin-top:6px">4,812</div><small style="color:#0A8F5E">+14% vs yesterday</small></div>
-            <div class="nv-card"><small class="nv-muted">Success rate</small><div style="font-size:26px;font-weight:700;margin-top:6px">99.6%</div><small class="nv-muted">2xx responses</small></div>
-            <div class="nv-card"><small class="nv-muted">p95 latency</small><div style="font-size:26px;font-weight:700;margin-top:6px">184 ms</div><small style="color:#0A8F5E">Under 250ms SLA</small></div>
-            <div class="nv-card"><small class="nv-muted">Throttled (429)</small><div style="font-size:26px;font-weight:700;margin-top:6px">1</div><small class="nv-muted">Last 24 hours</small></div>
+            <div class="nv-card"><small class="nv-muted">24h volume</small><div style="font-size:26px;font-weight:700;margin-top:6px"><?= number_format($reqToday) ?></div><small style="color:#0A8F5E">Live &amp; Sandbox today</small></div>
+            <div class="nv-card"><small class="nv-muted">Success rate</small><div style="font-size:26px;font-weight:700;margin-top:6px"><?= number_format($successRate, 1) ?>%</div><small class="nv-muted">2xx responses</small></div>
+            <div class="nv-card"><small class="nv-muted">p95 latency</small><div style="font-size:26px;font-weight:700;margin-top:6px"><?= $p95Latency ?> ms</div><small style="color:#0A8F5E">Under 250ms SLA</small></div>
+            <div class="nv-card"><small class="nv-muted">Errors (24h)</small><div style="font-size:26px;font-weight:700;margin-top:6px"><?= number_format($errors24h) ?></div><small class="nv-muted">Last 24 hours</small></div>
         </div>
 
         <section class="nv-card" style="margin-bottom:var(--nv-gap)">
@@ -102,10 +113,10 @@ $activeTab = in_array($tabParam, ['requests', 'usage'], true) ? $tabParam : 'req
                     <h2 class="nv-card__title" style="margin:0">Rate limit quota</h2>
                     <p class="nv-muted" style="margin:2px 0 0;font-size:13px">Peak throughput across all Live keys vs Growth Production limit.</p>
                 </div>
-                <strong>412 / 600 req/min (68.7%)</strong>
+                <strong><?= htmlspecialchars($rateLimitStr, ENT_QUOTES, 'UTF-8') ?> (<?= number_format($ratePct, 1) ?>%)</strong>
             </div>
             <div style="height:12px;border-radius:999px;background:var(--nv-card-2);overflow:hidden;border:1px solid var(--nv-line)">
-                <div style="width:68.7%;height:100%;border-radius:999px;background:linear-gradient(90deg,#2B5BFF,#FF8A00)"></div>
+                <div style="width:<?= number_format($ratePct, 1, '.', '') ?>%;height:100%;border-radius:999px;background:linear-gradient(90deg,#2B5BFF,#FF8A00)"></div>
             </div>
         </section>
 
@@ -113,13 +124,16 @@ $activeTab = in_array($tabParam, ['requests', 'usage'], true) ? $tabParam : 'req
             <div class="nv-tablehead"><h2 class="nv-card__title" style="margin:0">Endpoint breakdown (24h)</h2></div>
             <div class="nv-table-wrap">
                 <table class="nv-table nv-table--cards">
-                    <thead><tr><th>Endpoint</th><th class="is-num">Calls</th><th class="is-num">Error rate</th><th class="is-num">Avg latency</th></tr></thead>
+                    <thead><tr><th>Endpoint</th><th class="is-num">Calls</th><th class="is-num">Error rate</th><th class="is-num">p95 latency</th></tr></thead>
                     <tbody>
-                        <tr><td data-label="Endpoint"><code>POST /v1/orders</code></td><td data-label="Calls" class="is-num">1,920</td><td data-label="Error rate" class="is-num">0.2%</td><td data-label="Avg latency" class="is-num">168 ms</td></tr>
-                        <tr><td data-label="Endpoint"><code>GET /v1/wallets/balances</code></td><td data-label="Calls" class="is-num">1,410</td><td data-label="Error rate" class="is-num">0.0%</td><td data-label="Avg latency" class="is-num">46 ms</td></tr>
-                        <tr><td data-label="Endpoint"><code>GET /v1/catalogue</code></td><td data-label="Calls" class="is-num">840</td><td data-label="Error rate" class="is-num">0.0%</td><td data-label="Avg latency" class="is-num">58 ms</td></tr>
-                        <tr><td data-label="Endpoint"><code>POST /v1/fx/quote</code></td><td data-label="Calls" class="is-num">422</td><td data-label="Error rate" class="is-num">0.0%</td><td data-label="Avg latency" class="is-num">90 ms</td></tr>
-                        <tr><td data-label="Endpoint"><code>POST /v1/payouts</code></td><td data-label="Calls" class="is-num">220</td><td data-label="Error rate" class="is-num">0.4%</td><td data-label="Avg latency" class="is-num">215 ms</td></tr>
+                        <?php foreach ($statEndpoints as $ep): ?>
+                            <tr>
+                                <td data-label="Endpoint"><code><?= htmlspecialchars(((string) ($ep['method'] ?? 'GET')) . ' ' . ((string) ($ep['path'] ?? '')), ENT_QUOTES, 'UTF-8') ?></code></td>
+                                <td data-label="Calls" class="is-num"><?= number_format((int) ($ep['calls'] ?? 0)) ?></td>
+                                <td data-label="Error rate" class="is-num"><?= htmlspecialchars((string) ($ep['err'] ?? '0.0%'), ENT_QUOTES, 'UTF-8') ?></td>
+                                <td data-label="p95 latency" class="is-num"><?= htmlspecialchars((string) ($ep['p95'] ?? '0 ms'), ENT_QUOTES, 'UTF-8') ?></td>
+                            </tr>
+                        <?php endforeach; ?>
                     </tbody>
                 </table>
             </div>

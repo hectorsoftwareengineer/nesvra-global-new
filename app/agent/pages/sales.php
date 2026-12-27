@@ -48,7 +48,7 @@ $statusCls = static fn(string $s): string => match ($s) {
         </div>
 
         <!-- Bulk Action Bar (appears when rows selected) -->
-        <div id="nv-asal-bulk" hidden style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;background:rgba(43,91,255,0.06);border-top:1px solid var(--nv-line);border-bottom:1px solid var(--nv-line);flex-wrap:wrap">
+        <div id="nv-asal-bulk" hidden style="align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;background:rgba(43,91,255,0.06);border-top:1px solid var(--nv-line);border-bottom:1px solid var(--nv-line);flex-wrap:wrap">
             <strong style="font-size:13px"><span id="nv-asal-selcnt">0</span> selected</strong>
             <div style="display:flex;gap:8px">
                 <button type="button" class="nv-btn-ghost" id="nv-asal-export" style="height:34px;padding:0 12px;font-size:12px">Export selected CSV</button>
@@ -180,6 +180,7 @@ $statusCls = static fn(string $s): string => match ($s) {
     function syncBulk() {
         const checked = rows.filter((r) => r.querySelector('.nv-asal-chk').checked);
         bulkBar.hidden = checked.length === 0;
+        bulkBar.style.display = checked.length === 0 ? 'none' : 'flex';
         selCnt.textContent = String(checked.length);
     }
 
@@ -195,11 +196,27 @@ $statusCls = static fn(string $s): string => match ($s) {
     });
     rows.forEach((r) => r.querySelector('.nv-asal-chk').addEventListener('change', syncBulk));
 
-    document.getElementById('nv-asal-export').addEventListener('click', () => {
+    document.getElementById('nv-asal-export').addEventListener('click', async () => {
         const checked = rows.filter((r) => r.querySelector('.nv-asal-chk').checked);
-        const csv = [['Sale ID', 'Service', 'Customer', 'Branch', 'USD', 'Status'], ...checked.map((r) => r.dataset.csv.split('|'))].map((ln) => ln.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = 'agent-sales-export.csv'; a.click();
-        if (window.nvToast) window.nvToast(`Exported ${checked.length} selected sale(s) to CSV.`);
+        if (!checked.length) return;
+        const ids = checked.map((r) => r.dataset.id);
+        try {
+            if (window.nvAgentApi && typeof window.nvAgentApi.dispatch === 'function') {
+                await window.nvAgentApi.dispatch('sales.export', {
+                    ids,
+                    count: checked.length,
+                    format: 'csv',
+                    branch: brSel.value,
+                    status: stSel.value,
+                    service: curSvc,
+                });
+            }
+            const csv = [['Sale ID', 'Service', 'Customer', 'Branch', 'Amount (USD base)', 'Status'], ...checked.map((r) => r.dataset.csv.split('|'))].map((ln) => ln.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = 'agent-sales-export.csv'; a.click();
+            if (window.nvToast) window.nvToast(`Exported ${checked.length} selected sale(s) to CSV.`);
+        } catch (err) {
+            if (window.nvToast) window.nvToast(err.message || 'Unable to export sales.', 'bad');
+        }
     });
 
     const fModal = document.getElementById('nv-asal-flag-modal');
@@ -209,12 +226,28 @@ $statusCls = static fn(string $s): string => match ($s) {
         fModal.hidden = false;
     });
     document.querySelectorAll('[data-asal-fclose]').forEach((el) => el.addEventListener('click', () => { fModal.hidden = true; }));
-    document.getElementById('nv-asal-fform').addEventListener('submit', (e) => {
+    document.getElementById('nv-asal-fform').addEventListener('submit', async (e) => {
         e.preventDefault();
-        fModal.hidden = true;
-        rows.forEach((r) => { r.querySelector('.nv-asal-chk').checked = false; });
-        allChk.checked = false; syncBulk();
-        if (window.nvToast) window.nvToast('Selected sales flagged for review.');
+        const checked = rows.filter((r) => r.querySelector('.nv-asal-chk').checked);
+        const ids = checked.map((r) => r.dataset.id);
+        const reason = document.getElementById('nv-asal-freason').value;
+        const note = document.getElementById('nv-asal-fnote').value.trim();
+        try {
+            if (window.nvAgentApi && typeof window.nvAgentApi.dispatch === 'function') {
+                await window.nvAgentApi.dispatch('sales.flag', {
+                    ids,
+                    reason,
+                    note,
+                });
+            }
+            fModal.hidden = true;
+            document.getElementById('nv-asal-fnote').value = '';
+            rows.forEach((r) => { r.querySelector('.nv-asal-chk').checked = false; });
+            allChk.checked = false; syncBulk();
+            if (window.nvToast) window.nvToast(`Flagged ${ids.length} selected sale(s) for review.`);
+        } catch (err) {
+            if (window.nvToast) window.nvToast(err.message || 'Unable to flag sales for review.', 'bad');
+        }
     });
 })();
 </script>

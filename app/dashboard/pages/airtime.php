@@ -11,8 +11,7 @@ require dirname(__DIR__) . '/partials/country-modal.php';
 require dirname(__DIR__) . '/partials/recharge-target.php';
 
 require_once dirname(__DIR__) . '/partials/wallets-data.php';
-$usdAvail = 248.50;
-$isConverted = ($nvActiveCur !== 'USD');
+$defaultWallet = strtoupper((string) ($nvCustomerDefaultWallet ?? 'NGN'));
 $activeTab = (($_GET['tab'] ?? '') === 'history') ? 'history' : 'buy';
 $initCc = strtoupper(trim((string) ($_GET['country'] ?? 'NG')));
 $initPhone = preg_replace('/[^\d\s+-]/', '', (string) ($_GET['phone'] ?? '')) ?: '8035510912';
@@ -138,8 +137,8 @@ $statusCls = static fn(string $s): string => match ($s) {
 
                 <div>
                     <div class="nv-rt-lbl">
-                        <span>Top-up amount (USD)</span>
-                        <?php nv_render_wallet_select('nv-air-wallet', 'USD'); ?>
+                        <span>Top-up amount</span>
+                        <?php nv_render_wallet_select('nv-air-wallet', $defaultWallet); ?>
                     </div>
                     <div class="nv-rcg-amts" id="nv-air-presets">
                         <?php foreach ($initPresetsUsd as $idx => $p):
@@ -163,9 +162,9 @@ $statusCls = static fn(string $s): string => match ($s) {
                         <?php endforeach; ?>
                     </div>
                     <div class="nv-rcg-custom-wrap">
-                        <span class="nv-rcg-custom-lbl">Or enter custom amount</span>
+                        <span class="nv-rcg-custom-lbl">Or enter custom amount (USD value)</span>
                         <div class="nv-rcg-custom">
-                            <span style="font-family:var(--nv-mono);font-weight:700;color:var(--nv-muted)">$</span>
+                            <span style="font-family:var(--nv-mono);font-weight:700;color:var(--nv-muted);font-size:12px">USD</span>
                             <input type="number" id="nv-air-usd" min="0.1" max="500" step="0.01" value="<?= htmlspecialchars(number_format($initDefUsd, 2, '.', ''), ENT_QUOTES, 'UTF-8') ?>">
                             <small id="nv-air-local-hint"></small>
                         </div>
@@ -187,9 +186,12 @@ $statusCls = static fn(string $s): string => match ($s) {
                     <div class="nv-rcg-navy__dl">
                         <div><span>Recipient</span><b id="nv-air-sum-phone"><?= htmlspecialchars(trim(((string) ($initMarket['dial'] ?? '')) . ' ' . $initPhone), ENT_QUOTES, 'UTF-8') ?></b></div>
                         <div><span>Network</span><b id="nv-air-sum-op"><?= htmlspecialchars($initOpName, ENT_QUOTES, 'UTF-8') ?></b></div>
-                        <div><span>Airtime value</span><b id="nv-air-sum-val">$<?= number_format($initDefUsd, 2) ?></b></div>
-                        <div><span>Fee</span><b>$0.00</b></div>
+                        <div><span>Airtime value</span><b id="nv-air-sum-val"><?= nv_fmt_local($initDefUsd) ?></b></div>
+                        <div><span>Fee</span><b><?= nv_fmt_local(0) ?></b></div>
+                        <div><span>Wallet debit</span><b id="nv-air-sum-debit">-</b></div>
+                        <div><span>Available balance</span><b id="nv-air-sum-bal">-</b></div>
                     </div>
+                    <div id="nv-air-warn" hidden style="margin-bottom:10px;padding:9px 11px;border-radius:10px;background:rgba(220,38,38,0.18);border:1px solid rgba(248,113,113,0.45);color:#FECACA;font-size:12px;line-height:1.35"></div>
                     <button type="button" class="nv-pbtn nv-pbtn--add" id="nv-air-pay" style="width:100%;height:44px;font-size:14px">
                         Recharge airtime now
                     </button>
@@ -343,6 +345,17 @@ $statusCls = static fn(string $s): string => match ($s) {
         });
     }
 
+    const walletSel = document.getElementById('nv-air-wallet');
+    const warnEl = document.getElementById('nv-air-warn');
+    const payBtn = document.getElementById('nv-air-pay');
+    const W = window.nvCustomerWallets;
+    const API = window.nvCustomerApi;
+
+    function syncWalletSelect(preferred) {
+        if (walletSel && W) W.syncSelect(walletSel, preferred || walletSel.value || W.defaultCode);
+    }
+    syncWalletSelect(W ? W.defaultCode : 'NGN');
+
     function syncSummary() {
         const usd = Math.max(0.01, parseFloat(usdInput.value) || 0);
         const m = MARKETS[targetState.cc];
@@ -357,12 +370,40 @@ $statusCls = static fn(string $s): string => match ($s) {
                 hint = `${fmtLocal(usd)} (${fmtNative(localAmt, m)})`;
             }
         }
+        const walCode = walletSel ? walletSel.value : (W ? W.defaultCode : 'NGN');
+        const wObj = W ? W.get(walCode) : null;
+        const debitNative = W ? W.nativeFromUsd(usd, walCode) : usd;
+        const debitFmt = W ? W.fmtNative(debitNative, walCode) : fmtLocal(usd);
+        const availFmt = (W && wObj) ? W.fmtNative(wObj.amount, walCode) : fmtLocal(0);
+        const affordable = W ? W.canAfford(usd, walCode) : true;
+
         document.getElementById('nv-air-local-hint').textContent = hint;
-        document.getElementById('nv-air-sum-total').textContent = fmtLocal(usd);
-        document.getElementById('nv-air-sum-val').textContent = '$' + usd.toFixed(2);
+        document.getElementById('nv-air-sum-total').textContent = debitFmt;
+        document.getElementById('nv-air-sum-val').textContent = fmtLocal(usd);
         document.getElementById('nv-air-sum-phone').textContent = targetState.fullPhone || '-';
         document.getElementById('nv-air-sum-op').textContent = targetState.operator || '-';
+        document.getElementById('nv-air-sum-debit').textContent = debitFmt;
+        document.getElementById('nv-air-sum-bal').textContent = availFmt;
+
+        if (warnEl) {
+            if (!affordable) {
+                warnEl.textContent = `Insufficient ${walCode} wallet balance. Need ${debitFmt}, available ${availFmt}.`;
+                warnEl.hidden = false;
+            } else {
+                warnEl.hidden = true;
+            }
+        }
+        if (payBtn) {
+            payBtn.disabled = !affordable;
+            payBtn.style.opacity = affordable ? '1' : '0.55';
+        }
     }
+
+    if (walletSel) walletSel.addEventListener('change', syncSummary);
+    window.addEventListener('nv:customer:wallets', () => {
+        syncWalletSelect();
+        syncSummary();
+    });
 
     function renderPresets(cc, opName) {
         if (!presetsWrap) return;
@@ -443,18 +484,46 @@ $statusCls = static fn(string $s): string => match ($s) {
     });
     syncSummary();
 
-    let bal = <?= json_encode($usdAvail) ?>;
-    document.getElementById('nv-air-pay').addEventListener('click', () => {
-        const usd = Math.max(0.01, parseFloat(usdInput.value) || 0);
-        if (!targetState.phone) { showToast('Enter a phone number first'); return; }
-        if (usd > bal) { showToast('Insufficient USD wallet balance'); return; }
-        bal -= usd;
-        const balEl = document.getElementById('nv-air-bal');
-        if (balEl) balEl.textContent = '$' + bal.toFixed(2);
-        const saved = rt.saveIfChecked();
-        const savedMsg = saved ? ` & saved as "${saved.name}"` : '';
-        showToast(`Recharged ${fmtLocal(usd)} to ${targetState.fullPhone}${savedMsg}`);
-    });
+    if (payBtn) {
+        payBtn.addEventListener('click', async () => {
+            const usd = Math.max(0.01, parseFloat(usdInput.value) || 0);
+            const walCode = walletSel ? walletSel.value : (W ? W.defaultCode : 'NGN');
+            if (!targetState.phone) { showToast('Enter a phone number first'); return; }
+            if (W && !W.canAfford(usd, walCode)) {
+                showToast(`Insufficient ${walCode} wallet balance`);
+                syncSummary();
+                return;
+            }
+            const debitNative = W ? W.nativeFromUsd(usd, walCode) : usd;
+            const debitFmt = W ? W.fmtNative(debitNative, walCode) : fmtLocal(usd);
+            payBtn.disabled = true;
+            try {
+                if (API) {
+                    await API.dispatch('recharge.airtime', {
+                        country: targetState.cc,
+                        phone: targetState.fullPhone,
+                        operator: targetState.operator,
+                        amount_usd: usd,
+                        wallet: walCode,
+                        amount_native: debitNative,
+                    });
+                }
+                if (W && !W.debitUsd(usd, walCode)) {
+                    showToast(`Insufficient ${walCode} wallet balance`);
+                    syncSummary();
+                    return;
+                }
+                syncWalletSelect(walCode);
+                syncSummary();
+                const saved = rt.saveIfChecked();
+                const savedMsg = saved ? ` & saved as "${saved.name}"` : '';
+                showToast(`Recharged ${debitFmt} from ${walCode} to ${targetState.fullPhone}${savedMsg}`);
+            } catch (err) {
+                showToast((err && err.message) || 'Airtime recharge failed');
+                syncSummary();
+            }
+        });
+    }
 
     /* History filter */
     const hRows = Array.from(document.querySelectorAll('[data-air-hrow]'));

@@ -13,14 +13,10 @@ $rawTab = strtolower(trim((string) ($_GET['tab'] ?? $defaultTab)));
 $activeTab = in_array($rawTab, ['branches', 'staff', 'permissions', 'approvals'], true) ? $rawTab : $defaultTab;
 
 $pendingAllocs = array_values(array_filter($nvAgentAllocations, static fn($a) => $a['status'] === 'Awaiting approval'));
-$permMatrix = [
-    ['Quick sell (airtime, data, gift cards)', true,  true,  true],
-    ['View branch sales & receipts',           true,  true,  true],
-    ['Issue refunds & flag transactions',      true,  true,  false],
-    ['Allocate float to tellers',              true,  true,  false],
-    ['Approve branch float requests',          true,  false, false],
-    ['Withdraw earned commission',             true,  false, false],
-];
+$permMatrix = $nvAgentBranchPermMatrix;
+$curRate = (float) ($nvCurMeta['rate'] ?? 1);
+$curSym  = (string) ($nvCurMeta['symbol'] ?? '$');
+$curDec  = (int) ($nvCurMeta['decimals'] ?? 2);
 ?>
 
 <div class="nv-ov" id="nv-abr-page">
@@ -107,7 +103,13 @@ $permMatrix = [
 
     <div data-abr-panel="approvals"<?= $activeTab === 'approvals' ? '' : ' hidden' ?>>
         <section class="nv-card nv-card--flush">
-            <div class="nv-tablehead"><h2 class="nv-card__title" style="margin:0">Pending float approvals</h2></div>
+            <div class="nv-tablehead">
+                <div>
+                    <h2 class="nv-card__title" style="margin:0">Pending float approvals</h2>
+                    <p class="nv-muted" style="margin:2px 0 0;font-size:13px">Available float balance: <strong id="nv-abr-avail"><?= nv_fmt_local((float) $nvAgentProfile['float_avail_usd']) ?></strong></p>
+                </div>
+            </div>
+            <div id="nv-abr-warn" hidden style="margin:0 20px 14px;padding:10px 12px;border-radius:10px;background:rgba(220,38,38,0.08);border:1px solid rgba(220,38,38,0.25);color:#B91C1C;font-size:12.5px;font-weight:600"></div>
             <div class="nv-table-wrap">
                 <table class="nv-table nv-table--cards">
                     <thead><tr><th>Request</th><th>Requested by</th><th>Note</th><th class="is-num">Amount</th><th class="is-num">Decision</th></tr></thead>
@@ -120,8 +122,8 @@ $permMatrix = [
                                 <td data-label="Amount" class="is-num"><strong><?= nv_fmt_local((float) $al['usd']) ?></strong></td>
                                 <td data-label="Decision" class="is-num" data-abr-acts>
                                     <?php if ($al['status'] === 'Awaiting approval'): ?>
-                                        <button type="button" class="nv-pbtn nv-pbtn--add" data-abr-dec="Approved" data-ref="<?= htmlspecialchars($al['id'], ENT_QUOTES, 'UTF-8') ?>" style="height:32px;padding:0 12px;font-size:12px">Approve</button>
-                                        <button type="button" class="nv-btn-ghost" data-abr-dec="Rejected" data-ref="<?= htmlspecialchars($al['id'], ENT_QUOTES, 'UTF-8') ?>" style="height:32px;padding:0 12px;font-size:12px;margin-left:6px">Reject</button>
+                                        <button type="button" class="nv-pbtn nv-pbtn--add" data-abr-dec="Approved" data-ref="<?= htmlspecialchars($al['id'], ENT_QUOTES, 'UTF-8') ?>" data-to="<?= htmlspecialchars($al['to'], ENT_QUOTES, 'UTF-8') ?>" data-usd="<?= number_format((float) $al['usd'], 2, '.', '') ?>" style="height:32px;padding:0 12px;font-size:12px">Approve</button>
+                                        <button type="button" class="nv-btn-ghost" data-abr-dec="Rejected" data-ref="<?= htmlspecialchars($al['id'], ENT_QUOTES, 'UTF-8') ?>" data-to="<?= htmlspecialchars($al['to'], ENT_QUOTES, 'UTF-8') ?>" data-usd="<?= number_format((float) $al['usd'], 2, '.', '') ?>" style="height:32px;padding:0 12px;font-size:12px;margin-left:6px">Reject</button>
                                     <?php else: ?>
                                         <span class="nv-pill <?= $al['status'] === 'Completed' ? 'is-good' : 'is-bad' ?>"><?= htmlspecialchars($al['status'], ENT_QUOTES, 'UTF-8') ?></span>
                                     <?php endif; ?>
@@ -170,6 +172,13 @@ $permMatrix = [
 
 <script>
 (() => {
+    const curRate = <?= json_encode($curRate) ?>, curSym = <?= json_encode($curSym) ?>, curDec = <?= json_encode($curDec) ?>;
+    const fmtLocal = (u) => curSym + (Number(u || 0) * curRate).toLocaleString(undefined, { minimumFractionDigits: curDec, maximumFractionDigits: curDec });
+    const escHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    let availFloatUsd = <?= json_encode((float) $nvAgentProfile['float_avail_usd']) ?>;
+    const availEl = document.getElementById('nv-abr-avail');
+    const warnEl = document.getElementById('nv-abr-warn');
+
     const tabs = Array.from(document.querySelectorAll('[data-abr-tab]'));
     const panels = Array.from(document.querySelectorAll('[data-abr-panel]'));
     const line = document.querySelector('#nv-abr-page .nv-tabs__line');
@@ -193,10 +202,15 @@ $permMatrix = [
         const loc = document.getElementById('nv-abr-bloc').value.trim();
         const mgr = document.getElementById('nv-abr-bmgr').value.trim();
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td data-label="Branch"><strong>${name}</strong><div class="nv-muted" style="font-size:11.5px">BR-NEW · ${loc}</div></td><td data-label="Manager">${mgr}</td><td data-label="Staff" class="is-num">1</td><td data-label="Float" class="is-num">$0.00</td><td data-label="Sales (30d)" class="is-num"><strong>$0.00</strong></td><td data-label="Status"><span class="nv-pill is-good">Active</span></td>`;
+        tr.innerHTML = `<td data-label="Branch"><strong>${escHtml(name)}</strong><div class="nv-muted" style="font-size:11.5px">BR-NEW · ${escHtml(loc)}</div></td><td data-label="Manager">${escHtml(mgr)}</td><td data-label="Staff" class="is-num">1</td><td data-label="Float" class="is-num">${escHtml(fmtLocal(0))}</td><td data-label="Sales (30d)" class="is-num"><strong>${escHtml(fmtLocal(0))}</strong></td><td data-label="Status"><span class="nv-pill is-good">Active</span></td>`;
         document.getElementById('nv-abr-bbody').prepend(tr);
         document.getElementById('nv-abr-bcnt').textContent = String(document.querySelectorAll('#nv-abr-bbody tr').length);
-        bm.hidden = true; if (window.nvToast) window.nvToast(`Branch ${name} created.`);
+        e.target.reset();
+        bm.hidden = true;
+        if (window.nvAgentApi && typeof window.nvAgentApi.dispatch === 'function') {
+            window.nvAgentApi.dispatch('branches.create', { name, location: loc, manager: mgr }).catch(() => {});
+        }
+        if (window.nvToast) window.nvToast(`Branch ${name} created.`);
     });
 
     document.getElementById('nv-abr-stfform').addEventListener('submit', (e) => {
@@ -204,21 +218,46 @@ $permMatrix = [
         const name = document.getElementById('nv-abr-sname').value.trim();
         const email = document.getElementById('nv-abr-semail').value.trim();
         const role = document.getElementById('nv-abr-srole').value;
-        const lim = document.getElementById('nv-abr-slim').value;
+        const lim = Math.max(0, parseFloat(document.getElementById('nv-abr-slim').value) || 0);
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td data-label="Name"><strong>${name}</strong><div class="nv-muted" style="font-size:11.5px">${email}</div></td><td data-label="Role"><span class="nv-muted">${role}</span></td><td data-label="Branch">Ikeja Main</td><td data-label="Daily limit" class="is-num">$${lim}</td><td data-label="Sales (30d)" class="is-num"><strong>$0.00</strong></td><td data-label="Status"><span class="nv-pill is-warn">Invited</span></td>`;
+        tr.innerHTML = `<td data-label="Name"><strong>${escHtml(name)}</strong><div class="nv-muted" style="font-size:11.5px">${escHtml(email)}</div></td><td data-label="Role"><span class="nv-muted">${escHtml(role)}</span></td><td data-label="Branch">Ikeja Main</td><td data-label="Daily limit" class="is-num">${escHtml(fmtLocal(lim))}</td><td data-label="Sales (30d)" class="is-num"><strong>${escHtml(fmtLocal(0))}</strong></td><td data-label="Status"><span class="nv-pill is-warn">Invited</span></td>`;
         document.getElementById('nv-abr-sbody').prepend(tr);
         document.getElementById('nv-abr-scnt').textContent = String(document.querySelectorAll('#nv-abr-sbody tr').length);
-        sm.hidden = true; if (window.nvToast) window.nvToast(`Invited ${name} as ${role}.`);
+        e.target.reset();
+        sm.hidden = true;
+        if (window.nvAgentApi && typeof window.nvAgentApi.dispatch === 'function') {
+            window.nvAgentApi.dispatch('branches.add_staff', { name, email, role, daily_limit_usd: lim }).catch(() => {});
+        }
+        if (window.nvToast) window.nvToast(`Invited ${name} as ${role}.`);
     });
 
     document.querySelectorAll('[data-abr-dec]').forEach((btn) => btn.addEventListener('click', () => {
         const st = btn.dataset.abrDec;
+        const ref = btn.dataset.ref;
+        const to = btn.dataset.to || ref;
+        const usd = Math.max(0, parseFloat(btn.dataset.usd || '0') || 0);
+
+        if (st === 'Approved' && usd > availFloatUsd + 1e-6) {
+            if (warnEl) {
+                warnEl.hidden = false;
+                warnEl.textContent = `Insufficient available float to approve ${ref} (${fmtLocal(usd)} needed, ${fmtLocal(availFloatUsd)} available).`;
+            }
+            if (window.nvToast) window.nvToast(`Insufficient float for ${ref}. Available: ${fmtLocal(availFloatUsd)}.`, 'bad');
+            return;
+        }
+        if (warnEl) { warnEl.hidden = true; warnEl.textContent = ''; }
+        if (st === 'Approved') {
+            availFloatUsd = Math.max(0, availFloatUsd - usd);
+            if (availEl) availEl.textContent = fmtLocal(availFloatUsd);
+        }
         const cell = btn.closest('[data-abr-acts]');
         cell.innerHTML = `<span class="nv-pill ${st === 'Approved' ? 'is-good' : 'is-bad'}">${st}</span>`;
-        const left = document.querySelectorAll('[data-abr-dec]').length / 2;
-        document.getElementById('nv-abr-pcnt').textContent = String(Math.floor(left));
-        if (window.nvToast) window.nvToast(`${btn.dataset.ref} ${st.toLowerCase()}.`);
+        const left = document.querySelectorAll('[data-abr-dec="Approved"]').length;
+        document.getElementById('nv-abr-pcnt').textContent = String(left);
+        if (window.nvAgentApi && typeof window.nvAgentApi.dispatch === 'function') {
+            window.nvAgentApi.dispatch('branches.decide_approval', { ref, to, decision: st.toLowerCase(), amount_usd: usd }).catch(() => {});
+        }
+        if (window.nvToast) window.nvToast(st === 'Approved' ? `${ref} approved (${fmtLocal(usd)} deducted).` : `${ref} rejected.`);
     }));
 })();
 </script>

@@ -18,7 +18,7 @@ $cntPaused = count(array_filter($nvMerchantPaymentLinks, static fn($l) => $l['st
 
     <nav class="nv-tabs" role="tablist" aria-label="Payment links workspace">
         <button type="button" class="nv-tabs__item<?= $activeTab === 'links' ? ' is-active' : '' ?>" data-mplk-tab="links" role="tab" aria-selected="<?= $activeTab === 'links' ? 'true' : 'false' ?>">
-            Active links <span class="nv-tabs__badge"><?= $cntAll ?></span>
+            Active links <span class="nv-tabs__badge" id="nv-mplk-countbadge"><?= $cntAll ?></span>
         </button>
         <button type="button" class="nv-tabs__item<?= $activeTab === 'create' ? ' is-active' : '' ?>" data-mplk-tab="create" role="tab" aria-selected="<?= $activeTab === 'create' ? 'true' : 'false' ?>">
             Create payment link
@@ -76,6 +76,7 @@ $cntPaused = count(array_filter($nvMerchantPaymentLinks, static fn($l) => $l['st
                         $searchStr = strtolower($lnk['id'] . ' ' . $lnk['title'] . ' ' . $lnk['url'] . ' ' . $lnk['cur']);
                     ?>
                         <tr data-status="<?= $isActive ? 'active' : 'paused' ?>"
+                            data-id="<?= htmlspecialchars($lnk['id'], ENT_QUOTES, 'UTF-8') ?>"
                             data-search="<?= htmlspecialchars($searchStr, ENT_QUOTES, 'UTF-8') ?>">
                             <td data-label="Payment link">
                                 <strong><?= htmlspecialchars($lnk['title'], ENT_QUOTES, 'UTF-8') ?></strong>
@@ -175,7 +176,7 @@ $cntPaused = count(array_filter($nvMerchantPaymentLinks, static fn($l) => $l['st
 
                 <div class="nv-rcg-navy__hero">
                     <small>Amount to pay</small>
-                    <b id="nv-mplk-p-amt">$50.00</b>
+                    <b id="nv-mplk-p-amt"><?= nv_fmt_local(50) ?></b>
                 </div>
 
                 <button type="submit" form="nv-mplk-cform" class="nv-pbtn nv-pbtn--add" style="width:100%;justify-content:center">
@@ -229,14 +230,35 @@ $cntPaused = count(array_filter($nvMerchantPaymentLinks, static fn($l) => $l['st
     document.getElementById('nv-mplk-gocreate').addEventListener('click', () => switchTab('create'));
 
     // Filter
+    const curSymbols = { USD: '$', NGN: '₦', EUR: '€', GBP: '£', GHS: 'GH₵', KES: 'KSh ' };
+    const zeroLocal = <?= json_encode(nv_fmt_local(0), JSON_HEX_TAG) ?>;
     const qEl = document.getElementById('nv-mplk-q');
     const pills = Array.from(document.querySelectorAll('[data-mplk-status]'));
-    const rows = Array.from(document.querySelectorAll('#nv-mplk-table tbody tr'));
+    const linkBody = document.querySelector('#nv-mplk-table tbody');
     const emptyEl = document.getElementById('nv-mplk-empty');
     const infoEl = document.getElementById('nv-mplk-info');
+    const countBadge = document.getElementById('nv-mplk-countbadge');
     let curStatus = 'all';
 
+    function escHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function getRows() {
+        return linkBody ? Array.from(linkBody.querySelectorAll('tr')) : [];
+    }
+    function syncCounts() {
+        const rows = getRows();
+        if (countBadge) countBadge.textContent = String(rows.length);
+        pills.forEach((p) => {
+            const k = p.dataset.mplkStatus;
+            const n = k === 'all' ? rows.length : rows.filter((r) => r.dataset.status === k).length;
+            const span = p.querySelector('.nv-mkt-tab__n');
+            if (span) span.textContent = String(n);
+        });
+    }
+
     function applyFilter() {
+        const rows = getRows();
         const q = (qEl.value || '').trim().toLowerCase();
         let shown = 0;
         rows.forEach((tr) => {
@@ -266,27 +288,6 @@ $cntPaused = count(array_filter($nvMerchantPaymentLinks, static fn($l) => $l['st
             window.nvToast('Payment link copied to clipboard.');
         }
     }
-    document.querySelectorAll('.nv-mplk-copy').forEach((b) => {
-        b.addEventListener('click', () => copyText(b.dataset.url || ''));
-    });
-
-    // Pause / Resume
-    document.querySelectorAll('.nv-mplk-toggle').forEach((b) => {
-        b.addEventListener('click', () => {
-            const tr = b.closest('tr');
-            const pill = tr.querySelector('.nv-mplk-pill');
-            const isAct = tr.dataset.status === 'active';
-            tr.dataset.status = isAct ? 'paused' : 'active';
-            pill.textContent = isAct ? 'Paused' : 'Active';
-            pill.classList.toggle('is-good', !isAct);
-            pill.classList.toggle('is-warn', isAct);
-            b.textContent = isAct ? 'Resume' : 'Pause';
-            if (typeof window.nvToast === 'function') {
-                window.nvToast(isAct ? 'Payment link paused.' : 'Payment link resumed.');
-            }
-            applyFilter();
-        });
-    });
 
     // Deterministic SVG QR preview
     const qrModal = document.getElementById('nv-mplk-qrmodal');
@@ -312,15 +313,53 @@ $cntPaused = count(array_filter($nvMerchantPaymentLinks, static fn($l) => $l['st
         finder(0, 0); finder(n - 7, 0); finder(0, n - 7);
         return `<svg viewBox="0 0 ${n} ${n}" width="168" height="168" shape-rendering="crispEdges">${rects}</svg>`;
     }
-    document.querySelectorAll('.nv-mplk-qr').forEach((b) => {
-        b.addEventListener('click', () => {
-            curQrUrl = b.dataset.url || '';
-            document.getElementById('nv-mplk-qrtitle').textContent = b.dataset.title || 'Payment link QR';
-            document.getElementById('nv-mplk-qrurl').textContent = curQrUrl;
-            document.getElementById('nv-mplk-qrbox').innerHTML = qrSvg(curQrUrl);
-            qrModal.hidden = false;
+
+    // Event delegation on table body (handles live-appended rows)
+    if (linkBody) {
+        linkBody.addEventListener('click', async (e) => {
+            const copyBtn = e.target.closest('.nv-mplk-copy');
+            if (copyBtn) { copyText(copyBtn.dataset.url || ''); return; }
+
+            const qrBtn = e.target.closest('.nv-mplk-qr');
+            if (qrBtn) {
+                curQrUrl = qrBtn.dataset.url || '';
+                document.getElementById('nv-mplk-qrtitle').textContent = qrBtn.dataset.title || 'Payment link QR';
+                document.getElementById('nv-mplk-qrurl').textContent = curQrUrl;
+                document.getElementById('nv-mplk-qrbox').innerHTML = qrSvg(curQrUrl);
+                qrModal.hidden = false;
+                return;
+            }
+
+            const toggleBtn = e.target.closest('.nv-mplk-toggle');
+            if (toggleBtn) {
+                const tr = toggleBtn.closest('tr');
+                const pill = tr.querySelector('.nv-mplk-pill');
+                const isAct = tr.dataset.status === 'active';
+                const nextStatus = isAct ? 'Paused' : 'Active';
+                try {
+                    if (window.nvMerchantApi && typeof window.nvMerchantApi.dispatch === 'function') {
+                        await window.nvMerchantApi.dispatch('payment_links.toggle', {
+                            id: tr.dataset.id || '',
+                            status: nextStatus,
+                        });
+                    }
+                    tr.dataset.status = isAct ? 'paused' : 'active';
+                    pill.textContent = nextStatus;
+                    pill.classList.toggle('is-good', !isAct);
+                    pill.classList.toggle('is-warn', isAct);
+                    toggleBtn.textContent = isAct ? 'Resume' : 'Pause';
+                    syncCounts();
+                    applyFilter();
+                    if (typeof window.nvToast === 'function') {
+                        window.nvToast(isAct ? 'Payment link paused.' : 'Payment link resumed.');
+                    }
+                } catch (err) {
+                    if (typeof window.nvToast === 'function') window.nvToast(err.message || 'Unable to update link status.');
+                }
+            }
         });
-    });
+    }
+
     document.querySelectorAll('[data-mplk-qrclose]').forEach((el) => {
         el.addEventListener('click', () => { qrModal.hidden = true; });
     });
@@ -351,12 +390,66 @@ $cntPaused = count(array_filter($nvMerchantPaymentLinks, static fn($l) => $l['st
     [tEl, cEl, mEl, aEl].forEach((el) => el.addEventListener('input', syncPreview));
     syncPreview();
 
-    document.getElementById('nv-mplk-cform').addEventListener('submit', (e) => {
+    document.getElementById('nv-mplk-cform').addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (typeof window.nvToast === 'function') {
-            window.nvToast(`Payment link "${tEl.value.trim()}" created.`);
+        const title = (tEl.value || 'Payment link').trim();
+        const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'checkout';
+        const url = 'https://pay.nesvra.example/brightpath/' + slug;
+        const cur = cEl.value;
+        const sym = curSymbols[cur] || '$';
+        const mode = mEl.value;
+        const isFixed = mode === 'Fixed';
+        const amt = isFixed ? Math.max(1, parseFloat(aEl.value) || 0) : null;
+        const note = (document.getElementById('nv-mplk-note').value || '').trim();
+        const id = 'PLK-' + Math.floor(5022 + Math.random() * 4500);
+        const amtLabel = isFixed ? (sym + amt.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : 'Customer chooses';
+        const colStr = sym + (cur === 'NGN' || cur === 'KES' ? '0' : '0.00');
+
+        try {
+            if (window.nvMerchantApi && typeof window.nvMerchantApi.dispatch === 'function') {
+                await window.nvMerchantApi.dispatch('payment_links.create', {
+                    id, title, slug, url, currency: cur, type: mode, amount: amt, note,
+                });
+            }
+            if (linkBody) {
+                const tr = document.createElement('tr');
+                tr.dataset.status = 'active';
+                tr.dataset.id = id;
+                tr.dataset.search = `${id} ${title} ${url} ${cur}`.toLowerCase();
+                const usdSub = cur !== 'USD' ? `<div class="nv-muted" style="font-size:11px">${escHtml(zeroLocal)}</div>` : '';
+                tr.innerHTML = `
+                    <td data-label="Payment link">
+                        <strong>${escHtml(title)}</strong>
+                        <div class="nv-muted" style="font-size:12px;font-family:ui-monospace,Menlo,Consolas,monospace">${escHtml(url)}</div>
+                    </td>
+                    <td data-label="Amount"><strong>${escHtml(cur)}</strong><span class="nv-muted"> · ${escHtml(amtLabel)}</span></td>
+                    <td data-label="Payments" class="is-num">0</td>
+                    <td data-label="Collected" class="is-num"><strong>${escHtml(colStr)}</strong>${usdSub}</td>
+                    <td data-label="Status"><span class="nv-pill nv-mplk-pill is-good">Active</span></td>
+                    <td data-label="Actions" class="is-num">
+                        <div style="display:inline-flex;align-items:center;gap:6px;justify-content:flex-end">
+                            <button type="button" class="nv-btn-ghost nv-mplk-copy" data-url="${escHtml(url)}" style="height:30px;padding:0 10px;font-size:12px">Copy URL</button>
+                            <button type="button" class="nv-btn-ghost nv-mplk-qr" data-title="${escHtml(title)}" data-url="${escHtml(url)}" style="height:30px;padding:0 10px;font-size:12px">QR</button>
+                            <button type="button" class="nv-btn-ghost nv-mplk-toggle" style="height:30px;padding:0 10px;font-size:12px">Pause</button>
+                        </div>
+                    </td>`;
+                linkBody.prepend(tr);
+            }
+            curStatus = 'all';
+            pills.forEach((x) => {
+                const on = x.dataset.mplkStatus === 'all';
+                x.classList.toggle('is-active', on);
+                x.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            syncCounts();
+            applyFilter();
+            if (typeof window.nvToast === 'function') {
+                window.nvToast(`Payment link "${title}" created.`);
+            }
+            switchTab('links');
+        } catch (err) {
+            if (typeof window.nvToast === 'function') window.nvToast(err.message || 'Unable to create payment link.');
         }
-        switchTab('links');
     });
 })();
 </script>

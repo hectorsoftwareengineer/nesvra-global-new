@@ -84,6 +84,7 @@ $nvWorkspace = [
 ];
 
 require dirname(__DIR__) . '/dashboard/partials/layout-start.php';
+require __DIR__ . '/partials/api-client.php';
 
 $pageFile = __DIR__ . '/pages/' . $activeSlug . '.php';
 if (preg_match('/^[a-z0-9-]+$/', $activeSlug) && is_file($pageFile)) {

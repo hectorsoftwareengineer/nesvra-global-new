@@ -81,7 +81,7 @@ $nvNotifications = [
         'group'    => 'Earlier',
         'unread'   => false,
         'cta'      => 'Check status',
-        'href'     => 'index.php?page=verification',
+        'href'     => 'index.php?page=verify',
     ],
     [
         'id'       => 'NTF-9375',

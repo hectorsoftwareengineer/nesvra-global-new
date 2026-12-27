@@ -11,20 +11,7 @@ declare(strict_types=1);
  *   and interactive Order Detail modal.
  */
 
-$nvOrders = [
-    ['id' => 'ORD-8421', 'item' => 'Amazon Gift Card $50',       'service' => 'Gift cards',       'tone' => 'orange',  'date' => 'Nov 24, 2:14 PM', 'recipient' => 'ada.okafor@nesvra.example', 'method' => 'USD Wallet',       'ref' => 'PRV-991042', 'status' => 'Completed', 'usd' => 50.00],
-    ['id' => 'ORD-8418', 'item' => 'MTN 5GB Data Bundle',        'service' => 'Mobile data',      'tone' => 'sky',     'date' => 'Nov 23, 6:40 PM', 'recipient' => '+234 803 551 0912',         'method' => 'USD Wallet',       'ref' => 'PRV-990817', 'status' => 'Completed', 'usd' => 8.50],
-    ['id' => 'ORD-8412', 'item' => 'Europe Travel eSIM · 10 GB', 'service' => 'eSIM',             'tone' => 'violet',  'date' => 'Nov 22, 11:05 AM','recipient' => 'ada.okafor@nesvra.example', 'method' => 'Card ending 4417', 'ref' => 'PRV-990411', 'status' => 'Pending',   'usd' => 24.00],
-    ['id' => 'ORD-8407', 'item' => 'Steam PC Wallet Code $25',   'service' => 'Gaming',           'tone' => 'blue',    'date' => 'Nov 20, 9:32 PM', 'recipient' => 'ada.okafor@nesvra.example', 'method' => 'USD Wallet',       'ref' => 'PRV-989744', 'status' => 'Completed', 'usd' => 25.00],
-    ['id' => 'ORD-8401', 'item' => 'Metro Power Prepaid',        'service' => 'Bills',            'tone' => 'teal',    'date' => 'Nov 18, 4:19 PM', 'recipient' => 'Meter 0419-8820-11',        'method' => 'USD Wallet',       'ref' => 'PRV-989210', 'status' => 'Pending',   'usd' => 30.00],
-    ['id' => 'ORD-8396', 'item' => 'NordVPN, 1 year licence',    'service' => 'Digital products', 'tone' => 'blue',    'date' => 'Nov 16, 1:08 PM', 'recipient' => 'ada.okafor@nesvra.example', 'method' => 'Card ending 4417', 'ref' => 'PRV-988632', 'status' => 'Completed', 'usd' => 31.20],
-    ['id' => 'ORD-8392', 'item' => 'Netflix Gift Card $30',      'service' => 'Gift cards',       'tone' => 'orange',  'date' => 'Nov 14, 7:55 PM', 'recipient' => 'kofi.m@example.com',        'method' => 'USD Wallet',       'ref' => 'PRV-988190', 'status' => 'Completed', 'usd' => 30.00],
-    ['id' => 'ORD-8389', 'item' => 'PlayStation Credit $15',     'service' => 'Gaming',           'tone' => 'blue',    'date' => 'Nov 12, 10:22 AM','recipient' => 'ada.okafor@nesvra.example', 'method' => 'USD Wallet',       'ref' => 'PRV-987740', 'status' => 'Cancelled', 'usd' => 15.00],
-    ['id' => 'ORD-8384', 'item' => 'Airtel Airtime Top-up',      'service' => 'Airtime',          'tone' => 'emerald', 'date' => 'Nov 10, 3:47 PM', 'recipient' => '+234 802 908 4412',         'method' => 'USD Wallet',       'ref' => 'PRV-987205', 'status' => 'Completed', 'usd' => 10.00],
-    ['id' => 'ORD-8379', 'item' => 'Figma Pro, 1 year licence',  'service' => 'Digital products', 'tone' => 'violet',  'date' => 'Nov 08, 5:14 PM', 'recipient' => 'ada.okafor@nesvra.example', 'method' => 'Card ending 4417', 'ref' => 'PRV-986599', 'status' => 'Completed', 'usd' => 107.10],
-    ['id' => 'ORD-8374', 'item' => 'Apple Store Card $25',       'service' => 'Gift cards',       'tone' => 'slate',   'date' => 'Nov 05, 12:30 PM','recipient' => 'ada.okafor@nesvra.example', 'method' => 'Card ending 4417', 'ref' => 'PRV-986121', 'status' => 'Failed',    'usd' => 25.00],
-    ['id' => 'ORD-8368', 'item' => 'Spotify Premium, 3 months',  'service' => 'Digital products', 'tone' => 'emerald', 'date' => 'Nov 02, 8:11 AM', 'recipient' => 'ada.okafor@nesvra.example', 'method' => 'USD Wallet',       'ref' => 'PRV-985418', 'status' => 'Completed', 'usd' => 33.00],
-];
+$nvOrders = $nvCustomerOrders;
 
 $totalOrders = count($nvOrders);
 $cntCompleted = count(array_filter($nvOrders, static fn($o) => $o['status'] === 'Completed'));

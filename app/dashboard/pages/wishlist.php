@@ -317,6 +317,20 @@ $categories = ['All', 'Gift cards', 'Gaming', 'Software', 'eSIM'];
 				cart.push({ ...item, qty: 1 });
 			}
 			writeJson(CART_KEY, cart);
+			if (window.nvCustomerWallets && typeof window.nvCustomerWallets.syncCartBadge === 'function') {
+				window.nvCustomerWallets.syncCartBadge();
+			}
+			if (window.nvCustomerApi && typeof window.nvCustomerApi.dispatch === 'function') {
+				window.nvCustomerApi.dispatch('catalog.add_cart', {
+					id: item.id,
+					name: item.name,
+					cat: item.cat || 'Digital',
+					region: item.region || 'Global',
+					usd: Number(item.usd || 0),
+					qty: 1,
+					source: 'wishlist',
+				});
+			}
 			showToast(`Added ${item.name} to cart`);
 		} else if (remBtn) {
 			const id = remBtn.dataset.remWl;
@@ -325,6 +339,13 @@ $categories = ['All', 'Gift cards', 'Gaming', 'Software', 'eSIM'];
 			if (idx !== -1) {
 				const removed = wl.splice(idx, 1)[0];
 				writeJson(WL_KEY, wl);
+				if (window.nvCustomerApi && typeof window.nvCustomerApi.dispatch === 'function') {
+					window.nvCustomerApi.dispatch('catalog.toggle_wishlist', {
+						id: removed.id,
+						saved: false,
+						source: 'wishlist',
+					});
+				}
 				render();
 				showToast(`Removed ${removed.name} from wishlist`);
 			}

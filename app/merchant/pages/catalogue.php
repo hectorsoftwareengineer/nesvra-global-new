@@ -3,37 +3,74 @@
 declare(strict_types=1);
 /**
  * Merchant Wholesale Catalogue (app/merchant/pages/catalogue.php)
- * - Consumes shared real-brand catalog (app/dashboard/partials/catalog-data.php)
+ * - Unified single source of truth from $nvMerchantCatalogue (hydrated via app/data/platform-api.php)
  * - Visual Grid / Wholesale Table view toggle with live display currency via nv_fmt_local()
- * - In-dashboard Product Detail & Wholesale Order Modal with denominations, SLA, and FX debit preview
+ * - In-dashboard Product Detail & Wholesale Order Modal with denominations, SLA, balance check & API dispatch
  */
-require_once dirname(__DIR__, 2) . '/dashboard/partials/catalog-data.php';
-
-$catalogProducts = nv_get_catalog_products();
-$divLabels = [
-    'gift-cards'       => 'Gift cards',
-    'gaming'           => 'Gaming',
-    'digital-products' => 'Digital products',
-];
 
 $cats = [];
-foreach ($catalogProducts as $cp) {
-    $lbl = $divLabels[$cp['division']] ?? ucfirst(str_replace('-', ' ', $cp['division']));
-    if (!in_array($lbl, $cats, true)) {
-        $cats[] = $lbl;
-    }
-}
 foreach ($nvMerchantCatalogue as $mc) {
-    if (!in_array($mc['category'], $cats, true)) {
-        $cats[] = $mc['category'];
+    $cat = (string) ($mc['category'] ?? '');
+    if ($cat !== '' && !in_array($cat, $cats, true)) {
+        $cats[] = $cat;
     }
 }
 
+$deliveryTextByCat = [
+    'Gift cards'       => 'Instant wholesale digital voucher codes delivered to your email or webhook endpoint.',
+    'Gaming'           => 'Region-verified gaming PINs and wallet codes issued instantly over API or Code Vault.',
+    'Software & cloud' => 'Genuine license keys and subscription vouchers delivered with invoice reconciliation.',
+    'Airtime'          => 'Direct carrier airtime top-up dispatched straight to recipient MSISDN numbers.',
+    'Mobile data'      => 'Direct carrier data bundle activation confirmed in real time via operator callback.',
+    'Travel eSIMs'     => 'Instant SM-DP+ QR profile provisioning with ICCID and activation details via webhook.',
+];
+$estimateByCat = [
+    'Gift cards'       => 'Usually within 1-2 minutes after confirmation',
+    'Gaming'           => 'Instant PIN issuance (under 30 seconds)',
+    'Software & cloud' => 'Usually within 2 minutes after confirmation',
+    'Airtime'          => 'Instant carrier credit (5-20 seconds)',
+    'Mobile data'      => 'Instant bundle activation (10-30 seconds)',
+    'Travel eSIMs'     => 'Instant QR code provisioning',
+];
+
+$buildModalPayload = static function (array $item) use ($deliveryTextByCat, $estimateByCat): string {
+    $cat = (string) ($item['category'] ?? 'Gift cards');
+    $denoms = (isset($item['denominations']) && is_array($item['denominations']) && count($item['denominations']) > 0)
+        ? array_values(array_map('floatval', $item['denominations']))
+        : [(float) ($item['retail_usd'] ?? 0)];
+    $colors = (isset($item['colors']) && is_array($item['colors']) && count($item['colors']) >= 2)
+        ? [(string) $item['colors'][0], (string) $item['colors'][1]]
+        : ['#2B5BFF', '#061B52'];
+
+    return htmlspecialchars(json_encode([
+        'sku'        => (string) ($item['sku'] ?? ''),
+        'name'       => (string) ($item['name'] ?? ''),
+        'brand'      => (string) ($item['brand'] ?? ''),
+        'category'   => $cat,
+        'sub'        => $cat,
+        'region'     => (string) ($item['region'] ?? 'Global'),
+        'stock_mode' => (string) ($item['stock_mode'] ?? 'Instant API'),
+        'margin_pct' => (float) ($item['margin_pct'] ?? 0),
+        'min_qty'    => (int) ($item['min_qty'] ?? 1),
+        'retail'     => (float) ($item['retail_usd'] ?? 0),
+        'wholesale'  => (float) ($item['wholesale_usd'] ?? 0),
+        'denoms'     => $denoms,
+        'colors'     => $colors,
+        'logo'       => (string) ($item['logo'] ?? ''),
+        'short'      => (string) ($item['short'] ?? 'NV'),
+        'delivery'   => $deliveryTextByCat[$cat] ?? 'Instant wholesale digital delivery to your email or webhook endpoint.',
+        'estimate'   => $estimateByCat[$cat] ?? 'Usually within 2 minutes after confirmation',
+        'discount'   => 0,
+    ], JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8');
+};
+
+$defaultWalletCode = strtoupper((string) ($nvMerchantDefaultWallet ?? 'USD'));
 $walletOptions = array_values(array_filter($nvMerchantWallets, static fn($w) => (float) ($w['amount'] ?? 0) > 0));
 $curRate = (float) ($nvCurMeta['rate'] ?? 1);
 $curSym  = (string) ($nvCurMeta['symbol'] ?? '$');
 $curDec  = (int) ($nvCurMeta['decimals'] ?? 2);
 $initView = (($_GET['view'] ?? '') === 'table') ? 'table' : 'grid';
+$totalCatCount = count($nvMerchantCatalogue);
 ?>
 <div class="nv-ov" id="nv-mcat-page">
     <section class="nv-card nv-card--flush">
@@ -69,7 +106,7 @@ $initView = (($_GET['view'] ?? '') === 'table') ? 'table' : 'grid';
 
         <div class="nv-ord-pills" role="tablist" aria-label="Catalogue category filter">
             <button type="button" class="nv-mkt-tab is-active" data-mcat-cat="all" role="tab" aria-selected="true">
-                All <span class="nv-mkt-tab__n" id="nv-mcat-allcnt"><?= count($catalogProducts) ?></span>
+                All <span class="nv-mkt-tab__n" id="nv-mcat-allcnt"><?= $totalCatCount ?></span>
             </button>
             <?php foreach ($cats as $cat):
                 $slug = strtolower($cat);
@@ -80,58 +117,45 @@ $initView = (($_GET['view'] ?? '') === 'table') ? 'table' : 'grid';
             <?php endforeach; ?>
         </div>
 
-        <!-- Visual Brand Card Grid (shared catalog-data.php) -->
+        <!-- Visual Brand Card Grid (unified $nvMerchantCatalogue) -->
         <div id="nv-mcat-gridwrap"<?= $initView === 'grid' ? '' : ' hidden' ?>>
             <div class="nv-mcat-grid" id="nv-mcat-grid">
-                <?php foreach ($catalogProducts as $p):
-                    $catLabel = $divLabels[$p['division']] ?? ucfirst(str_replace('-', ' ', $p['division']));
-                    $minDenom = (float) min($p['denominations']);
-                    $retailFrom = (float) $p['price_from'];
-                    $marginPct = (float) $p['margin_pct'];
-                    $wholesaleFrom = round($retailFrom * (1 - $marginPct / 100), 2);
-                    $c1 = htmlspecialchars($p['colors'][0], ENT_QUOTES, 'UTF-8');
-                    $c2 = htmlspecialchars($p['colors'][1], ENT_QUOTES, 'UTF-8');
-                    $logo = htmlspecialchars($p['logo'], ENT_QUOTES, 'UTF-8');
-                    $searchStr = strtolower($p['sku'] . ' ' . $p['name'] . ' ' . $p['brand'] . ' ' . $catLabel . ' ' . $p['sub'] . ' ' . $p['region']);
-                    $modalPayload = htmlspecialchars(json_encode([
-                        'sku'        => $p['sku'],
-                        'name'       => $p['name'],
-                        'brand'      => $p['brand'],
-                        'category'   => $catLabel,
-                        'sub'        => $p['sub'],
-                        'region'     => $p['region'],
-                        'stock_mode' => $p['stock_mode'],
-                        'margin_pct' => $marginPct,
-                        'min_qty'    => (int) $p['min_qty'],
-                        'retail'     => $retailFrom,
-                        'wholesale'  => $wholesaleFrom,
-                        'denoms'     => $p['denominations'],
-                        'colors'     => $p['colors'],
-                        'logo'       => $p['logo'],
-                        'delivery'   => $p['delivery'],
-                        'estimate'   => $p['delivery_estimate'],
-                        'discount'   => (int) $p['discount'],
-                    ]), ENT_QUOTES, 'UTF-8');
+                <?php foreach ($nvMerchantCatalogue as $item):
+                    $catLabel = (string) $item['category'];
+                    $retailFrom = (float) $item['retail_usd'];
+                    $wholesaleFrom = (float) $item['wholesale_usd'];
+                    $marginPct = (float) $item['margin_pct'];
+                    $colors = (isset($item['colors']) && is_array($item['colors']) && count($item['colors']) >= 2) ? $item['colors'] : ['#2B5BFF', '#061B52'];
+                    $c1 = htmlspecialchars((string) $colors[0], ENT_QUOTES, 'UTF-8');
+                    $c2 = htmlspecialchars((string) $colors[1], ENT_QUOTES, 'UTF-8');
+                    $logo = (string) ($item['logo'] ?? '');
+                    $searchStr = strtolower($item['sku'] . ' ' . $item['name'] . ' ' . $item['brand'] . ' ' . $catLabel . ' ' . $item['region']);
+                    $modalPayload = $buildModalPayload($item);
+                    $isActive = ($item['status'] ?? 'Active') === 'Active';
                 ?>
                     <article
                         class="nv-mcat-card"
                         data-cat="<?= htmlspecialchars(strtolower($catLabel), ENT_QUOTES, 'UTF-8') ?>"
-                        data-mode="<?= htmlspecialchars(strtolower($p['stock_mode']), ENT_QUOTES, 'UTF-8') ?>"
+                        data-mode="<?= htmlspecialchars(strtolower((string) $item['stock_mode']), ENT_QUOTES, 'UTF-8') ?>"
                         data-search="<?= htmlspecialchars($searchStr, ENT_QUOTES, 'UTF-8') ?>"
                     >
                         <div class="nv-mcat-card__art" style="background:linear-gradient(135deg, <?= $c1 ?> 0%, <?= $c2 ?> 100%)">
                             <span class="nv-mcat-card__margin">+<?= number_format($marginPct, 1) ?>% margin</span>
-                            <span class="nv-mcat-card__mode"><?= htmlspecialchars($p['stock_mode'], ENT_QUOTES, 'UTF-8') ?></span>
-                            <img src="<?= $logo ?>" alt="<?= htmlspecialchars($p['brand'], ENT_QUOTES, 'UTF-8') ?>" class="nv-mcat-card__logo" loading="lazy">
+                            <span class="nv-mcat-card__mode"><?= htmlspecialchars((string) $item['stock_mode'], ENT_QUOTES, 'UTF-8') ?></span>
+                            <?php if ($logo !== ''): ?>
+                                <img src="<?= htmlspecialchars($logo, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars((string) $item['brand'], ENT_QUOTES, 'UTF-8') ?>" class="nv-mcat-card__logo" loading="lazy">
+                            <?php else: ?>
+                                <span style="font-size:28px;font-weight:800;color:#fff;letter-spacing:.04em"><?= htmlspecialchars((string) ($item['short'] ?? 'NV'), ENT_QUOTES, 'UTF-8') ?></span>
+                            <?php endif; ?>
                         </div>
 
                         <div class="nv-mcat-card__body">
                             <div class="nv-mcat-card__top">
-                                <span class="nv-mcat-card__meta"><?= htmlspecialchars($p['sub'], ENT_QUOTES, 'UTF-8') ?> &middot; <?= htmlspecialchars($p['region'], ENT_QUOTES, 'UTF-8') ?></span>
-                                <span class="nv-mcat-card__stock"><i></i>In stock</span>
+                                <span class="nv-mcat-card__meta"><?= htmlspecialchars($catLabel, ENT_QUOTES, 'UTF-8') ?> &middot; <?= htmlspecialchars((string) $item['region'], ENT_QUOTES, 'UTF-8') ?></span>
+                                <span class="nv-mcat-card__stock"<?= $isActive ? '' : ' style="color:#B45309"' ?>><i<?= $isActive ? '' : ' style="background:#D97706"' ?>></i><?= $isActive ? 'In stock' : htmlspecialchars((string) $item['status'], ENT_QUOTES, 'UTF-8') ?></span>
                             </div>
                             <h3 class="nv-mcat-card__title">
-                                <button type="button" data-mcat-open="<?= $modalPayload ?>"><?= htmlspecialchars($p['name'], ENT_QUOTES, 'UTF-8') ?></button>
+                                <button type="button" data-mcat-open="<?= $modalPayload ?>"><?= htmlspecialchars((string) $item['name'], ENT_QUOTES, 'UTF-8') ?></button>
                             </h3>
                             <div class="nv-mcat-card__prices">
                                 <div>
@@ -153,7 +177,7 @@ $initView = (($_GET['view'] ?? '') === 'table') ? 'table' : 'grid';
             </div>
         </div>
 
-        <!-- Wholesale SKU Table View -->
+        <!-- Wholesale SKU Table View (unified $nvMerchantCatalogue) -->
         <div id="nv-mcat-tablewrap"<?= $initView === 'table' ? '' : ' hidden' ?>>
             <div class="nv-table-wrap">
                 <table class="nv-table nv-table--cards" id="nv-mcat-table">
@@ -172,61 +196,29 @@ $initView = (($_GET['view'] ?? '') === 'table') ? 'table' : 'grid';
                     </thead>
                     <tbody>
                         <?php foreach ($nvMerchantCatalogue as $item):
-                            $stCls = $item['status'] === 'Active' ? 'is-good' : 'is-warn';
+                            $stCls = ($item['status'] ?? 'Active') === 'Active' ? 'is-good' : 'is-warn';
                             $searchStr = strtolower($item['sku'] . ' ' . $item['name'] . ' ' . $item['brand'] . ' ' . $item['category'] . ' ' . $item['region']);
-                            $matchColors = ['#2B5BFF', '#061B52'];
-                            $matchLogo = '';
-                            $matchDenoms = [];
-                            $matchDelivery = 'Instant wholesale digital delivery to your email or webhook endpoint.';
-                            $matchEst = 'Usually within 2 minutes after confirmation';
-                            foreach ($catalogProducts as $cp) {
-                                if (strtolower($cp['brand']) === strtolower($item['brand'])) {
-                                    $matchColors = $cp['colors'];
-                                    $matchLogo = $cp['logo'];
-                                    $matchDelivery = $cp['delivery'];
-                                    $matchEst = $cp['delivery_estimate'];
-                                    break;
-                                }
-                            }
-                            $rowPayload = htmlspecialchars(json_encode([
-                                'sku'        => $item['sku'],
-                                'name'       => $item['name'],
-                                'brand'      => $item['brand'],
-                                'category'   => $item['category'],
-                                'sub'        => $item['category'],
-                                'region'     => $item['region'],
-                                'stock_mode' => $item['stock_mode'],
-                                'margin_pct' => (float) $item['margin_pct'],
-                                'min_qty'    => (int) $item['min_qty'],
-                                'retail'     => (float) $item['retail_usd'],
-                                'wholesale'  => (float) $item['wholesale_usd'],
-                                'denoms'     => $matchDenoms,
-                                'colors'     => $matchColors,
-                                'logo'       => $matchLogo,
-                                'delivery'   => $matchDelivery,
-                                'estimate'   => $matchEst,
-                                'discount'   => 0,
-                            ]), ENT_QUOTES, 'UTF-8');
+                            $rowPayload = $buildModalPayload($item);
                         ?>
-                            <tr data-cat="<?= htmlspecialchars(strtolower($item['category']), ENT_QUOTES, 'UTF-8') ?>"
-                                data-mode="<?= htmlspecialchars(strtolower($item['stock_mode']), ENT_QUOTES, 'UTF-8') ?>"
+                            <tr data-cat="<?= htmlspecialchars(strtolower((string) $item['category']), ENT_QUOTES, 'UTF-8') ?>"
+                                data-mode="<?= htmlspecialchars(strtolower((string) $item['stock_mode']), ENT_QUOTES, 'UTF-8') ?>"
                                 data-search="<?= htmlspecialchars($searchStr, ENT_QUOTES, 'UTF-8') ?>">
                                 <td data-label="Product">
                                     <div class="nv-ord-item">
-                                        <?= nv_brand_badge_html($item['brand'], 36) ?>
+                                        <?= nv_brand_badge_html((string) $item['brand'], 36) ?>
                                         <div class="nv-ord-item__meta">
-                                            <strong><?= htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8') ?></strong>
-                                            <small><?= htmlspecialchars($item['sku'], ENT_QUOTES, 'UTF-8') ?> · Min <?= (int) $item['min_qty'] ?> units</small>
+                                            <strong><?= htmlspecialchars((string) $item['name'], ENT_QUOTES, 'UTF-8') ?></strong>
+                                            <small><?= htmlspecialchars((string) $item['sku'], ENT_QUOTES, 'UTF-8') ?> · Min <?= (int) $item['min_qty'] ?> units</small>
                                         </div>
                                     </div>
                                 </td>
-                                <td data-label="Category"><span class="nv-muted"><?= htmlspecialchars($item['category'], ENT_QUOTES, 'UTF-8') ?></span></td>
-                                <td data-label="Region"><?= htmlspecialchars($item['region'], ENT_QUOTES, 'UTF-8') ?></td>
-                                <td data-label="Fulfilment"><span class="nv-muted"><?= htmlspecialchars($item['stock_mode'], ENT_QUOTES, 'UTF-8') ?></span></td>
+                                <td data-label="Category"><span class="nv-muted"><?= htmlspecialchars((string) $item['category'], ENT_QUOTES, 'UTF-8') ?></span></td>
+                                <td data-label="Region"><?= htmlspecialchars((string) $item['region'], ENT_QUOTES, 'UTF-8') ?></td>
+                                <td data-label="Fulfilment"><span class="nv-muted"><?= htmlspecialchars((string) $item['stock_mode'], ENT_QUOTES, 'UTF-8') ?></span></td>
                                 <td data-label="Wholesale buy" class="is-num"><strong><?= nv_fmt_local((float) $item['wholesale_usd']) ?></strong></td>
                                 <td data-label="Retail" class="is-num"><span class="nv-muted"><?= nv_fmt_local((float) $item['retail_usd']) ?></span></td>
                                 <td data-label="Margin" class="is-num"><strong style="color:#0A8F5E">+<?= number_format((float) $item['margin_pct'], 1) ?>%</strong></td>
-                                <td data-label="Status"><span class="nv-pill <?= $stCls ?>"><?= htmlspecialchars($item['status'], ENT_QUOTES, 'UTF-8') ?></span></td>
+                                <td data-label="Status"><span class="nv-pill <?= $stCls ?>"><?= htmlspecialchars((string) ($item['status'] ?? 'Active'), ENT_QUOTES, 'UTF-8') ?></span></td>
                                 <td data-label="Action" class="is-num">
                                     <button type="button"
                                         class="nv-pbtn nv-pbtn--add"
@@ -248,7 +240,7 @@ $initView = (($_GET['view'] ?? '') === 'table') ? 'table' : 'grid';
         </div>
 
         <div class="nv-tablefoot" id="nv-mcat-foot">
-            <span class="nv-tablefoot__info" id="nv-mcat-info">Showing 1-10 of <?= count($catalogProducts) ?> items</span>
+            <span class="nv-tablefoot__info" id="nv-mcat-info">Showing 1-<?= min(9, $totalCatCount) ?> of <?= $totalCatCount ?> items</span>
             <div class="nv-pager" id="nv-mcat-pager"></div>
         </div>
     </section>
@@ -284,15 +276,15 @@ $initView = (($_GET['view'] ?? '') === 'table') ? 'table' : 'grid';
             <div class="nv-mcat-compare">
                 <div>
                     <small>Wholesale buy (unit)</small>
-                    <strong id="nv-mcat-ubuy">$0.00</strong>
+                    <strong id="nv-mcat-ubuy"><?= nv_fmt_local(0) ?></strong>
                 </div>
                 <div>
                     <small>Suggested retail</small>
-                    <span id="nv-mcat-uretail">$0.00</span>
+                    <span id="nv-mcat-uretail"><?= nv_fmt_local(0) ?></span>
                 </div>
                 <div>
                     <small>Est. profit / unit</small>
-                    <b id="nv-mcat-uprofit" style="color:#0A8F5E">+$0.00</b>
+                    <b id="nv-mcat-uprofit" style="color:#0A8F5E">+<?= nv_fmt_local(0) ?></b>
                 </div>
             </div>
 
@@ -305,11 +297,15 @@ $initView = (($_GET['view'] ?? '') === 'table') ? 'table' : 'grid';
                     <div>
                         <label class="nv-field__label" for="nv-mcat-wallet">Pay from wallet</label>
                         <select id="nv-mcat-wallet" class="nv-input">
-                            <?php foreach ($walletOptions as $w): ?>
-                                <option value="<?= htmlspecialchars($w['code'], ENT_QUOTES, 'UTF-8') ?>"
+                            <?php foreach ($walletOptions as $w):
+                                $wCode = strtoupper((string) ($w['code'] ?? 'USD'));
+                            ?>
+                                <option value="<?= htmlspecialchars($wCode, ENT_QUOTES, 'UTF-8') ?>"
+                                        data-balance="<?= htmlspecialchars(number_format((float) ($w['amount'] ?? 0), (int) ($w['decimals'] ?? 2), '.', ''), ENT_QUOTES, 'UTF-8') ?>"
                                         data-rate="<?= (float) ($w['rate'] ?? 1.0) ?>"
-                                        data-symbol="<?= htmlspecialchars($w['symbol'], ENT_QUOTES, 'UTF-8') ?>">
-                                    <?= htmlspecialchars($w['code'] . ' (' . nv_fmt_money((float) ($w['amount'] ?? 0), $w['code']) . ')', ENT_QUOTES, 'UTF-8') ?>
+                                        data-decimals="<?= (int) ($w['decimals'] ?? 2) ?>"
+                                        data-symbol="<?= htmlspecialchars((string) $w['symbol'], ENT_QUOTES, 'UTF-8') ?>"<?= $wCode === $defaultWalletCode ? ' selected' : '' ?>>
+                                    <?= htmlspecialchars($wCode . ' (' . nv_fmt_money((float) ($w['amount'] ?? 0), $wCode) . ')', ENT_QUOTES, 'UTF-8') ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -324,10 +320,11 @@ $initView = (($_GET['view'] ?? '') === 'table') ? 'table' : 'grid';
                 <div class="nv-modal__foot" style="background:var(--nv-card-2);padding:14px;border-radius:14px;border:1px solid var(--nv-line)">
                     <div>
                         <small style="display:block;color:var(--nv-muted);font-size:12px">Estimated total</small>
-                        <strong id="nv-mcat-total" style="font-size:18px;color:var(--nv-ink)">$0.00</strong>
+                        <strong id="nv-mcat-total" style="font-size:18px;color:var(--nv-ink)"><?= nv_fmt_local(0) ?></strong>
                         <div id="nv-mcat-fx" style="font-size:11.5px;color:var(--nv-muted);margin-top:2px"></div>
+                        <div id="nv-mcat-bal-warn" hidden style="font-size:11.5px;font-weight:600;color:#DC2626;margin-top:4px"></div>
                     </div>
-                    <button type="submit" class="nv-pbtn nv-pbtn--add" style="height:40px;padding:0 18px">Place wholesale order</button>
+                    <button type="submit" id="nv-mcat-submit" class="nv-pbtn nv-pbtn--add" style="height:40px;padding:0 18px">Place wholesale order</button>
                 </div>
             </form>
         </div>
@@ -726,33 +723,61 @@ $initView = (($_GET['view'] ?? '') === 'table') ? 'table' : 'grid';
     const walEl     = document.getElementById('nv-mcat-wallet');
     const totEl     = document.getElementById('nv-mcat-total');
     const fxEl      = document.getElementById('nv-mcat-fx');
+    const warnEl    = document.getElementById('nv-mcat-bal-warn');
+    const submitBtn = document.getElementById('nv-mcat-submit');
 
     let unitBuyUsd = 0;
     let unitRetUsd = 0;
     let activeMargin = 0;
+    let activeSku = '';
 
-    function recalc() {
+    function fmtNative(amount, sym, dec) {
+        return sym + Number(amount || 0).toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+
+    function computeWalletState() {
         const qty = Math.max(1, parseInt(qtyEl.value, 10) || 1);
         const totUsd = qty * unitBuyUsd;
         const opt = walEl.options[walEl.selectedIndex];
-        const wCur = opt.value;
-        const wRate = parseFloat(opt.dataset.rate || '1') || 1;
-        const wSym = opt.dataset.symbol || '$';
+        const wCur = opt ? opt.value : 'USD';
+        const wRate = opt ? (parseFloat(opt.dataset.rate || '1') || 1) : 1;
+        const wSym = opt ? (opt.dataset.symbol || '$') : '$';
+        const wDec = opt ? Math.max(0, parseInt(opt.dataset.decimals || '2', 10)) : 2;
+        const wBal = opt ? (parseFloat(opt.dataset.balance || '0') || 0) : 0;
+        const rawDebit = wCur === 'USD' ? totUsd : (totUsd * wRate * 1.0045);
+        const debitNative = Number(rawDebit.toFixed(wDec));
+        const remaining = Number((wBal - debitNative).toFixed(wDec));
+        return { qty, totUsd, opt, wCur, wRate, wSym, wDec, wBal, debitNative, remaining, insufficient: debitNative > wBal };
+    }
+
+    function recalc() {
+        const st = computeWalletState();
 
         uBuyEl.textContent = fmtLocal(unitBuyUsd);
         uRetEl.textContent = fmtLocal(unitRetUsd);
         uProfEl.textContent = '+' + fmtLocal(Math.max(0, unitRetUsd - unitBuyUsd));
-        totEl.textContent = fmtLocal(totUsd);
+        totEl.textContent = fmtLocal(st.totUsd);
 
-        if (wCur === 'USD') {
-            fxEl.textContent = `Direct USD wallet debit: $${totUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (0% FX spread)`;
+        if (st.wCur === 'USD') {
+            fxEl.textContent = `Direct USD debit: ${fmtNative(st.debitNative, st.wSym, st.wDec)} · Remaining: ${fmtNative(Math.max(0, st.remaining), st.wSym, st.wDec)}`;
         } else {
-            const localAmt = totUsd * wRate * 1.0045;
-            fxEl.textContent = `FX debit preview: ${wSym}${localAmt.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${wCur} (incl. 0.45% FX spread)`;
+            fxEl.textContent = `Native debit: ${fmtNative(st.debitNative, st.wSym, st.wDec)} ${st.wCur} (incl. 0.45% FX spread) · Remaining: ${fmtNative(Math.max(0, st.remaining), st.wSym, st.wDec)}`;
+        }
+
+        if (st.insufficient) {
+            const shortAmt = st.debitNative - st.wBal;
+            warnEl.textContent = `Insufficient ${st.wCur} balance (short by ${fmtNative(shortAmt, st.wSym, st.wDec)}). Top up or switch wallet.`;
+            warnEl.hidden = false;
+            submitBtn.disabled = true;
+        } else {
+            warnEl.textContent = '';
+            warnEl.hidden = true;
+            submitBtn.disabled = false;
         }
     }
 
     function openDetail(d) {
+        activeSku = String(d.sku || '');
         activeMargin = Number(d.margin_pct || 0);
         unitRetUsd = Number(d.retail || 0);
         unitBuyUsd = Number(d.wholesale || 0);
@@ -824,9 +849,29 @@ $initView = (($_GET['view'] ?? '') === 'table') ? 'table' : 'grid';
 
     document.getElementById('nv-mcat-form').addEventListener('submit', (e) => {
         e.preventDefault();
+        const st = computeWalletState();
+        if (st.insufficient) {
+            recalc();
+            window.nvToast?.(`Insufficient ${st.wCur} balance to complete this order.`, 'warn');
+            return;
+        }
+        if (st.opt) {
+            const newBal = Math.max(0, Number((st.wBal - st.debitNative).toFixed(st.wDec)));
+            st.opt.dataset.balance = String(newBal);
+            st.opt.textContent = `${st.wCur} (${fmtNative(newBal, st.wSym, st.wDec)})`;
+        }
+        window.nvMerchantApi?.dispatch('catalogue.order', {
+            sku: activeSku,
+            qty: st.qty,
+            unit_usd: Number(unitBuyUsd.toFixed(2)),
+            total_usd: Number(st.totUsd.toFixed(2)),
+            wallet_code: st.wCur,
+            debit_native: st.debitNative,
+        });
+        recalc();
         modal.hidden = true;
         if (typeof window.nvToast === 'function') {
-            window.nvToast(`Wholesale order for ${titleEl.textContent} queued for instant fulfilment.`);
+            window.nvToast(`Wholesale order for ${st.qty}x ${titleEl.textContent} placed (${fmtNative(st.debitNative, st.wSym, st.wDec)} debited).`, 'good');
         }
     });
 })();

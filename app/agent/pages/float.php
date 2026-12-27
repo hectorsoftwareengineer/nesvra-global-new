@@ -21,6 +21,17 @@ $rawTab = strtolower(trim((string) ($_GET['tab'] ?? $defaultTab)));
 $activeTab = in_array($rawTab, ['balances', 'ledger', 'topup', 'allocations', 'reconciliation', 'fx'], true) ? $rawTab : $defaultTab;
 
 $firstW = $nvAgentWallets[0];
+foreach ($nvAgentWallets as $__w) {
+    if (strtoupper((string) $__w['code']) === strtoupper((string) $nvAgentDefaultWallet)) {
+        $firstW = $__w;
+        break;
+    }
+}
+$branchFloatTotal = array_sum(array_column($nvAgentBranches, 'float_usd'));
+$curRate = (float) ($nvCurMeta['rate'] ?? 1);
+$curSym  = (string) ($nvCurMeta['symbol'] ?? '$');
+$curDec  = (int) ($nvCurMeta['decimals'] ?? 2);
+$fxToDefault = strtoupper((string) $nvAgentDefaultWallet) === 'USD' ? 'EUR' : 'USD';
 ?>
 
 <style>
@@ -49,7 +60,7 @@ $firstW = $nvAgentWallets[0];
                 $wbWallets = $nvAgentWallets;
                 $wbMode = 'hero';
                 $wbFill = true;
-                $wbDefaultCur = 'USD';
+                $wbDefaultCur = $nvAgentDefaultWallet;
                 $wbLinks = [
                     'deposit'  => 'index.php?page=float&tab=topup',
                     'fund'     => 'index.php?page=float&tab=fx',
@@ -75,7 +86,7 @@ $firstW = $nvAgentWallets[0];
                     <p class="nv-muted" style="margin:0;font-size:13px">Consolidated float: <strong><?= nv_fmt_local($nvAgentTotalUsd) ?> <?= htmlspecialchars($nvActiveCur, ENT_QUOTES, 'UTF-8') ?> equiv.</strong></p>
 
                     <div class="nv-aflt-meta">
-                        <div><span class="nv-muted">Allocated to branches</span><strong><?= nv_fmt_local(5600.0) ?></strong></div>
+                        <div><span class="nv-muted">Allocated to branches</span><strong><?= nv_fmt_local((float) $branchFloatTotal) ?></strong></div>
                         <div><span class="nv-muted">Low-float alert threshold</span><strong><?= nv_fmt_local((float) $nvAgentProfile['low_float_threshold']) ?></strong></div>
                         <div><span class="nv-muted">Daily selling limit</span><strong><?= nv_fmt_local((float) $nvAgentProfile['daily_limit_usd']) ?></strong></div>
                     </div>
@@ -141,7 +152,7 @@ $firstW = $nvAgentWallets[0];
                             <label class="nv-field__label">Destination wallet</label>
                             <select id="nv-aflt-tcur" class="nv-input">
                                 <?php foreach ($nvAgentWallets as $w): ?>
-                                    <option value="<?= htmlspecialchars($w['code'], ENT_QUOTES, 'UTF-8') ?>" data-sym="<?= htmlspecialchars($w['symbol'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($w['code'] . ' - ' . $w['name'], ENT_QUOTES, 'UTF-8') ?></option>
+                                    <option value="<?= htmlspecialchars($w['code'], ENT_QUOTES, 'UTF-8') ?>" data-sym="<?= htmlspecialchars($w['symbol'], ENT_QUOTES, 'UTF-8') ?>"<?= strtoupper((string) $w['code']) === strtoupper((string) $nvAgentDefaultWallet) ? ' selected' : '' ?>><?= htmlspecialchars($w['code'] . ' - ' . $w['name'], ENT_QUOTES, 'UTF-8') ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
@@ -156,17 +167,17 @@ $firstW = $nvAgentWallets[0];
                     </div>
                     <div class="nv-fgrid-2">
                         <div><label class="nv-field__label">Amount</label><input type="number" id="nv-aflt-tamt" class="nv-input" min="10" value="500" required></div>
-                        <div><label class="nv-field__label">Your reference (optional)</label><input type="text" class="nv-input" placeholder="Ikeja Main refill"></div>
+                        <div><label class="nv-field__label">Your reference (optional)</label><input type="text" id="nv-aflt-tref" class="nv-input" placeholder="Ikeja Main refill"></div>
                     </div>
                 </form>
             </section>
             <section class="nv-rcg-navy">
                 <div class="nv-rcg-navy__top"><span class="nv-rcg-navy__tag">TOP-UP SUMMARY</span><span class="nv-pill is-good">Instant credit</span></div>
-                <div class="nv-rcg-navy__hero"><small>Amount to credit</small><b id="nv-aflt-tpamt">$500.00</b></div>
+                <div class="nv-rcg-navy__hero"><small>Amount to credit</small><b id="nv-aflt-tpamt"><?= nv_fmt_money(500.0, (string) $firstW['code']) ?></b></div>
                 <div class="nv-rcg-navy__dl">
-                    <div><span>Wallet</span><b id="nv-aflt-tpcur">USD</b></div>
+                    <div><span>Wallet</span><b id="nv-aflt-tpcur"><?= htmlspecialchars((string) $firstW['code'], ENT_QUOTES, 'UTF-8') ?></b></div>
                     <div><span>Rail</span><b id="nv-aflt-tprail">Bank transfer</b></div>
-                    <div><span>Estimated fee</span><b id="nv-aflt-tpfee">$0.00</b></div>
+                    <div><span>Estimated fee</span><b id="nv-aflt-tpfee"><?= nv_fmt_money(0.0, (string) $firstW['code']) ?></b></div>
                 </div>
                 <button type="submit" form="nv-aflt-tform" class="nv-pbtn nv-pbtn--add" style="width:100%;height:42px;justify-content:center">Continue to payment</button>
             </section>
@@ -204,7 +215,10 @@ $firstW = $nvAgentWallets[0];
         <section class="nv-card nv-card--flush">
             <div class="nv-tablehead">
                 <div><h2 class="nv-card__title" style="margin:0">Daily float reconciliation</h2><p class="nv-muted" style="margin:2px 0 0;font-size:13px">Compare opening float, top-ups, sales debits, and closing balance.</p></div>
-                <button type="button" class="nv-pbtn nv-pbtn--add" id="nv-aflt-runrec" style="height:38px;padding:0 16px">Run check</button>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button type="button" class="nv-btn-ghost" id="nv-aflt-recexport" style="height:38px;padding:0 14px">Export CSV</button>
+                    <button type="button" class="nv-pbtn nv-pbtn--add" id="nv-aflt-runrec" style="height:38px;padding:0 16px">Run check</button>
+                </div>
             </div>
             <div class="nv-table-wrap">
                 <table class="nv-table nv-table--cards">
@@ -241,7 +255,7 @@ $firstW = $nvAgentWallets[0];
                             <label class="nv-field__label">From wallet</label>
                             <select id="nv-aflt-fxfrom" class="nv-input">
                                 <?php foreach ($nvAgentWallets as $w): ?>
-                                    <option value="<?= htmlspecialchars($w['code'], ENT_QUOTES, 'UTF-8') ?>" data-rate="<?= (float) $w['rate'] ?>" data-sym="<?= htmlspecialchars($w['symbol'], ENT_QUOTES, 'UTF-8') ?>"<?= $w['code'] === 'NGN' ? ' selected' : '' ?>><?= htmlspecialchars($w['code'], ENT_QUOTES, 'UTF-8') ?></option>
+                                    <option value="<?= htmlspecialchars($w['code'], ENT_QUOTES, 'UTF-8') ?>" data-rate="<?= (float) $w['rate'] ?>" data-sym="<?= htmlspecialchars($w['symbol'], ENT_QUOTES, 'UTF-8') ?>"<?= strtoupper((string) $w['code']) === strtoupper((string) $nvAgentDefaultWallet) ? ' selected' : '' ?>><?= htmlspecialchars($w['code'], ENT_QUOTES, 'UTF-8') ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
@@ -250,22 +264,27 @@ $firstW = $nvAgentWallets[0];
                             <label class="nv-field__label">To wallet</label>
                             <select id="nv-aflt-fxto" class="nv-input">
                                 <?php foreach ($nvAgentWallets as $w): ?>
-                                    <option value="<?= htmlspecialchars($w['code'], ENT_QUOTES, 'UTF-8') ?>" data-rate="<?= (float) $w['rate'] ?>" data-sym="<?= htmlspecialchars($w['symbol'], ENT_QUOTES, 'UTF-8') ?>"<?= $w['code'] === 'USD' ? ' selected' : '' ?>><?= htmlspecialchars($w['code'], ENT_QUOTES, 'UTF-8') ?></option>
+                                    <option value="<?= htmlspecialchars($w['code'], ENT_QUOTES, 'UTF-8') ?>" data-rate="<?= (float) $w['rate'] ?>" data-sym="<?= htmlspecialchars($w['symbol'], ENT_QUOTES, 'UTF-8') ?>"<?= strtoupper((string) $w['code']) === $fxToDefault ? ' selected' : '' ?>><?= htmlspecialchars($w['code'], ENT_QUOTES, 'UTF-8') ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
                     </div>
-                    <div><label class="nv-field__label">Amount</label><input type="number" id="nv-aflt-fxamt" class="nv-input" min="1" value="152000"></div>
+                    <div>
+                        <label class="nv-field__label">Amount</label>
+                        <input type="number" id="nv-aflt-fxamt" class="nv-input" min="1" step="0.01" value="152000">
+                        <small id="nv-aflt-fxbal" class="nv-muted" style="display:block;margin-top:5px;font-size:12px"></small>
+                        <small id="nv-aflt-fxwarn" hidden style="display:block;margin-top:4px;color:#DC2626;font-size:12px;font-weight:600"></small>
+                    </div>
                 </form>
             </section>
             <section class="nv-rcg-navy">
                 <div class="nv-rcg-navy__top"><span class="nv-rcg-navy__tag">LOCKED FX QUOTE</span><span class="nv-pill is-good">0.45% spread</span></div>
-                <div class="nv-rcg-navy__hero"><small>Estimated receive</small><b id="nv-aflt-fxout">$99.55</b></div>
+                <div class="nv-rcg-navy__hero"><small>Estimated receive</small><b id="nv-aflt-fxout"><?= nv_fmt_local(0.0) ?></b></div>
                 <div class="nv-rcg-navy__dl">
                     <div><span>Indicative rate</span><b id="nv-aflt-fxrate">1 USD = 1,520 NGN</b></div>
                     <div><span>Spread</span><b>0.45% included</b></div>
                 </div>
-                <button type="submit" form="nv-aflt-fxform" class="nv-pbtn nv-pbtn--add" style="width:100%;height:42px;justify-content:center">Convert float</button>
+                <button type="submit" form="nv-aflt-fxform" id="nv-aflt-fxbtn" class="nv-pbtn nv-pbtn--add" style="width:100%;height:42px;justify-content:center">Convert float</button>
             </section>
         </div>
 
@@ -280,7 +299,7 @@ $firstW = $nvAgentWallets[0];
                                 <td data-label="Currency"><strong><?= htmlspecialchars($w['code'], ENT_QUOTES, 'UTF-8') ?></strong> <span class="nv-muted">· <?= htmlspecialchars($w['name'], ENT_QUOTES, 'UTF-8') ?></span></td>
                                 <td data-label="Mid rate" class="is-num"><?= number_format((float) $w['rate'], (float) $w['rate'] >= 100 ? 2 : 4) ?></td>
                                 <td data-label="Spread" class="is-num">0.45%</td>
-                                <td data-label="Current float" class="is-num"><strong><?= nv_fmt_money((float) $w['amount'], $w['code']) ?></strong></td>
+                                <td data-label="Current float" class="is-num"><strong data-fx-wbal="<?= htmlspecialchars($w['code'], ENT_QUOTES, 'UTF-8') ?>"><?= nv_fmt_money((float) $w['amount'], $w['code']) ?></strong></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -298,15 +317,30 @@ $firstW = $nvAgentWallets[0];
         <h3 class="nv-modal__title" style="margin:0 0 12px">Allocate float</h3>
         <form id="nv-aflt-alcform" style="display:flex;flex-direction:column;gap:12px">
             <div>
+                <label class="nv-field__label" for="nv-aflt-alcsrc">Pay from wallet</label>
+                <select id="nv-aflt-alcsrc" class="nv-input">
+                    <?php foreach ($nvAgentWallets as $w):
+                        $wAvail = max(0.0, (float) $w['amount'] - (float) ($w['reserved'] ?? 0));
+                    ?>
+                        <option value="<?= htmlspecialchars($w['code'], ENT_QUOTES, 'UTF-8') ?>"<?= strtoupper((string) $w['code']) === strtoupper((string) $nvAgentDefaultWallet) ? ' selected' : '' ?>><?= htmlspecialchars($w['code'] . ' (' . nv_fmt_money($wAvail, $w['code']) . ' avail)', ENT_QUOTES, 'UTF-8') ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <small id="nv-aflt-alcbal" class="nv-muted" style="display:block;margin-top:5px;font-size:12px"></small>
+            </div>
+            <div>
                 <label class="nv-field__label">Destination branch / sub-agent</label>
                 <select id="nv-aflt-alcto" class="nv-input">
                     <?php foreach ($nvAgentBranches as $b): ?><option><?= htmlspecialchars($b['name'], ENT_QUOTES, 'UTF-8') ?></option><?php endforeach; ?>
                     <?php foreach ($nvAgentSubAgents as $sa): if ($sa['status'] === 'Active'): ?><option>Sub-agent <?= htmlspecialchars($sa['name'], ENT_QUOTES, 'UTF-8') ?></option><?php endif; endforeach; ?>
                 </select>
             </div>
-            <div><label class="nv-field__label">Amount (USD base)</label><input type="number" id="nv-aflt-alcamt" class="nv-input" min="10" value="300" required></div>
+            <div>
+                <label class="nv-field__label">Amount (USD base)</label>
+                <input type="number" id="nv-aflt-alcamt" class="nv-input" min="10" step="0.01" value="300" required>
+                <small id="nv-aflt-alcwarn" hidden style="display:block;margin-top:5px;color:#DC2626;font-size:12px;font-weight:600"></small>
+            </div>
             <div><label class="nv-field__label">Note</label><input type="text" id="nv-aflt-alcnote" class="nv-input" placeholder="Weekend sales float refill"></div>
-            <button type="submit" class="nv-pbtn nv-pbtn--add" style="height:40px;justify-content:center">Confirm allocation</button>
+            <button type="submit" id="nv-aflt-alcbtn" class="nv-pbtn nv-pbtn--add" style="height:40px;justify-content:center">Confirm allocation</button>
         </form>
     </div>
 </div>
@@ -314,6 +348,30 @@ $firstW = $nvAgentWallets[0];
 <script>
 (() => {
     const wallets = <?= json_encode($nvAgentWallets, JSON_HEX_TAG) ?>;
+    const reconRows = <?= json_encode($nvAgentReconciliation, JSON_HEX_TAG) ?>;
+    const curRate = <?= json_encode($curRate) ?>, curSym = <?= json_encode($curSym) ?>, curDec = <?= json_encode($curDec) ?>;
+    const fmtLocal = (u) => curSym + (Number(u || 0) * curRate).toLocaleString(undefined, { minimumFractionDigits: curDec, maximumFractionDigits: curDec });
+    const escHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    const fmtWallet = (amt, w) => {
+        const dec = Number(w.rate || 1) >= 100 ? 0 : 2;
+        return (w.symbol || curSym) + Number(amt || 0).toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    };
+    const walletAvail = (w) => Math.max(0, Number(w.amount || 0) - Number(w.reserved || 0));
+
+    function refreshAllWalletReadouts() {
+        const alcSrc = document.getElementById('nv-aflt-alcsrc');
+        if (alcSrc) {
+            Array.from(alcSrc.options).forEach((opt) => {
+                const w = wallets.find((x) => x.code === opt.value);
+                if (w) opt.textContent = `${w.code} (${fmtWallet(walletAvail(w), w)} avail)`;
+            });
+        }
+        document.querySelectorAll('[data-fx-wbal]').forEach((el) => {
+            const w = wallets.find((x) => x.code === el.dataset.fxWbal);
+            if (w) el.textContent = fmtWallet(w.amount, w);
+        });
+    }
+
     const tabs = Array.from(document.querySelectorAll('[data-aflt-tab]'));
     const panels = Array.from(document.querySelectorAll('[data-aflt-panel]'));
     const line = document.querySelector('#nv-aflt-page .nv-tabs__line');
@@ -339,9 +397,9 @@ $firstW = $nvAgentWallets[0];
         document.querySelectorAll('[data-aflt-lrow]').forEach((r) => { r.style.display = (f === 'all' || r.dataset.entry === f) ? '' : 'none'; });
     });
 
-    const tCur = document.getElementById('nv-aflt-tcur'), tRail = document.getElementById('nv-aflt-trail'), tAmt = document.getElementById('nv-aflt-tamt');
+    const tCur = document.getElementById('nv-aflt-tcur'), tRail = document.getElementById('nv-aflt-trail'), tAmt = document.getElementById('nv-aflt-tamt'), tRef = document.getElementById('nv-aflt-tref');
     function syncTopup() {
-        const o = tCur.options[tCur.selectedIndex], sym = o.dataset.sym || '$', amt = Math.max(0, parseFloat(tAmt.value) || 0);
+        const o = tCur.options[tCur.selectedIndex], sym = o.dataset.sym || curSym, amt = Math.max(0, parseFloat(tAmt.value) || 0);
         const fee = tRail.value.includes('card') ? amt * 0.015 : (tRail.value.includes('Mobile') ? amt * 0.005 : 0);
         document.getElementById('nv-aflt-tpamt').textContent = sym + amt.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         document.getElementById('nv-aflt-tpcur').textContent = o.value;
@@ -349,23 +407,113 @@ $firstW = $nvAgentWallets[0];
         document.getElementById('nv-aflt-tpfee').textContent = sym + fee.toFixed(2);
     }
     [tCur, tRail, tAmt].forEach((el) => el.addEventListener('input', syncTopup)); syncTopup();
-    document.getElementById('nv-aflt-tform').addEventListener('submit', (e) => { e.preventDefault(); if (window.nvToast) window.nvToast(`Top-up request for ${document.getElementById('nv-aflt-tpamt').textContent} initiated.`); });
+    document.getElementById('nv-aflt-tform').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amt = Math.max(0, parseFloat(tAmt.value) || 0);
+        const curCode = tCur.value;
+        const rail = tRail.value;
+        const ref = tRef ? tRef.value.trim() : '';
+        const fee = rail.includes('card') ? amt * 0.015 : (rail.includes('Mobile') ? amt * 0.005 : 0);
+        const w = wallets.find((x) => x.code === curCode);
+        if (w) w.amount = Number(w.amount || 0) + amt;
+        refreshAllWalletReadouts();
+        syncAlc();
+        syncFx();
+        if (window.nvAgentApi && typeof window.nvAgentApi.dispatch === 'function') {
+            window.nvAgentApi.dispatch('float.topup', { wallet: curCode, rail, amount: amt, fee, reference: ref }).catch(() => {});
+        }
+        if (window.nvToast) window.nvToast(`Top-up request for ${document.getElementById('nv-aflt-tpamt').textContent} initiated.`);
+    });
 
     const aModal = document.getElementById('nv-aflt-alc-modal');
-    document.getElementById('nv-aflt-alcopen').addEventListener('click', () => { aModal.hidden = false; });
+    const alcSrc = document.getElementById('nv-aflt-alcsrc');
+    const alcAmt = document.getElementById('nv-aflt-alcamt');
+    const alcBal = document.getElementById('nv-aflt-alcbal');
+    const alcWarn = document.getElementById('nv-aflt-alcwarn');
+    const alcBtn = document.getElementById('nv-aflt-alcbtn');
+
+    function syncAlc() {
+        const w = wallets.find((x) => x.code === alcSrc.value) || wallets[0];
+        if (!w) return;
+        const rate = parseFloat(w.rate || 1) || 1;
+        const availNative = walletAvail(w);
+        const amtUsd = Math.max(0, parseFloat(alcAmt.value) || 0);
+        const neededNative = amtUsd * rate;
+        alcBal.textContent = `Available in ${w.code}: ${fmtWallet(availNative, w)} (debit: ${fmtWallet(neededNative, w)})`;
+        if (amtUsd < 10) {
+            alcWarn.hidden = false;
+            alcWarn.textContent = `Minimum allocation is ${fmtLocal(10)}.`;
+            alcBtn.disabled = true;
+        } else if (neededNative > availNative + 1e-4) {
+            alcWarn.hidden = false;
+            alcWarn.textContent = `Insufficient ${w.code} balance for ${fmtLocal(amtUsd)}.`;
+            alcBtn.disabled = true;
+        } else {
+            alcWarn.hidden = true;
+            alcWarn.textContent = '';
+            alcBtn.disabled = false;
+        }
+    }
+    [alcSrc, alcAmt].forEach((el) => el.addEventListener('input', syncAlc));
+    refreshAllWalletReadouts();
+    syncAlc();
+
+    document.getElementById('nv-aflt-alcopen').addEventListener('click', () => { syncAlc(); aModal.hidden = false; });
     document.querySelectorAll('[data-aflt-close]').forEach((el) => el.addEventListener('click', () => { aModal.hidden = true; }));
     document.getElementById('nv-aflt-alcform').addEventListener('submit', (e) => {
         e.preventDefault();
-        const to = document.getElementById('nv-aflt-alcto').value, amt = document.getElementById('nv-aflt-alcamt').value, note = document.getElementById('nv-aflt-alcnote').value || 'Float allocation';
+        const w = wallets.find((x) => x.code === alcSrc.value);
+        const to = document.getElementById('nv-aflt-alcto').value;
+        const amtUsd = parseFloat(alcAmt.value) || 0;
+        const note = document.getElementById('nv-aflt-alcnote').value.trim() || 'Float allocation';
+        if (!w || amtUsd < 10) return;
+        const rate = parseFloat(w.rate || 1) || 1;
+        const neededNative = amtUsd * rate;
+        if (neededNative > walletAvail(w) + 1e-4) {
+            if (window.nvToast) window.nvToast(`Insufficient ${w.code} wallet balance.`, 'bad');
+            return;
+        }
+        w.amount = Math.max(0, Number(w.amount || 0) - neededNative);
+        refreshAllWalletReadouts();
+        syncAlc();
+        syncFx();
+
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td data-label="Allocation"><strong>ALC-NEW</strong><div class="nv-muted" style="font-size:11.5px">Just now</div></td><td data-label="Recipient"><strong>${to}</strong></td><td data-label="Note"><span class="nv-muted">${note}</span></td><td data-label="Amount" class="is-num"><strong>$${amt}</strong></td><td data-label="Status"><span class="nv-pill is-good">Completed</span></td>`;
+        tr.innerHTML = `<td data-label="Allocation"><strong>ALC-NEW</strong><div class="nv-muted" style="font-size:11.5px">Just now · ${escHtml(w.code)}</div></td><td data-label="Recipient"><strong>${escHtml(to)}</strong></td><td data-label="Note"><span class="nv-muted">${escHtml(note)}</span></td><td data-label="Amount" class="is-num"><strong>${escHtml(fmtLocal(amtUsd))}</strong></td><td data-label="Status"><span class="nv-pill is-good">Completed</span></td>`;
         document.getElementById('nv-aflt-abody').prepend(tr);
-        aModal.hidden = true; if (window.nvToast) window.nvToast(`Allocated $${amt} to ${to}.`);
+        document.getElementById('nv-aflt-alcnote').value = '';
+        aModal.hidden = true;
+        if (window.nvAgentApi && typeof window.nvAgentApi.dispatch === 'function') {
+            window.nvAgentApi.dispatch('float.allocate', {
+                source_wallet: w.code,
+                to,
+                amount_usd: amtUsd,
+                debit_native: neededNative,
+                note,
+            }).catch(() => {});
+        }
+        if (window.nvToast) window.nvToast(`Allocated ${fmtLocal(amtUsd)} from ${w.code} to ${to}.`);
     });
 
     document.getElementById('nv-aflt-runrec').addEventListener('click', () => { if (window.nvToast) window.nvToast('Daily reconciliation complete: all float balances matched.'); });
+    document.getElementById('nv-aflt-recexport').addEventListener('click', () => {
+        const rows = [['ID', 'Date', 'Opening (USD)', 'Top-ups (USD)', 'Sales (USD)', 'Closing (USD)', 'Variance (USD)', 'Status']];
+        reconRows.forEach((r) => rows.push([r.id, r.date, r.opening_usd, r.topups_usd, r.sales_usd, r.closing_usd, r.variance_usd, r.status]));
+        const csv = rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+        const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'float-reconciliation.csv';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        if (window.nvAgentApi && typeof window.nvAgentApi.dispatch === 'function') {
+            window.nvAgentApi.dispatch('float.reconcile_export', { format: 'CSV', rows: reconRows.length }).catch(() => {});
+        }
+        if (window.nvToast) window.nvToast('Exported float-reconciliation.csv.');
+    });
 
     const fxF = document.getElementById('nv-aflt-fxfrom'), fxT = document.getElementById('nv-aflt-fxto'), fxA = document.getElementById('nv-aflt-fxamt');
+    const fxBal = document.getElementById('nv-aflt-fxbal'), fxWarn = document.getElementById('nv-aflt-fxwarn'), fxBtn = document.getElementById('nv-aflt-fxbtn');
     let secs = 60;
     function syncFx() {
         const fo = fxF.options[fxF.selectedIndex], to = fxT.options[fxT.selectedIndex];
@@ -373,10 +521,59 @@ $firstW = $nvAgentWallets[0];
         const out = (amt / fr) * tr * 0.9955, pair = tr / fr;
         document.getElementById('nv-aflt-fxout').textContent = (to.dataset.sym || '') + out.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         document.getElementById('nv-aflt-fxrate').textContent = `1 ${fo.value} = ${pair.toFixed(pair >= 10 ? 2 : 4)} ${to.value}`;
+        const fw = wallets.find((x) => x.code === fo.value);
+        const avail = fw ? walletAvail(fw) : 0;
+        if (fxBal && fw) fxBal.textContent = `Available in ${fw.code}: ${fmtWallet(avail, fw)}`;
+        if (fo.value === to.value) {
+            fxWarn.hidden = false;
+            fxWarn.textContent = 'Select two different currencies to convert.';
+            fxBtn.disabled = true;
+        } else if (amt <= 0) {
+            fxWarn.hidden = false;
+            fxWarn.textContent = 'Enter a conversion amount greater than zero.';
+            fxBtn.disabled = true;
+        } else if (amt > avail + 1e-4) {
+            fxWarn.hidden = false;
+            fxWarn.textContent = `Insufficient ${fo.value} balance (available: ${fw ? fmtWallet(avail, fw) : avail.toFixed(2)}).`;
+            fxBtn.disabled = true;
+        } else {
+            fxWarn.hidden = true;
+            fxWarn.textContent = '';
+            fxBtn.disabled = false;
+        }
     }
     [fxF, fxT, fxA].forEach((el) => el.addEventListener('input', syncFx)); syncFx();
     document.getElementById('nv-aflt-fxswap').addEventListener('click', () => { const t = fxF.value; fxF.value = fxT.value; fxT.value = t; syncFx(); });
     setInterval(() => { secs = secs <= 1 ? 60 : secs - 1; const el = document.getElementById('nv-aflt-fxtimer'); if (el) el.textContent = `Quote valid: ${secs}s`; }, 1000);
-    document.getElementById('nv-aflt-fxform').addEventListener('submit', (e) => { e.preventDefault(); if (window.nvToast) window.nvToast(`Converted ${fxF.value} to ${document.getElementById('nv-aflt-fxout').textContent} ${fxT.value}.`); });
+    document.getElementById('nv-aflt-fxform').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fw = wallets.find((x) => x.code === fxF.value);
+        const tw = wallets.find((x) => x.code === fxT.value);
+        const amt = parseFloat(fxA.value) || 0;
+        if (!fw || !tw || fw.code === tw.code || amt <= 0) return;
+        const avail = walletAvail(fw);
+        if (amt > avail + 1e-4) {
+            if (window.nvToast) window.nvToast(`Insufficient ${fw.code} wallet balance.`, 'bad');
+            return;
+        }
+        const fr = parseFloat(fw.rate || 1) || 1, tr = parseFloat(tw.rate || 1) || 1;
+        const out = (amt / fr) * tr * 0.9955;
+        fw.amount = Math.max(0, Number(fw.amount || 0) - amt);
+        tw.amount = Number(tw.amount || 0) + out;
+        refreshAllWalletReadouts();
+        syncAlc();
+        syncFx();
+        if (window.nvAgentApi && typeof window.nvAgentApi.dispatch === 'function') {
+            window.nvAgentApi.dispatch('float.fx_convert', {
+                from_wallet: fw.code,
+                to_wallet: tw.code,
+                amount_from: amt,
+                amount_to: out,
+                rate: tr / fr,
+                spread_pct: 0.45,
+            }).catch(() => {});
+        }
+        if (window.nvToast) window.nvToast(`Converted ${fmtWallet(amt, fw)} ${fw.code} to ${fmtWallet(out, tw)} ${tw.code}.`);
+    });
 })();
 </script>

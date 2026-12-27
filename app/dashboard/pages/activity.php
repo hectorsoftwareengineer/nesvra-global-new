@@ -11,33 +11,8 @@ require_once dirname(__DIR__) . '/partials/wallets-data.php';
 $isConverted = ($nvActiveCur !== 'USD');
 $rateLabel = $nvCurMeta['symbol'] . number_format((float) $nvCurMeta['rate'], (int) $nvCurMeta['decimals']) . '/$';
 
-$nvLedger = [
-    ['id' => 'TXN-991042', 'order' => 'ORD-8421', 'cur' => 'USD', 'type' => 'Purchase',      'dir' => 'out', 'desc' => 'Amazon Gift Card $50',          'date' => 'Nov 24, 2026 · 2:14 PM',  'iso' => '2026-11-24', 'method' => 'USD Wallet',       'balance' => 'Available', 'status' => 'Completed', 'usd' => 50.00],
-    ['id' => 'TXN-990910', 'order' => 'DEP-4402', 'cur' => 'NGN', 'type' => 'Deposit',       'dir' => 'in',  'desc' => 'Bank transfer funding',         'date' => 'Nov 24, 2026 · 1:02 PM',  'iso' => '2026-11-24', 'method' => 'NGN Bank transfer','balance' => 'Available', 'status' => 'Completed', 'usd' => 45000.00],
-    ['id' => 'TXN-990884', 'order' => 'FX-3012',  'cur' => 'EUR', 'type' => 'Exchange',      'dir' => 'in',  'desc' => 'Converted $35.00 USD to EUR',   'date' => 'Nov 23, 2026 · 8:11 PM',  'iso' => '2026-11-23', 'method' => 'FX conversion',    'balance' => 'Available', 'status' => 'Completed', 'usd' => 32.10],
-    ['id' => 'TXN-990817', 'order' => 'ORD-8418', 'cur' => 'NGN', 'type' => 'Purchase',      'dir' => 'out', 'desc' => 'MTN 5GB Data Bundle',           'date' => 'Nov 23, 2026 · 6:40 PM',  'iso' => '2026-11-23', 'method' => 'NGN Wallet',       'balance' => 'Available', 'status' => 'Completed', 'usd' => 12920.00],
-    ['id' => 'TXN-989904', 'order' => 'ORD-8389', 'cur' => 'USD', 'type' => 'Refund',        'dir' => 'in',  'desc' => 'Cancelled PlayStation credit',  'date' => 'Nov 21, 2026 · 9:15 AM',  'iso' => '2026-11-21', 'method' => 'USD Wallet',       'balance' => 'Available', 'status' => 'Completed', 'usd' => 15.00],
-    ['id' => 'TXN-989744', 'order' => 'ORD-8407', 'cur' => 'USD', 'type' => 'Purchase',      'dir' => 'out', 'desc' => 'Steam PC Wallet Code $25',      'date' => 'Nov 20, 2026 · 9:32 PM',  'iso' => '2026-11-20', 'method' => 'USD Wallet',       'balance' => 'Available', 'status' => 'Completed', 'usd' => 25.00],
-    ['id' => 'TXN-989320', 'order' => 'TRF-1184', 'cur' => 'GHS', 'type' => 'Transfer',      'dir' => 'out', 'desc' => 'Sent to Kofi Mensah',           'date' => 'Nov 19, 2026 · 3:20 PM',  'iso' => '2026-11-19', 'method' => 'GHS MoMo rail',    'balance' => 'Available', 'status' => 'Completed', 'usd' => 120.00],
-    ['id' => 'TXN-989112', 'order' => 'RWD-0092', 'cur' => 'USD', 'type' => 'Reward credit', 'dir' => 'in',  'desc' => 'Referral bonus credited',       'date' => 'Nov 18, 2026 · 5:45 PM',  'iso' => '2026-11-18', 'method' => 'Rewards',          'balance' => 'Available', 'status' => 'Completed', 'usd' => 5.00],
-    ['id' => 'TXN-988740', 'order' => 'WDR-2104', 'cur' => 'NGN', 'type' => 'Withdrawal',    'dir' => 'out', 'desc' => 'Bank payout ending 4417',       'date' => 'Nov 15, 2026 · 11:10 AM', 'iso' => '2026-11-15', 'method' => 'Bank ending 4417', 'balance' => 'Pending',   'status' => 'Pending',   'usd' => 5000.00],
-    ['id' => 'TXN-988632', 'order' => 'ORD-8396', 'cur' => 'USD', 'type' => 'Purchase',      'dir' => 'out', 'desc' => 'NordVPN, 1 year licence',       'date' => 'Nov 16, 2026 · 4:05 PM',  'iso' => '2026-11-16', 'method' => 'Card ending 4417', 'balance' => 'Available', 'status' => 'Completed', 'usd' => 31.20],
-    ['id' => 'TXN-988190', 'order' => 'ORD-8392', 'cur' => 'USD', 'type' => 'Purchase',      'dir' => 'out', 'desc' => 'Netflix Gift Card $30',         'date' => 'Nov 14, 2026 · 7:55 PM',  'iso' => '2026-11-14', 'method' => 'USD Wallet',       'balance' => 'Available', 'status' => 'Completed', 'usd' => 30.00],
-    ['id' => 'TXN-987501', 'order' => 'DEP-4381', 'cur' => 'USD', 'type' => 'Deposit',       'dir' => 'in',  'desc' => 'Card funding · Visa 4417',      'date' => 'Nov 12, 2026 · 8:28 AM',  'iso' => '2026-11-12', 'method' => 'Card ending 4417', 'balance' => 'Available', 'status' => 'Completed', 'usd' => 200.00],
-    ['id' => 'TXN-987205', 'order' => 'ORD-8384', 'cur' => 'GHS', 'type' => 'Deposit',       'dir' => 'in',  'desc' => 'MTN MoMo wallet top-up',        'date' => 'Nov 10, 2026 · 12:18 PM', 'iso' => '2026-11-10', 'method' => 'MTN MoMo',         'balance' => 'Available', 'status' => 'Completed', 'usd' => 260.00],
-    ['id' => 'TXN-986599', 'order' => 'ORD-8379', 'cur' => 'EUR', 'type' => 'Purchase',      'dir' => 'out', 'desc' => 'Figma Pro, 1 year licence',     'date' => 'Nov 08, 2026 · 10:42 AM', 'iso' => '2026-11-08', 'method' => 'EUR Wallet',       'balance' => 'Available', 'status' => 'Completed', 'usd' => 98.50],
-    ['id' => 'TXN-986120', 'order' => 'TRF-1169', 'cur' => 'USD', 'type' => 'Transfer',      'dir' => 'out', 'desc' => 'Sent to Amina Diallo',          'date' => 'Nov 05, 2026 · 2:51 PM',  'iso' => '2026-11-05', 'method' => 'USD Wallet',       'balance' => 'Available', 'status' => 'Completed', 'usd' => 25.00],
-    ['id' => 'TXN-984901', 'order' => 'RWD-0084', 'cur' => 'USD', 'type' => 'Reward credit', 'dir' => 'in',  'desc' => 'Cashback on gift card order',   'date' => 'Oct 29, 2026 · 1:17 PM',  'iso' => '2026-10-29', 'method' => 'Rewards',          'balance' => 'Available', 'status' => 'Completed', 'usd' => 2.50],
-];
-
-$nvStatements = [
-    ['id' => 'STM-2026-11-USD', 'cur' => 'USD', 'period' => 'November 2026',  'range' => 'Nov 01 to Nov 24, 2026', 'opening' => 136.30,   'inflows' => 372.50,   'outflows' => 260.30,   'closing' => 248.50,   'txns' => 9,  'status' => 'Ready'],
-    ['id' => 'STM-2026-11-NGN', 'cur' => 'NGN', 'period' => 'November 2026',  'range' => 'Nov 01 to Nov 24, 2026', 'opening' => 58320.00, 'inflows' => 45000.00, 'outflows' => 17920.00, 'closing' => 85400.00, 'txns' => 4,  'status' => 'Ready'],
-    ['id' => 'STM-2026-11-EUR', 'cur' => 'EUR', 'period' => 'November 2026',  'range' => 'Nov 01 to Nov 24, 2026', 'opening' => 98.50,    'inflows' => 32.10,    'outflows' => 98.50,    'closing' => 32.10,    'txns' => 2,  'status' => 'Ready'],
-    ['id' => 'STM-2026-11-GHS', 'cur' => 'GHS', 'period' => 'November 2026',  'range' => 'Nov 01 to Nov 24, 2026', 'opening' => 0.00,     'inflows' => 260.00,   'outflows' => 120.00,   'closing' => 140.00,   'txns' => 2,  'status' => 'Ready'],
-    ['id' => 'STM-2026-10-USD', 'cur' => 'USD', 'period' => 'October 2026',   'range' => 'Oct 01 to Oct 31, 2026', 'opening' => 192.80,   'inflows' => 252.50,   'outflows' => 309.00,   'closing' => 136.30,   'txns' => 14, 'status' => 'Ready'],
-    ['id' => 'STM-2026-09-USD', 'cur' => 'USD', 'period' => 'September 2026', 'range' => 'Sep 01 to Sep 30, 2026', 'opening' => 245.10,   'inflows' => 180.00,   'outflows' => 232.30,   'closing' => 192.80,   'txns' => 11, 'status' => 'Ready'],
-];
+$nvLedger = $nvCustomerLedger;
+$nvStatements = $nvCustomerStatements;
 
 $totalIn = 0.0;
 $totalOut = 0.0;
@@ -505,6 +480,7 @@ $initialTab = (strtolower((string) ($_GET['tab'] ?? '')) === 'statements') ? 'st
             ].map(csvEsc).join(','));
         });
         downloadFile('nesvra-ledger-activity.csv', lines.join('\r\n'), 'text/csv;charset=utf-8;');
+        window.nvCustomerApi?.dispatch('orders.export', { source: 'activity', rows: lastMatched.length, type: curType });
         showToast(`Exported ${lastMatched.length} ledger rows to CSV`);
     });
 

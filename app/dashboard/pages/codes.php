@@ -20,7 +20,7 @@ $nvCodes = [
     ['id' => 'DLV-5354', 'order' => 'ORD-8354', 'product' => 'PlayStation Credit $50',     'brand' => 'PlayStation', 'logo' => '../assets/images/brands/playstation.svg', 'bg' => '#00439C', 'type' => 'Game key',       'date' => 'Oct 29, 2026', 'masked' => '••••-••••-P2GH', 'full' => 'PSN5-9C6V-P2GH', 'status' => 'Delivered', 'guide' => 'Open PS Store → Redeem Codes'],
     ['id' => 'DLV-5341', 'order' => 'ORD-8341', 'product' => 'Apple Store Card $25',       'brand' => 'Apple',       'logo' => '../assets/images/brands/apple.svg',       'bg' => '#1D1D1F', 'type' => 'Gift card code', 'date' => 'Oct 21, 2026', 'masked' => '••••-••••-A1ZT', 'full' => 'APPL-3V7K-A1ZT', 'status' => 'Delivered', 'guide' => 'App Store → Profile → Redeem Gift Card'],
     ['id' => 'DLV-5330', 'order' => 'ORD-8330', 'product' => 'Notion Plus, 1 year',        'brand' => 'Notion',      'logo' => '../assets/images/brands/notion.svg',      'bg' => '#18181B', 'type' => 'Licence key',    'date' => 'Oct 14, 2026', 'masked' => '••••-••••-Q6DE', 'full' => 'NTN1-5B9X-Q6DE', 'status' => 'Pending',   'guide' => 'Awaiting carrier delivery confirmation'],
-    ['id' => 'DLV-5312', 'order' => 'ORD-8312', 'product' => 'Roblox Digital Credit $10',  'brand' => 'Roblox',      'logo' => '../assets/images/brands/roblox.svg',      'bg' => '#4F46E5', 'type' => 'Game key',       'date' => 'Sep 28, 2026', 'masked' => '••••-••••-R8MN', 'full' => 'RBLX-7D2Q-R8MN', 'status' => 'Expired',   'guide' => 'Code window elapsed — contact support if unused'],
+    ['id' => 'DLV-5312', 'order' => 'ORD-8312', 'product' => 'Roblox Digital Credit $10',  'brand' => 'Roblox',      'logo' => '../assets/images/brands/roblox.svg',      'bg' => '#4F46E5', 'type' => 'Game key',       'date' => 'Sep 28, 2026', 'masked' => '••••-••••-R8MN', 'full' => 'RBLX-7D2Q-R8MN', 'status' => 'Expired',   'guide' => 'Code window elapsed, contact support if unused'],
 ];
 
 $cntAll = count($nvCodes);
@@ -87,6 +87,8 @@ $statusCls = static fn(string $st): string => match ($st) {
                     <?php foreach ($nvCodes as $c): ?>
                         <tr
                             data-code-row
+                            data-id="<?= htmlspecialchars($c['id'], ENT_QUOTES, 'UTF-8') ?>"
+                            data-order="<?= htmlspecialchars($c['order'], ENT_QUOTES, 'UTF-8') ?>"
                             data-type="<?= htmlspecialchars(strtolower($c['type']), ENT_QUOTES, 'UTF-8') ?>"
                             data-q="<?= htmlspecialchars(strtolower($c['id'] . ' ' . $c['order'] . ' ' . $c['product'] . ' ' . $c['type']), ENT_QUOTES, 'UTF-8') ?>"
                             data-revealed="0"
@@ -246,6 +248,9 @@ $statusCls = static fn(string $st): string => match ($st) {
             row.dataset.revealed = on ? '0' : '1';
             val.textContent = on ? row.dataset.masked : row.dataset.full;
             row.querySelector('.nv-code-chip')?.classList.toggle('is-open', !on);
+            if (!on) {
+                window.nvCustomerApi?.dispatch('codes.reveal', { id: row.dataset.id, order: row.dataset.order });
+            }
         });
         row.querySelector('[data-code-copy]')?.addEventListener('click', async () => {
             try { await navigator.clipboard.writeText(row.dataset.full); } catch (e) {}

@@ -10,7 +10,7 @@ declare(strict_types=1);
  */
 
 $initStatus = strtolower(trim((string) ($_GET['status'] ?? 'all')));
-if ($activeSlug === 'fulfilment' && !isset($_GET['status'])) {
+if (($requestedSlug ?? '') === 'fulfilment' && !isset($_GET['status'])) {
     $initStatus = 'pending';
 }
 if (!in_array($initStatus, ['all', 'completed', 'pending', 'processing', 'failed'], true)) {

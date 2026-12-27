@@ -240,10 +240,13 @@ $avatarPalette = ['#2B5BFF', '#FF8A00', '#061B52', '#0A8F5E', '#6D28D9', '#DC2A6
 
 <script>
 (() => {
+    const palette = <?= json_encode($avatarPalette, JSON_HEX_TAG) ?>;
+    const curSymbols = { USD: '$', NGN: '₦', EUR: '€', GBP: '£', GHS: 'GH₵', KES: 'KSh ' };
+    const zeroLocal = <?= json_encode(nv_fmt_local(0), JSON_HEX_TAG) ?>;
     const qEl = document.getElementById('nv-mcus-q');
     const chEl = document.getElementById('nv-mcus-chan');
     const pills = Array.from(document.querySelectorAll('[data-mcus-status]'));
-    const rows = Array.from(document.querySelectorAll('#nv-mcus-table tbody tr'));
+    const cusBody = document.querySelector('#nv-mcus-table tbody');
     const emptyEl = document.getElementById('nv-mcus-empty');
     const footEl = document.getElementById('nv-mcus-foot');
     const infoEl = document.getElementById('nv-mcus-info');
@@ -253,7 +256,24 @@ $avatarPalette = ['#2B5BFF', '#FF8A00', '#061B52', '#0A8F5E', '#6D28D9', '#DC2A6
     let curPage = 1;
     const perPage = 8;
 
+    function escHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function getRows() {
+        return cusBody ? Array.from(cusBody.querySelectorAll('tr')) : [];
+    }
+    function syncCounts() {
+        const rows = getRows();
+        pills.forEach((p) => {
+            const k = p.dataset.mcusStatus;
+            const n = k === 'all' ? rows.length : rows.filter((r) => r.dataset.status === k).length;
+            const span = p.querySelector('.nv-mkt-tab__n');
+            if (span) span.textContent = String(n);
+        });
+    }
+
     function applyFilter() {
+        const rows = getRows();
         const q = (qEl.value || '').trim().toLowerCase();
         const ch = chEl.value;
         const matched = rows.filter((tr) => {
@@ -300,10 +320,12 @@ $avatarPalette = ['#2B5BFF', '#FF8A00', '#061B52', '#0A8F5E', '#6D28D9', '#DC2A6
     chEl.addEventListener('change', () => { curPage = 1; applyFilter(); });
     applyFilter();
 
-    // Detail modal
+    // Detail modal (event delegation for live-appended rows)
     const dModal = document.getElementById('nv-mcus-detail-modal');
-    document.querySelectorAll('[data-mcus-view]').forEach((btn) => {
-        btn.addEventListener('click', () => {
+    if (cusBody) {
+        cusBody.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-mcus-view]');
+            if (!btn) return;
             document.getElementById('nv-mcus-did').textContent = btn.dataset.id + ' · ' + btn.dataset.status;
             document.getElementById('nv-mcus-dname').textContent = btn.dataset.name;
             document.getElementById('nv-mcus-demail').textContent = btn.dataset.email;
@@ -315,24 +337,89 @@ $avatarPalette = ['#2B5BFF', '#FF8A00', '#061B52', '#0A8F5E', '#6D28D9', '#DC2A6
             document.getElementById('nv-mcus-dlast').textContent = btn.dataset.last;
             dModal.hidden = false;
         });
-    });
+    }
     document.querySelectorAll('[data-mcus-dclose]').forEach((el) => {
         el.addEventListener('click', () => { dModal.hidden = true; });
     });
 
-    // Add customer modal
+    // Add customer modal + live table append
     const aModal = document.getElementById('nv-mcus-add-modal');
     document.getElementById('nv-mcus-addbtn').addEventListener('click', () => { aModal.hidden = false; });
     document.querySelectorAll('[data-mcus-aclose]').forEach((el) => {
         el.addEventListener('click', () => { aModal.hidden = true; });
     });
-    document.getElementById('nv-mcus-aform').addEventListener('submit', (e) => {
+    document.getElementById('nv-mcus-aform').addEventListener('submit', async (e) => {
         e.preventDefault();
         const nm = document.getElementById('nv-mcus-aname').value.trim();
-        aModal.hidden = true;
-        e.target.reset();
-        if (typeof window.nvToast === 'function') {
-            window.nvToast(`Customer "${nm}" added to your Merchant directory.`);
+        const email = document.getElementById('nv-mcus-aemail').value.trim();
+        const phone = document.getElementById('nv-mcus-aphone').value.trim();
+        const country = document.getElementById('nv-mcus-acountry').value;
+        const channel = document.getElementById('nv-mcus-achan').value;
+        const cur = document.getElementById('nv-mcus-acur').value;
+        const id = 'CUS-' + Math.floor(4109 + Math.random() * 4500);
+        const initials = (nm.replace(/[^A-Za-z]/g, '') || 'CU').slice(0, 2).toUpperCase();
+        const bg = palette[getRows().length % palette.length];
+        const spentStr = (curSymbols[cur] || '$') + (cur === 'NGN' || cur === 'KES' ? '0' : '0.00');
+
+        try {
+            if (window.nvMerchantApi && typeof window.nvMerchantApi.dispatch === 'function') {
+                await window.nvMerchantApi.dispatch('customers.create', { id, name: nm, email, phone, country, channel, currency: cur });
+            }
+            if (cusBody) {
+                const tr = document.createElement('tr');
+                tr.dataset.status = 'active';
+                tr.dataset.chan = channel.toLowerCase();
+                tr.dataset.search = `${id} ${nm} ${email} ${phone} ${country} ${channel}`.toLowerCase();
+                const usdSub = cur !== 'USD' ? `<div class="nv-muted" style="font-size:11px">${escHtml(zeroLocal)}</div>` : '';
+                tr.innerHTML = `
+                    <td data-label="Customer">
+                        <div class="nv-ord-item">
+                            <span class="nv-ord-item__ico" style="width:36px;height:36px;border-radius:10px;background:${escHtml(bg)};color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">${escHtml(initials)}</span>
+                            <div class="nv-ord-item__meta">
+                                <strong>${escHtml(nm)}</strong>
+                                <small>${escHtml(email)} · ${escHtml(phone)}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td data-label="Channel"><span class="nv-muted">${escHtml(channel)}</span></td>
+                    <td data-label="Country">${escHtml(country)}</td>
+                    <td data-label="Orders" class="is-num">0</td>
+                    <td data-label="Total spent" class="is-num"><strong>${escHtml(spentStr)}</strong>${usdSub}</td>
+                    <td data-label="Last active"><span class="nv-muted">Just now</span></td>
+                    <td data-label="Status"><span class="nv-pill is-good">Active</span></td>
+                    <td data-label="Action" class="is-num">
+                        <button type="button" class="nv-btn-ghost" style="height:30px;padding:0 12px;font-size:12px"
+                            data-mcus-view
+                            data-id="${escHtml(id)}"
+                            data-name="${escHtml(nm)}"
+                            data-email="${escHtml(email)}"
+                            data-phone="${escHtml(phone)}"
+                            data-country="${escHtml(country)}"
+                            data-channel="${escHtml(channel)}"
+                            data-orders="0"
+                            data-spent="${escHtml(spentStr)}"
+                            data-usd="${escHtml(zeroLocal)}"
+                            data-last="Just now"
+                            data-status="Active">View</button>
+                    </td>`;
+                cusBody.prepend(tr);
+            }
+            curStatus = 'all';
+            curPage = 1;
+            pills.forEach((x) => {
+                const on = x.dataset.mcusStatus === 'all';
+                x.classList.toggle('is-active', on);
+                x.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            syncCounts();
+            applyFilter();
+            aModal.hidden = true;
+            e.target.reset();
+            if (typeof window.nvToast === 'function') {
+                window.nvToast(`Customer "${nm}" added to your Merchant directory.`);
+            }
+        } catch (err) {
+            if (typeof window.nvToast === 'function') window.nvToast(err.message || 'Unable to add customer.');
         }
     });
 })();

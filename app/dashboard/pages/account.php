@@ -15,8 +15,17 @@ $nvAccountTabs = [
     'closure'         => 'Data & closure',
 ];
 
-$rawTab = strtolower(trim((string) ($_GET['tab'] ?? ($nvAccountAlias[$requestedSlug ?? 'account'] ?? 'profile'))));
-$activeTab = array_key_exists($rawTab, $nvAccountTabs) ? $rawTab : 'profile';
+$rawPage = strtolower(trim((string) ($_GET['page'] ?? ($requestedSlug ?? 'account'))));
+$rawTabParam = strtolower(trim((string) ($_GET['tab'] ?? '')));
+$focusNotificationsPref = ($rawPage === 'notifications-pref' || $rawTabParam === 'notifications' || $rawTabParam === 'notifications-pref');
+if ($focusNotificationsPref) {
+    $activeTab = 'preferences';
+} elseif ($rawPage === 'payment-methods' || $rawTabParam === 'payment-methods') {
+    $activeTab = 'payment-methods';
+} else {
+    $rawTab = $rawTabParam !== '' ? $rawTabParam : (string) ($nvAccountAlias[$rawPage] ?? 'profile');
+    $activeTab = array_key_exists($rawTab, $nvAccountTabs) ? $rawTab : 'profile';
+}
 
 $requestedCurrencyParam = strtoupper(trim((string) ($_GET['currency'] ?? '')));
 if ($requestedCurrencyParam !== '' && isset($nvCurrencies[$requestedCurrencyParam])) {
@@ -449,6 +458,10 @@ $defaultPaymentMethods = [
 .nv-acc-panel[hidden] {
     display: none;
 }
+.setcard--focus {
+    box-shadow: inset 0 0 0 1.5px var(--nv-accent), 0 0 0 4px var(--nv-accent-soft);
+    transition: box-shadow 0.28s ease;
+}
 </style>
 
 <div class="nv-acc-wrap">
@@ -596,7 +609,7 @@ $defaultPaymentMethods = [
             </div>
         </div>
 
-        <div class="setcard">
+        <div class="setcard" id="nv-acc-notifications-card" tabindex="-1">
             <div class="setcard__head">
                 <div>
                     <h3>Notifications &amp; privacy</h3>
@@ -882,6 +895,14 @@ $defaultPaymentMethods = [
     const defaultProfile = <?= json_encode($defaultProfile) ?>;
     const defaultMethods = <?= json_encode($defaultPaymentMethods) ?>;
     const activeCurrency = <?= json_encode($nvActiveCur) ?>;
+    const focusNotificationsPref = <?= $focusNotificationsPref ? 'true' : 'false' ?>;
+
+    async function dispatchAccountApi(routeKey, payload) {
+        if (!window.nvCustomerApi || typeof window.nvCustomerApi.dispatch !== 'function') {
+            return { ok: true, mode: 'preview' };
+        }
+        return await window.nvCustomerApi.dispatch(routeKey, payload);
+    }
 
     /* Sync currency cookie when ?currency=CODE is visited */
     const urlParams = new URLSearchParams(window.location.search);
@@ -934,6 +955,18 @@ $defaultPaymentMethods = [
     tabBtns.forEach((b) => {
         b.addEventListener('click', () => activateTab(b.dataset.accTab));
     });
+
+    if (focusNotificationsPref) {
+        const notifCard = document.getElementById('nv-acc-notifications-card');
+        if (notifCard) {
+            setTimeout(() => {
+                notifCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                notifCard.classList.add('setcard--focus');
+                notifCard.focus({ preventScroll: true });
+                setTimeout(() => notifCard.classList.remove('setcard--focus'), 2200);
+            }, 120);
+        }
+    }
 
     /* 1. Profile */
     const pfFirst   = document.getElementById('nv-pf-first');
@@ -989,7 +1022,7 @@ $defaultPaymentMethods = [
         }
     });
 
-    document.getElementById('nv-profile-form')?.addEventListener('submit', (e) => {
+    document.getElementById('nv-profile-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         pfErr.hidden = true;
         const payload = {
@@ -1006,10 +1039,20 @@ $defaultPaymentMethods = [
             pfErr.hidden = false;
             return;
         }
-        writeJson(PROFILE_KEY, payload);
-        profName.textContent  = `${payload.firstName} ${payload.lastName}`;
-        profEmail.textContent = payload.email;
-        showToast('Profile saved');
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+        try {
+            await dispatchAccountApi('account.save_profile', payload);
+            writeJson(PROFILE_KEY, payload);
+            profName.textContent  = `${payload.firstName} ${payload.lastName}`;
+            profEmail.textContent = payload.email;
+            showToast('Profile saved');
+        } catch (err) {
+            pfErr.textContent = (err && err.message) || 'Could not save profile. Please try again.';
+            pfErr.hidden = false;
+        } finally {
+            if (submitBtn) submitBtn.disabled = false;
+        }
     });
 
     /* 2. Preferences */
@@ -1037,23 +1080,43 @@ $defaultPaymentMethods = [
     }
     let currentPrefs = loadPrefs();
 
-    langSel?.addEventListener('change', () => {
+    langSel?.addEventListener('change', async () => {
+        const prev = currentPrefs.language;
         currentPrefs.language = langSel.value;
-        writeJson(PREFS_KEY, currentPrefs);
-        showToast(`Language set to ${langSel.value}`);
+        try {
+            await dispatchAccountApi('account.save_prefs', Object.assign({ currency: activeCurrency }, currentPrefs));
+            writeJson(PREFS_KEY, currentPrefs);
+            showToast(`Language set to ${langSel.value}`);
+        } catch (err) {
+            currentPrefs.language = prev;
+            langSel.value = prev;
+            showToast((err && err.message) || 'Could not update language preference.');
+        }
     });
 
-    curSel?.addEventListener('change', () => {
+    curSel?.addEventListener('change', async () => {
         const code = curSel.value;
         if (!code) return;
+        try {
+            await dispatchAccountApi('account.save_prefs', Object.assign({}, currentPrefs, { currency: code }));
+        } catch (_) {}
         window.location.href = '?page=account&tab=preferences&currency=' + encodeURIComponent(code);
     });
 
     prefToggles.forEach((cb) => {
-        cb.addEventListener('change', () => {
-            currentPrefs[cb.dataset.prefToggle] = cb.checked;
-            writeJson(PREFS_KEY, currentPrefs);
-            showToast('Preferences updated');
+        cb.addEventListener('change', async () => {
+            const k = cb.dataset.prefToggle;
+            const prev = Boolean(currentPrefs[k]);
+            currentPrefs[k] = cb.checked;
+            try {
+                await dispatchAccountApi('account.save_prefs', Object.assign({ currency: activeCurrency }, currentPrefs));
+                writeJson(PREFS_KEY, currentPrefs);
+                showToast('Preferences updated');
+            } catch (err) {
+                currentPrefs[k] = prev;
+                cb.checked = prev;
+                showToast((err && err.message) || 'Could not update preferences.');
+            }
         });
     });
 
@@ -1109,27 +1172,41 @@ $defaultPaymentMethods = [
     }
     renderMethods();
 
-    pmTbody?.addEventListener('click', (e) => {
+    pmTbody?.addEventListener('click', async (e) => {
         const defBtn = e.target.closest('[data-pm-default]');
         if (defBtn) {
             const id = defBtn.dataset.pmDefault;
-            methods = methods.map((m) => Object.assign({}, m, { isDefault: m.id === id }));
-            writeJson(PM_KEY, methods);
-            renderMethods();
-            showToast('Default payment method updated');
+            defBtn.disabled = true;
+            try {
+                await dispatchAccountApi('account.save_payment', { action: 'set_default', id });
+                methods = methods.map((m) => Object.assign({}, m, { isDefault: m.id === id }));
+                writeJson(PM_KEY, methods);
+                renderMethods();
+                showToast('Default payment method updated');
+            } catch (err) {
+                defBtn.disabled = false;
+                showToast((err && err.message) || 'Could not update default payment method.');
+            }
             return;
         }
         const remBtn = e.target.closest('[data-pm-remove]');
         if (remBtn) {
             const id = remBtn.dataset.pmRemove;
             const removed = methods.find((m) => m.id === id);
-            methods = methods.filter((m) => m.id !== id);
-            if (removed && removed.isDefault && methods.length) {
-                methods[0] = Object.assign({}, methods[0], { isDefault: true });
+            remBtn.disabled = true;
+            try {
+                await dispatchAccountApi('account.save_payment', { action: 'remove', id });
+                methods = methods.filter((m) => m.id !== id);
+                if (removed && removed.isDefault && methods.length) {
+                    methods[0] = Object.assign({}, methods[0], { isDefault: true });
+                }
+                writeJson(PM_KEY, methods);
+                renderMethods();
+                showToast(removed ? `Removed ${removed.title}` : 'Payment method removed');
+            } catch (err) {
+                remBtn.disabled = false;
+                showToast((err && err.message) || 'Could not remove payment method.');
             }
-            writeJson(PM_KEY, methods);
-            renderMethods();
-            showToast(removed ? `Removed ${removed.title}` : 'Payment method removed');
         }
     });
 
@@ -1150,7 +1227,7 @@ $defaultPaymentMethods = [
         if (e.key === 'Escape' && pmModal?.classList.contains('is-open')) setPmModal(false);
     });
 
-    document.getElementById('nv-pm-add-form')?.addEventListener('submit', (e) => {
+    document.getElementById('nv-pm-add-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         pmErr.hidden = true;
         const kind     = document.getElementById('nv-pmm-kind').value;
@@ -1164,9 +1241,6 @@ $defaultPaymentMethods = [
             pmErr.hidden = false;
             return;
         }
-        if (makeDef) {
-            methods = methods.map((m) => Object.assign({}, m, { isDefault: false }));
-        }
         const newItem = {
             id: 'pm-' + Date.now(),
             kind,
@@ -1174,12 +1248,32 @@ $defaultPaymentMethods = [
             meta: note || `${kind} account`,
             isDefault: makeDef,
         };
-        methods.unshift(newItem);
-        writeJson(PM_KEY, methods);
-        renderMethods();
-        document.getElementById('nv-pm-add-form').reset();
-        setPmModal(false);
-        showToast(`Added ${newItem.title}`);
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+        try {
+            const res = await dispatchAccountApi('account.save_payment', {
+                action: 'add',
+                method: newItem,
+                provider,
+                last4,
+            });
+            const serverId = res && res.data && ((res.data.method && res.data.method.id) || res.data.id);
+            if (serverId) newItem.id = String(serverId);
+            if (makeDef) {
+                methods = methods.map((m) => Object.assign({}, m, { isDefault: false }));
+            }
+            methods.unshift(newItem);
+            writeJson(PM_KEY, methods);
+            renderMethods();
+            document.getElementById('nv-pm-add-form').reset();
+            setPmModal(false);
+            showToast(`Added ${newItem.title}`);
+        } catch (err) {
+            pmErr.textContent = (err && err.message) || 'Could not save payment method.';
+            pmErr.hidden = false;
+        } finally {
+            if (submitBtn) submitBtn.disabled = false;
+        }
     });
 
     /* 4. Verification (KYC) */
@@ -1200,7 +1294,7 @@ $defaultPaymentMethods = [
                 kycOverallPill.className = 'nv-pill nv-pill--warn';
             }
             if (kycDocDesc) {
-                kycDocDesc.textContent = `${kyc.docType || 'Identity document'} submitted (${kyc.frontFile || 'ID'}) and queued for compliance check.`;
+                kycDocDesc.textContent = `${kyc.docType || 'Identity document'} submitted (${kyc.frontFile || kyc.frontName || 'ID'}) and queued for compliance check.`;
             }
             if (kycStartBtn) {
                 kycStartBtn.hidden = true;
@@ -1267,7 +1361,7 @@ $defaultPaymentMethods = [
         if (closeErr) closeErr.hidden = true;
     });
 
-    closeForm?.addEventListener('submit', (e) => {
+    closeForm?.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (closeReason && !closeReason.value) {
             closeErr.textContent = 'Please select a reason for closing your account.';
@@ -1281,11 +1375,22 @@ $defaultPaymentMethods = [
         }
         closeErr.hidden = true;
         if (closeSubmit) closeSubmit.disabled = true;
-        if (closeForm) closeForm.hidden = true;
-        if (closeThanks) closeThanks.hidden = false;
-        if (closeFeedback) closeFeedback.value = '';
-        closeInput.value = '';
-        showToast('Account closure request logged');
+        try {
+            await dispatchAccountApi('account.close', {
+                reason: closeReason ? closeReason.value : '',
+                feedback: closeFeedback ? closeFeedback.value.trim() : '',
+                confirmation: 'CLOSE',
+            });
+            if (closeForm) closeForm.hidden = true;
+            if (closeThanks) closeThanks.hidden = false;
+            if (closeFeedback) closeFeedback.value = '';
+            closeInput.value = '';
+            showToast('Account closure request logged');
+        } catch (err) {
+            closeErr.textContent = (err && err.message) || 'Could not submit account closure request.';
+            closeErr.hidden = false;
+            if (closeSubmit) closeSubmit.disabled = false;
+        }
     });
 })();
 </script>

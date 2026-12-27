@@ -25,13 +25,7 @@ $maxBranchSales = max(1.0, ...array_column($nvAgentBranches, 'sales_30d'));
 $curRate = (float) ($nvCurMeta['rate'] ?? 1);
 $curSym  = (string) ($nvCurMeta['symbol'] ?? '$');
 $curDec  = (int) ($nvCurMeta['decimals'] ?? 2);
-
-$slaRows = [
-    ['label' => 'Delivered instantly', 'pct' => 95.8, 'color' => '#0A8F5E'],
-    ['label' => 'Pending network',     'pct' => 2.6,  'color' => '#D97706'],
-    ['label' => 'Auto-reversed',       'pct' => 1.1,  'color' => '#DC2626'],
-    ['label' => 'Manual review',       'pct' => 0.5,  'color' => '#64748B'],
-];
+$slaRows = $nvAgentSlaRows;
 ?>
 
 <style>
@@ -385,7 +379,14 @@ $slaRows = [
     const curRate = <?= json_encode($curRate) ?>;
     const curSym  = <?= json_encode($curSym) ?>;
     const curDec  = <?= json_encode($curDec) ?>;
+    const activeCur = <?= json_encode((string) ($nvActiveCur ?? 'USD'), JSON_HEX_TAG) ?>;
+    const agentName = <?= json_encode((string) ($nvAgentProfile['name'] ?? 'Agent'), JSON_HEX_TAG) ?>;
+    const agentBiz  = <?= json_encode((string) ($nvAgentProfile['business'] ?? 'NESVRA Agent'), JSON_HEX_TAG) ?>;
     const yearData = <?= json_encode($nvAgentYear2026, JSON_HEX_TAG) ?>;
+    const branchData = <?= json_encode($nvAgentBranches, JSON_HEX_TAG) ?>;
+    const productData = <?= json_encode($nvAgentProductAnalytics, JSON_HEX_TAG) ?>;
+    const slaData = <?= json_encode($nvAgentSlaRows, JSON_HEX_TAG) ?>;
+    const escHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const fmtLocal = (usd) => curSym + (Number(usd || 0) * curRate).toLocaleString(undefined, { minimumFractionDigits: curDec, maximumFractionDigits: curDec });
     const fmtShort = (usd) => {
         const v = Number(usd || 0) * curRate;
@@ -461,7 +462,67 @@ $slaRows = [
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url; a.download = filename; a.click();
-        URL.revokeObjectURL(url);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function downloadPrintableReport(reportName) {
+        const closed = yearData.filter((m) => !m.forecast);
+        const sumSales = closed.reduce((acc, m) => acc + Number(m.sales || 0), 0);
+        const sumComm = closed.reduce((acc, m) => acc + Number(m.comm || 0), 0);
+        const sumOrders = closed.reduce((acc, m) => acc + Number(m.orders || 0), 0);
+        const generatedAt = new Date().toISOString().slice(0, 10);
+
+        const branchRowsHtml = branchData.map((b) => `<tr><td>${escHtml(b.name)}</td><td>${escHtml(b.manager)}</td><td style="text-align:right">${Number(b.orders || 0).toLocaleString()}</td><td style="text-align:right">${escHtml(fmtLocal(b.sales_30d))}</td><td style="text-align:right">${escHtml(fmtLocal(b.float_usd))}</td></tr>`).join('');
+        const productRowsHtml = productData.map((p) => `<tr><td>${escHtml(p.name)}</td><td>${escHtml(p.cat)}</td><td style="text-align:right">${Number(p.orders || 0).toLocaleString()}</td><td style="text-align:right">${escHtml(fmtLocal(p.rev_ytd))}</td><td style="text-align:right">${Number(p.comm_rate || 0).toFixed(1)}%</td><td style="text-align:right">${escHtml(fmtLocal(p.margin_usd))}</td></tr>`).join('');
+        const slaRowsHtml = slaData.map((s) => `<tr><td>${escHtml(s.label)}</td><td style="text-align:right">${Number(s.pct || 0).toFixed(1)}%</td></tr>`).join('');
+
+        const html = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>${escHtml(reportName)} - ${escHtml(agentBiz)}</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;margin:32px;line-height:1.45}
+h1{margin:0 0 4px;font-size:22px}
+.meta{color:#475569;font-size:13px;margin-bottom:20px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+.kpi{border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px}
+.kpi small{color:#64748b;display:block;font-size:12px}
+.kpi b{font-size:18px}
+h2{font-size:15px;margin:20px 0 8px;border-bottom:1px solid #e2e8f0;padding-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:12px}
+th,td{padding:8px 10px;border-bottom:1px solid #e2e8f0;text-align:left}
+th{background:#f8fafc;font-weight:600}
+.print-btn{margin-bottom:16px;padding:8px 14px;border:1px solid #cbd5e1;background:#fff;border-radius:8px;cursor:pointer;font-weight:600}
+@media print{.print-btn{display:none}body{margin:12px}}
+</style></head><body>
+<button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+<h1>${escHtml(reportName)}</h1>
+<div class="meta">${escHtml(agentBiz)} (${escHtml(agentName)}) | Generated ${escHtml(generatedAt)} | Display currency: ${escHtml(activeCur)}</div>
+<div class="kpis">
+  <div class="kpi"><small>YTD Sales (Jan-Nov)</small><b>${escHtml(fmtLocal(sumSales))}</b></div>
+  <div class="kpi"><small>Completed Orders</small><b>${sumOrders.toLocaleString()}</b></div>
+  <div class="kpi"><small>Commission Earned</small><b>${escHtml(fmtLocal(sumComm))}</b></div>
+</div>
+<h2>Branch Performance (30 Days)</h2>
+<table><thead><tr><th>Branch</th><th>Manager</th><th style="text-align:right">Orders</th><th style="text-align:right">Sales (30d)</th><th style="text-align:right">Float</th></tr></thead><tbody>${branchRowsHtml}</tbody></table>
+<h2>Top Products (YTD)</h2>
+<table><thead><tr><th>Product</th><th>Category</th><th style="text-align:right">Orders</th><th style="text-align:right">Volume</th><th style="text-align:right">Rate</th><th style="text-align:right">Earned</th></tr></thead><tbody>${productRowsHtml}</tbody></table>
+<h2>Fulfilment SLA Health</h2>
+<table><thead><tr><th>Status</th><th style="text-align:right">Share</th></tr></thead><tbody>${slaRowsHtml}</tbody></table>
+</body></html>`;
+
+        const slug = reportName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'report';
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${slug}-printable-report.html`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function dispatchAnalyticsExport(payload) {
+        if (window.nvAgentApi && typeof window.nvAgentApi.dispatch === 'function') {
+            window.nvAgentApi.dispatch('analytics.export', payload).catch(() => {});
+        }
     }
 
     const csvBtn = document.getElementById('nv-aan-csv-btn');
@@ -470,6 +531,7 @@ $slaRows = [
             const rows = [['Month', 'Orders', 'Sales (USD)', 'Float Cost (USD)', 'Commission (USD)', 'Type']];
             yearData.forEach((m) => rows.push([m.m + ' 2026', m.orders, m.sales, m.cost, m.comm, m.forecast ? 'Forecast' : 'Closed']));
             downloadCsv('agent-sales-2026.csv', rows);
+            dispatchAnalyticsExport({ report: '2026 sales trajectory', format: 'CSV', rows: yearData.length, currency: activeCur });
             if (typeof window.nvToast === 'function') window.nvToast('Downloaded agent-sales-2026.csv');
         });
     }
@@ -500,9 +562,17 @@ $slaRows = [
             const name = b.dataset.aanDl;
             const fmt = b.dataset.aanDlfmt;
             if (fmt === 'CSV') {
-                downloadCsv(name.toLowerCase().replace(/\s+/g, '-') + '.csv', [['Report', 'Generated', 'Agent'], [name, '2026-11-24', 'Kofi Mensah']]);
+                const rows = [['Report', 'Agent', 'Display Currency', 'Month', 'Orders', 'Sales (USD)', 'Commission (USD)']];
+                yearData.filter((m) => !m.forecast).forEach((m) => {
+                    rows.push([name, agentName, activeCur, m.m + ' 2026', m.orders, m.sales, m.comm]);
+                });
+                downloadCsv(name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.csv', rows);
+                if (typeof window.nvToast === 'function') window.nvToast(`Downloaded ${name} (CSV).`);
+            } else {
+                downloadPrintableReport(name);
+                if (typeof window.nvToast === 'function') window.nvToast(`Downloaded printable ${name} report (open to Print / Save as PDF).`);
             }
-            if (typeof window.nvToast === 'function') window.nvToast(`${name} (${fmt}) ready for download.`);
+            dispatchAnalyticsExport({ report: name, format: fmt, currency: activeCur });
         });
     });
 })();

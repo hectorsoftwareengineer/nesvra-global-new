@@ -23,12 +23,15 @@ $statusCls = static fn(string $s): string => match ($s) {
     'Delivered' => 'is-info',
     default     => 'is-bad',
 };
+$curRate = (float) ($nvCurMeta['rate'] ?? 1.0);
+$curSym  = (string) ($nvCurMeta['symbol'] ?? '$');
+$curDec  = (int) ($nvCurMeta['decimals'] ?? 2);
 ?>
 <div class="nv-ov" id="nv-minv-page">
 
     <nav class="nv-tabs" role="tablist" aria-label="Code vault sections">
         <button type="button" class="nv-tabs__item<?= $activeTab === 'codes' ? ' is-active' : '' ?>" data-minv-tab="codes" role="tab" aria-selected="<?= $activeTab === 'codes' ? 'true' : 'false' ?>">
-            Uploaded codes <span class="nv-tabs__badge"><?= $cntAll ?></span>
+            Uploaded codes <span class="nv-tabs__badge" id="nv-minv-tab-badge"><?= $cntAll ?></span>
         </button>
         <button type="button" class="nv-tabs__item<?= $activeTab === 'import' ? ' is-active' : '' ?>" data-minv-tab="import" role="tab" aria-selected="<?= $activeTab === 'import' ? 'true' : 'false' ?>">
             Import CSV
@@ -61,7 +64,7 @@ $statusCls = static fn(string $s): string => match ($s) {
                     data-minv-status="<?= $k ?>"
                     role="tab"
                     aria-selected="<?= $k === 'all' ? 'true' : 'false' ?>">
-                    <?= $lbl ?> <span class="nv-mkt-tab__n"><?= $cnt ?></span>
+                    <?= $lbl ?> <span class="nv-mkt-tab__n" data-minv-cnt="<?= $k ?>"><?= $cnt ?></span>
                 </button>
             <?php endforeach; ?>
         </div>
@@ -134,8 +137,18 @@ $statusCls = static fn(string $s): string => match ($s) {
                 <div>
                     <label class="nv-field__label" for="nv-minv-isku">Target wholesale SKU</label>
                     <select id="nv-minv-isku" class="nv-input">
-                        <?php foreach ($nvMerchantCatalogue as $c): ?>
-                            <option value="<?= htmlspecialchars($c['sku'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($c['sku'] . ' · ' . $c['name'], ENT_QUOTES, 'UTF-8') ?></option>
+                        <?php foreach ($nvMerchantCatalogue as $c):
+                            $b = nv_brand_resolve((string) $c['brand']);
+                        ?>
+                            <option value="<?= htmlspecialchars((string) $c['sku'], ENT_QUOTES, 'UTF-8') ?>"
+                                    data-name="<?= htmlspecialchars((string) $c['name'], ENT_QUOTES, 'UTF-8') ?>"
+                                    data-brand="<?= htmlspecialchars((string) $b['name'], ENT_QUOTES, 'UTF-8') ?>"
+                                    data-logo="<?= htmlspecialchars((string) $b['src'], ENT_QUOTES, 'UTF-8') ?>"
+                                    data-bg="<?= htmlspecialchars((string) $b['bg'], ENT_QUOTES, 'UTF-8') ?>"
+                                    data-short="<?= htmlspecialchars((string) $b['short'], ENT_QUOTES, 'UTF-8') ?>"
+                                    data-cost="<?= number_format((float) $c['wholesale_usd'], 2, '.', '') ?>">
+                                <?= htmlspecialchars($c['sku'] . ' · ' . $c['name'], ENT_QUOTES, 'UTF-8') ?>
+                            </option>
                         <?php endforeach; ?>
                     </select>
                 </div>
@@ -183,10 +196,27 @@ $statusCls = static fn(string $s): string => match ($s) {
     tabs.forEach((t) => t.addEventListener('click', () => switchTab(t.dataset.minvTab)));
     document.getElementById('nv-minv-goimport').addEventListener('click', () => switchTab('import'));
 
+    const curRate = <?= json_encode($curRate) ?>;
+    const curSym  = <?= json_encode($curSym, JSON_HEX_TAG) ?>;
+    const curDec  = <?= json_encode($curDec) ?>;
+    const fmtLocal = (usd) => curSym + (Number(usd || 0) * curRate).toLocaleString(undefined, { minimumFractionDigits: curDec, maximumFractionDigits: curDec });
+
+    function esc(str) {
+        return String(str ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+    function maskCode(raw) {
+        const clean = String(raw || '').trim();
+        if (clean.length >= 8) {
+            return clean.slice(0, 4).toUpperCase() + '-****-****-' + clean.slice(-4).toUpperCase();
+        }
+        return clean.slice(0, Math.max(1, Math.min(2, clean.length))).toUpperCase() + '****';
+    }
+
     // Table filter + pagination
     const qEl = document.getElementById('nv-minv-q');
     const pills = Array.from(document.querySelectorAll('[data-minv-status]'));
-    const rows = Array.from(document.querySelectorAll('#nv-minv-table tbody tr'));
+    const tbody = document.querySelector('#nv-minv-table tbody');
+    const tabBadge = document.getElementById('nv-minv-tab-badge');
     const emptyEl = document.getElementById('nv-minv-empty');
     const footEl = document.getElementById('nv-minv-foot');
     const infoEl = document.getElementById('nv-minv-info');
@@ -194,9 +224,25 @@ $statusCls = static fn(string $s): string => match ($s) {
 
     let curStatus = 'all';
     let curPage = 1;
+    let seqInv = 5510;
     const perPage = 8;
 
+    function syncCounts() {
+        const allRows = Array.from(tbody.querySelectorAll('tr'));
+        const counts = { all: allRows.length, available: 0, reserved: 0, delivered: 0, expired: 0 };
+        allRows.forEach((tr) => {
+            const st = tr.dataset.status || '';
+            if (Object.prototype.hasOwnProperty.call(counts, st)) counts[st]++;
+        });
+        if (tabBadge) tabBadge.textContent = String(counts.all);
+        Object.entries(counts).forEach(([k, val]) => {
+            const el = document.querySelector(`[data-minv-cnt="${k}"]`);
+            if (el) el.textContent = String(val);
+        });
+    }
+
     function applyFilter() {
+        const rows = Array.from(tbody.querySelectorAll('tr'));
         const q = (qEl.value || '').trim().toLowerCase();
         const matched = rows.filter((tr) => {
             const sOk = curStatus === 'all' || tr.dataset.status === curStatus;
@@ -225,6 +271,7 @@ $statusCls = static fn(string $s): string => match ($s) {
                 b.addEventListener('click', () => { curPage = parseInt(b.dataset.p, 10) || 1; applyFilter(); });
             });
         }
+        syncCounts();
     }
 
     pills.forEach((p) => {
@@ -240,23 +287,95 @@ $statusCls = static fn(string $s): string => match ($s) {
     qEl.addEventListener('input', () => { curPage = 1; applyFilter(); });
     applyFilter();
 
-    document.querySelectorAll('.nv-minv-reveal').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            const codeEl = btn.closest('tr').querySelector('.nv-minv-code');
-            const isShown = btn.dataset.shown === '1';
-            codeEl.textContent = isShown ? codeEl.dataset.masked : codeEl.dataset.plain;
-            btn.dataset.shown = isShown ? '0' : '1';
-            btn.textContent = isShown ? 'Reveal' : 'Hide';
-        });
+    tbody.addEventListener('click', (e) => {
+        const btn = e.target.closest('.nv-minv-reveal');
+        if (!btn) return;
+        const codeEl = btn.closest('tr').querySelector('.nv-minv-code');
+        const isShown = btn.dataset.shown === '1';
+        codeEl.textContent = isShown ? codeEl.dataset.masked : codeEl.dataset.plain;
+        btn.dataset.shown = isShown ? '0' : '1';
+        btn.textContent = isShown ? 'Reveal' : 'Hide';
     });
 
     document.getElementById('nv-minv-iform').addEventListener('submit', (e) => {
         e.preventDefault();
-        if (typeof window.nvToast === 'function') {
-            window.nvToast('Voucher codes encrypted and added to Code Vault.');
+        const skuSel = document.getElementById('nv-minv-isku');
+        const opt = skuSel.options[skuSel.selectedIndex];
+        const sku = opt ? opt.value : '';
+        const name = (opt && opt.dataset.name) || sku;
+        const brand = (opt && opt.dataset.brand) || sku;
+        const logo = (opt && opt.dataset.logo) || '';
+        const bg = (opt && opt.dataset.bg) || '#061B52';
+        const short = (opt && opt.dataset.short) || 'NV';
+        const costUsd = parseFloat((opt && opt.dataset.cost) || '0') || 0;
+        const batch = (document.getElementById('nv-minv-ibatch').value || '').trim() || 'STK-NEW';
+        const rawText = document.getElementById('nv-minv-icodes').value || '';
+        const codes = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+
+        if (!codes.length) {
+            window.nvToast?.('Please paste at least one voucher code.', 'warn');
+            return;
         }
+
+        const badgeHtml = logo
+            ? `<span class="nv-ord-item__ico nv-brand-ico" style="width:36px;height:36px;background:${esc(bg)};border:1px solid rgba(15,23,42,0.10);padding:5px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;overflow:hidden"><img src="${esc(logo)}" alt="${esc(brand)}" style="width:100%;height:100%;object-fit:contain;display:block"></span>`
+            : `<span class="nv-ord-item__ico" style="width:36px;height:36px;border-radius:10px;background:${esc(bg)};color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:0 0 auto">${esc(short)}</span>`;
+
+        const importedPayload = [];
+        codes.slice().reverse().forEach((plain) => {
+            const id = 'INV-' + (seqInv++);
+            const masked = maskCode(plain);
+            importedPayload.unshift({ id, sku, masked, batch });
+
+            const tr = document.createElement('tr');
+            tr.dataset.status = 'available';
+            tr.dataset.search = `${id} ${sku} ${name} ${brand} ${batch} ${masked}`.toLowerCase();
+            tr.innerHTML = `
+                <td data-label="Product">
+                    <div class="nv-ord-item">
+                        ${badgeHtml}
+                        <div class="nv-ord-item__meta">
+                            <strong>${esc(name)}</strong>
+                            <small>${esc(id)} · ${esc(sku)}</small>
+                        </div>
+                    </div>
+                </td>
+                <td data-label="Code">
+                    <code class="nv-minv-code" data-masked="${esc(masked)}" data-plain="${esc(plain)}" style="font-size:12px;font-weight:700;padding:3px 8px;border-radius:7px;background:var(--nv-card-2);border:1px solid var(--nv-line)">${esc(masked)}</code>
+                </td>
+                <td data-label="Batch"><span class="nv-muted">${esc(batch)}</span></td>
+                <td data-label="Expiry"><span class="nv-muted">No expiry</span></td>
+                <td data-label="Unit cost" class="is-num"><strong>${esc(fmtLocal(costUsd))}</strong></td>
+                <td data-label="Status"><span class="nv-pill is-good">Available</span></td>
+                <td data-label="Action" class="is-num">
+                    <button type="button" class="nv-btn-ghost nv-minv-reveal" style="height:30px;padding:0 10px;font-size:12px">Reveal</button>
+                </td>`;
+            tbody.prepend(tr);
+        });
+
+        window.nvMerchantApi?.dispatch('inventory.import', {
+            sku,
+            product: name,
+            brand,
+            batch,
+            cost_usd: Number(costUsd.toFixed(2)),
+            count: codes.length,
+            codes: importedPayload,
+        });
+
         document.getElementById('nv-minv-icodes').value = '';
+        curStatus = 'all';
+        curPage = 1;
+        pills.forEach((x) => {
+            const on = x.dataset.minvStatus === 'all';
+            x.classList.toggle('is-active', on);
+            x.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        applyFilter();
         switchTab('codes');
+        if (typeof window.nvToast === 'function') {
+            window.nvToast(`${codes.length} voucher code${codes.length === 1 ? '' : 's'} encrypted and added to Code Vault.`, 'good');
+        }
     });
 })();
 </script>

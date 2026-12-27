@@ -9,12 +9,107 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/dashboard/partials/wallets-data.php';
 require_once dirname(__DIR__, 2) . '/data/platform-api.php';
 
+$nvMerchantApi = [
+    'server_base'   => '', // Set e.g. 'https://api.nesvra.example' for live SSR hydration
+    'endpoint_base' => '', // Set e.g. 'https://api.nesvra.example' for live client fetch()
+    'csrf_header'   => 'X-CSRF-Token',
+    'timeout_ms'    => 10000,
+    'routes'        => [
+        'overview.snapshot'       => ['method' => 'GET',  'path' => '/api/merchant/overview'],
+        'catalogue.order'         => ['method' => 'POST', 'path' => '/api/merchant/catalogue/orders'],
+        'bulk.submit_csv'         => ['method' => 'POST', 'path' => '/api/merchant/bulk/csv'],
+        'bulk.submit_manual'      => ['method' => 'POST', 'path' => '/api/merchant/bulk/manual'],
+        'bulk.retry_item'         => ['method' => 'POST', 'path' => '/api/merchant/bulk/items/retry'],
+        'bulk.retry_failed'       => ['method' => 'POST', 'path' => '/api/merchant/bulk/retry-failed'],
+        'inventory.import'        => ['method' => 'POST', 'path' => '/api/merchant/inventory/import'],
+        'pricing.save_rule'       => ['method' => 'POST', 'path' => '/api/merchant/pricing/rules'],
+        'pricing.toggle_rule'     => ['method' => 'POST', 'path' => '/api/merchant/pricing/rules/status'],
+        'customers.create'        => ['method' => 'POST', 'path' => '/api/merchant/customers'],
+        'invoices.create'         => ['method' => 'POST', 'path' => '/api/merchant/invoices'],
+        'invoices.send'           => ['method' => 'POST', 'path' => '/api/merchant/invoices/send'],
+        'invoices.remind'         => ['method' => 'POST', 'path' => '/api/merchant/invoices/remind'],
+        'invoices.pay_platform'   => ['method' => 'POST', 'path' => '/api/merchant/invoices/platform/pay'],
+        'payment_links.create'    => ['method' => 'POST', 'path' => '/api/merchant/payment-links'],
+        'payment_links.toggle'    => ['method' => 'POST', 'path' => '/api/merchant/payment-links/status'],
+        'balances.fund'           => ['method' => 'POST', 'path' => '/api/merchant/balances/fund'],
+        'balances.convert'        => ['method' => 'POST', 'path' => '/api/merchant/balances/convert'],
+        'payouts.create'          => ['method' => 'POST', 'path' => '/api/merchant/payouts'],
+        'payouts.decide'          => ['method' => 'POST', 'path' => '/api/merchant/payouts/decide'],
+        'payouts.add_beneficiary' => ['method' => 'POST', 'path' => '/api/merchant/payouts/beneficiaries'],
+        'settlements.export'      => ['method' => 'POST', 'path' => '/api/merchant/settlements/export'],
+        'developers.create_app'   => ['method' => 'POST', 'path' => '/api/merchant/developers/apps'],
+        'developers.generate_key' => ['method' => 'POST', 'path' => '/api/merchant/developers/keys'],
+        'developers.rotate_key'   => ['method' => 'POST', 'path' => '/api/merchant/developers/keys/rotate'],
+        'developers.revoke_key'   => ['method' => 'POST', 'path' => '/api/merchant/developers/keys/revoke'],
+        'developers.add_ip'       => ['method' => 'POST', 'path' => '/api/merchant/developers/ip-allowlist'],
+        'developers.remove_ip'    => ['method' => 'POST', 'path' => '/api/merchant/developers/ip-allowlist/remove'],
+        'webhooks.create'         => ['method' => 'POST', 'path' => '/api/merchant/webhooks'],
+        'webhooks.toggle'         => ['method' => 'POST', 'path' => '/api/merchant/webhooks/status'],
+        'webhooks.ping'           => ['method' => 'POST', 'path' => '/api/merchant/webhooks/ping'],
+        'webhooks.retry_event'    => ['method' => 'POST', 'path' => '/api/merchant/webhooks/events/retry'],
+        'business.save_profile'   => ['method' => 'POST', 'path' => '/api/merchant/business/profile'],
+        'business.save_tax'       => ['method' => 'POST', 'path' => '/api/merchant/business/tax'],
+        'business.upload_kyb'     => ['method' => 'POST', 'path' => '/api/merchant/business/kyb'],
+        'business.add_location'   => ['method' => 'POST', 'path' => '/api/merchant/business/locations'],
+        'team.invite'             => ['method' => 'POST', 'path' => '/api/merchant/team/invite'],
+        'team.save_roles'         => ['method' => 'POST', 'path' => '/api/merchant/team/roles'],
+        'settings.save'           => ['method' => 'POST', 'path' => '/api/merchant/settings'],
+        'settings.toggle_notif'   => ['method' => 'POST', 'path' => '/api/merchant/settings/notifications'],
+        'notifications.mark_all_read' => ['method' => 'POST', 'path' => '/api/merchant/notifications/read-all'],
+        'security.update_2fa'     => ['method' => 'POST', 'path' => '/api/merchant/security/2fa'],
+        'security.send_otp'       => ['method' => 'POST', 'path' => '/api/merchant/security/otp'],
+        'security.reset_password' => ['method' => 'POST', 'path' => '/api/merchant/security/password'],
+        'security.reset_pin'      => ['method' => 'POST', 'path' => '/api/merchant/security/pin'],
+        'security.toggle_alerts'  => ['method' => 'POST', 'path' => '/api/merchant/security/alerts'],
+        'security.revoke_device'  => ['method' => 'POST', 'path' => '/api/merchant/security/devices/revoke'],
+        'security.signout_session'=> ['method' => 'POST', 'path' => '/api/merchant/security/sessions/signout'],
+        'security.signout_others' => ['method' => 'POST', 'path' => '/api/merchant/security/sessions/signout-others'],
+        'support.create_ticket'   => ['method' => 'POST', 'path' => '/api/merchant/support/tickets'],
+        'support.reply_ticket'    => ['method' => 'POST', 'path' => '/api/merchant/support/reply'],
+        'support.update_status'   => ['method' => 'POST', 'path' => '/api/merchant/support/status'],
+    ],
+];
+
+if (!function_exists('nv_merchant_api_fetch')) {
+    function nv_merchant_api_fetch(string $endpointPath, $fallback, int $timeoutSec = 3)
+    {
+        global $nvMerchantApi;
+        $base = rtrim((string) ($nvMerchantApi['server_base'] ?? ''), '/');
+        if ($base === '') {
+            return $fallback;
+        }
+        $url = $base . '/' . ltrim($endpointPath, '/');
+        $ctx = stream_context_create([
+            'http' => [
+                'method'        => 'GET',
+                'timeout'       => $timeoutSec,
+                'header'        => "Accept: application/json\r\n",
+                'ignore_errors' => true,
+            ],
+        ]);
+        $raw = @file_get_contents($url, false, $ctx);
+        if (!is_string($raw) || $raw === '') {
+            return $fallback;
+        }
+        $statusLine = (string) ($http_response_header[0] ?? '');
+        if (!preg_match('/\s2\d\d\s/', $statusLine)) {
+            return $fallback;
+        }
+        $decoded = json_decode($raw, true);
+        if (!is_array($decoded)) {
+            return $fallback;
+        }
+        return array_key_exists('data', $decoded) ? $decoded['data'] : $decoded;
+    }
+}
+
 $nvMerchantProfile = [
     'legal'          => 'Brightpath Retail Ltd',
     'trading'        => 'Brightpath Retail',
     'reg_no'         => 'RC-1846203',
     'country'        => 'Nigeria',
     'email'          => 'ops@brightpath.example',
+    'phone'          => '+234 809 555 0144',
     'owner_name'     => 'Kola Adeyemi',
     'role'           => 'Owner · Production',
     'kyb_status'     => 'Verified',
@@ -23,9 +118,9 @@ $nvMerchantProfile = [
     'gross_sales_30d'=> 48210.00,
     'orders_30d'     => 3184,
     'margin_30d'     => 3420.00,
-    'fulfilment_pct' => 98.7,
-    'pending_orders' => 41,
-    'api_apps'       => 3,
+    'fulfilment_pct' => 96.1,
+    'pending_orders' => 70,
+    'api_apps'       => 4,
     'api_req_today'  => 4812,
     'webhook_rate'   => 99.2,
     'key_rotate_days'=> 21,
@@ -34,47 +129,188 @@ $nvMerchantProfile = [
 $nvMerchantDefaultCountry = nv_platform_country_code((string) ($nvMerchantProfile['country'] ?? 'Nigeria'), 'NG');
 $nvMerchantTelecom = nv_platform_telecom(null, '../');
 
-// Multi-currency merchant wallets (40x scale matching core/views/workspace/views/wallet.php)
+// Multi-currency merchant wallets reconciled with settled inflows, pending settlements & reserved payouts
 $nvMerchantWallets = nv_get_wallets(40.0);
+foreach ($nvMerchantWallets as &$mw) {
+    $mc = strtoupper((string) ($mw['code'] ?? ''));
+    if ($mc === 'USD') {
+        $mw['pending']  = 2310.00; // STL-8841 scheduled settlement
+        $mw['reserved'] = 4250.00; // PAY-7745 ($1,850) + PAY-7741 ($2,400) pending approval
+    } elseif ($mc === 'GBP') {
+        $mw['amount']   = 2618.00; // Covers INV-7039 (£980) + PLK-5018 (£1,638) + STL-8837 (£872.20)
+    } elseif ($mc === 'KES') {
+        $mw['amount']   = 183200.00; // Covers BTH-9031 (KES 83,200)
+    } elseif ($mc === 'GHS') {
+        $mw['pending']  = 12544.00; // STL-8838 reconciling
+    }
+}
+unset($mw);
 $nvMerchantTotalUsd = nv_wallets_usd_total($nvMerchantWallets);
 
-// Consistent merchant orders across Portal, API, and Bulk upload
+// Default merchant wallet matches home country currency (NG -> NGN)
+$nvMerchantHomeCur = strtoupper((string) ($nvMerchantTelecom[$nvMerchantDefaultCountry]['currency'] ?? 'USD'));
+$nvMerchantDefaultWallet = 'USD';
+foreach ($nvMerchantWallets as $wRow) {
+    if (strtoupper((string) ($wRow['code'] ?? '')) === $nvMerchantHomeCur && (float) ($wRow['amount'] ?? 0) > 0) {
+        $nvMerchantDefaultWallet = $nvMerchantHomeCur;
+        break;
+    }
+}
+
+// Consistent merchant orders across Portal, API, and Bulk upload (standardized FX: EUR/0.92, GHS/15.4, KES/129)
 $nvMerchantOrders = [
-    ['id' => 'MOR-9104', 'date' => 'Nov 24, 3:12 PM', 'product' => 'Amazon US Gift Card $50',       'qty' => 25,  'channel' => 'API',         'cur' => 'USD', 'value' => 1250.00,   'margin' => 62.50,  'usd' => 1250.00, 'customer' => 'api@kora-retail.example',   'ref' => 'TXN-994104', 'status' => 'Completed'],
-    ['id' => 'MOR-9103', 'date' => 'Nov 24, 1:45 PM', 'product' => 'MTN Nigeria 5GB Data Bundle',    'qty' => 120, 'channel' => 'Bulk upload', 'cur' => 'NGN', 'value' => 1550400.0, 'margin' => 46512.0,'usd' => 1020.00, 'customer' => 'Batch BTH-9041 (120 rows)', 'ref' => 'TXN-994103', 'status' => 'Completed'],
-    ['id' => 'MOR-9102', 'date' => 'Nov 24, 11:20 AM','product' => 'Europe Travel eSIM · 10GB',      'qty' => 18,  'channel' => 'Portal',      'cur' => 'EUR', 'value' => 432.00,    'margin' => 51.84,  'usd' => 466.56,  'customer' => 'tunde.bello@roamhub.ng',    'ref' => 'TXN-994102', 'status' => 'Pending'],
-    ['id' => 'MOR-9101', 'date' => 'Nov 23, 6:08 PM', 'product' => 'Steam PC Wallet $25',            'qty' => 40,  'channel' => 'API',         'cur' => 'USD', 'value' => 1000.00,   'margin' => 45.00,  'usd' => 1000.00, 'customer' => 'fulfil@lagosgamers.ng',     'ref' => 'TXN-994101', 'status' => 'Completed'],
-    ['id' => 'MOR-9100', 'date' => 'Nov 23, 4:30 PM', 'product' => 'Microsoft 365 Business 1-Year',  'qty' => 10,  'channel' => 'Portal',      'cur' => 'USD', 'value' => 990.00,    'margin' => 79.20,  'usd' => 990.00,  'customer' => 'it@apexconsulting.example', 'ref' => 'TXN-994100', 'status' => 'Completed'],
-    ['id' => 'MOR-9099', 'date' => 'Nov 23, 2:15 PM', 'product' => 'Apple Gift Card $100',           'qty' => 15,  'channel' => 'API',         'cur' => 'USD', 'value' => 1500.00,   'margin' => 60.00,  'usd' => 1500.00, 'customer' => 'orders@paygrid.africa',     'ref' => 'TXN-994099', 'status' => 'Processing'],
-    ['id' => 'MOR-9098', 'date' => 'Nov 22, 5:40 PM', 'product' => 'MTN Ghana Airtime Top-up',       'qty' => 85,  'channel' => 'Bulk upload', 'cur' => 'GHS', 'value' => 8500.00,   'margin' => 255.00, 'usd' => 545.00,  'customer' => 'Batch BTH-9039 (85 rows)',  'ref' => 'TXN-994098', 'status' => 'Completed'],
-    ['id' => 'MOR-9097', 'date' => 'Nov 22, 12:19 PM','product' => 'Spotify Premium 6-Month Code',   'qty' => 30,  'channel' => 'Portal',      'cur' => 'USD', 'value' => 1800.00,   'margin' => 90.00,  'usd' => 1800.00, 'customer' => 'gift@streamdesk.example',   'ref' => 'TXN-994097', 'status' => 'Completed'],
-    ['id' => 'MOR-9096', 'date' => 'Nov 21, 9:55 AM', 'product' => 'PlayStation Store $50',          'qty' => 12,  'channel' => 'API',         'cur' => 'USD', 'value' => 600.00,    'margin' => 24.00,  'usd' => 600.00,  'customer' => 'api@kora-retail.example',   'ref' => 'TXN-994096', 'status' => 'Failed'],
-    ['id' => 'MOR-9095', 'date' => 'Nov 20, 3:05 PM', 'product' => 'Global Travel eSIM · 5GB',       'qty' => 22,  'channel' => 'Portal',      'cur' => 'USD', 'value' => 528.00,    'margin' => 63.36,  'usd' => 528.00,  'customer' => 'desk@atlasfly.example',     'ref' => 'TXN-994095', 'status' => 'Completed'],
+    ['id' => 'MOR-9104', 'date' => 'Nov 24, 3:12 PM', 'product' => 'Amazon Gift Card $50',          'qty' => 25,  'channel' => 'API',         'cur' => 'USD', 'value' => 1187.50,   'margin' => 62.50,  'usd' => 1187.50, 'customer' => 'api@kora-retail.example',   'ref' => 'TXN-994104', 'status' => 'Completed'],
+    ['id' => 'MOR-9103', 'date' => 'Nov 24, 1:45 PM', 'product' => 'MTN Nigeria 5GB Data Bundle',   'qty' => 120, 'channel' => 'Bulk upload', 'cur' => 'NGN', 'value' => 1550400.0, 'margin' => 46512.0,'usd' => 1020.00, 'customer' => 'Batch BTH-9041 (120 rows)', 'ref' => 'TXN-994103', 'status' => 'Completed'],
+    ['id' => 'MOR-9102', 'date' => 'Nov 24, 11:20 AM','product' => 'Europe 10 GB eSIM',             'qty' => 18,  'channel' => 'Portal',      'cur' => 'EUR', 'value' => 432.00,    'margin' => 51.84,  'usd' => 469.57,  'customer' => 'tunde.bello@roamhub.ng',    'ref' => 'TXN-994102', 'status' => 'Pending'],
+    ['id' => 'MOR-9101', 'date' => 'Nov 23, 6:08 PM', 'product' => 'Steam PC Wallet Code',          'qty' => 40,  'channel' => 'API',         'cur' => 'USD', 'value' => 1000.00,   'margin' => 45.00,  'usd' => 1000.00, 'customer' => 'fulfil@lagosgamers.ng',     'ref' => 'TXN-994101', 'status' => 'Completed'],
+    ['id' => 'MOR-9100', 'date' => 'Nov 23, 4:30 PM', 'product' => 'Microsoft 365 Business 1-Year', 'qty' => 10,  'channel' => 'Portal',      'cur' => 'USD', 'value' => 990.00,    'margin' => 79.20,  'usd' => 990.00,  'customer' => 'it@apexconsulting.example', 'ref' => 'TXN-994100', 'status' => 'Completed'],
+    ['id' => 'MOR-9099', 'date' => 'Nov 23, 2:15 PM', 'product' => 'Apple Store Card',              'qty' => 15,  'channel' => 'API',         'cur' => 'USD', 'value' => 1500.00,   'margin' => 60.00,  'usd' => 1500.00, 'customer' => 'orders@paygrid.africa',     'ref' => 'TXN-994099', 'status' => 'Processing'],
+    ['id' => 'MOR-9098', 'date' => 'Nov 22, 5:40 PM', 'product' => 'MTN Ghana Airtime Top-up',      'qty' => 85,  'channel' => 'Bulk upload', 'cur' => 'GHS', 'value' => 8500.00,   'margin' => 255.00, 'usd' => 551.95,  'customer' => 'Batch BTH-9039 (85 rows)',  'ref' => 'TXN-994098', 'status' => 'Completed'],
+    ['id' => 'MOR-9097', 'date' => 'Nov 22, 12:19 PM','product' => 'Spotify Premium Membership',    'qty' => 30,  'channel' => 'Portal',      'cur' => 'USD', 'value' => 1800.00,   'margin' => 90.00,  'usd' => 1800.00, 'customer' => 'gift@streamdesk.example',   'ref' => 'TXN-994097', 'status' => 'Completed'],
+    ['id' => 'MOR-9096', 'date' => 'Nov 21, 9:55 AM', 'product' => 'PlayStation Console Credit',    'qty' => 12,  'channel' => 'API',         'cur' => 'USD', 'value' => 600.00,    'margin' => 24.00,  'usd' => 600.00,  'customer' => 'api@kora-retail.example',   'ref' => 'TXN-994096', 'status' => 'Failed'],
+    ['id' => 'MOR-9095', 'date' => 'Nov 20, 3:05 PM', 'product' => 'Global 3 GB eSIM',              'qty' => 22,  'channel' => 'Portal',      'cur' => 'USD', 'value' => 528.00,    'margin' => 63.36,  'usd' => 528.00,  'customer' => 'desk@atlasfly.example',     'ref' => 'TXN-994095', 'status' => 'Completed'],
 ];
 
-// Wholesale catalogue (anchored in USD, live local display supported)
-$nvMerchantCatalogue = [
-    ['sku' => 'GC-AMZ-050',  'name' => 'Amazon US Gift Card $50',       'brand' => 'Amazon',      'category' => 'Gift cards',       'region' => 'United States', 'wholesale_usd' => 47.50, 'retail_usd' => 50.00, 'margin_pct' => 5.0,  'stock_mode' => 'Instant API', 'min_qty' => 5,  'status' => 'Active',    'bg' => '#232F3E', 'fg' => '#FF9900', 'short' => 'AMZ'],
-    ['sku' => 'GC-APL-100',  'name' => 'Apple Gift Card $100',          'brand' => 'Apple',       'category' => 'Gift cards',       'region' => 'United States', 'wholesale_usd' => 96.00, 'retail_usd' => 100.00,'margin_pct' => 4.0,  'stock_mode' => 'Instant API', 'min_qty' => 5,  'status' => 'Active',    'bg' => '#1D1D1F', 'fg' => '#FFFFFF', 'short' => 'APL'],
-    ['sku' => 'GC-NFLX-030', 'name' => 'Netflix Gift Card $30',         'brand' => 'Netflix',     'category' => 'Gift cards',       'region' => 'Global',        'wholesale_usd' => 28.50, 'retail_usd' => 30.00, 'margin_pct' => 5.0,  'stock_mode' => 'Code Vault',  'min_qty' => 10, 'status' => 'Active',    'bg' => '#141414', 'fg' => '#E50914', 'short' => 'NFX'],
-    ['sku' => 'GM-STM-025',  'name' => 'Steam PC Wallet $25',           'brand' => 'Steam',       'category' => 'Gaming',           'region' => 'Global',        'wholesale_usd' => 23.88, 'retail_usd' => 25.00, 'margin_pct' => 4.5,  'stock_mode' => 'Instant API', 'min_qty' => 10, 'status' => 'Active',    'bg' => '#171A21', 'fg' => '#66C0F4', 'short' => 'STM'],
-    ['sku' => 'GM-PSN-050',  'name' => 'PlayStation Store $50',         'brand' => 'PlayStation', 'category' => 'Gaming',           'region' => 'United States', 'wholesale_usd' => 48.00, 'retail_usd' => 50.00, 'margin_pct' => 4.0,  'stock_mode' => 'Code Vault',  'min_qty' => 5,  'status' => 'Low stock', 'bg' => '#003791', 'fg' => '#FFFFFF', 'short' => 'PSN'],
-    ['sku' => 'SW-SPT-006',  'name' => 'Spotify Premium 6-Month Code',  'brand' => 'Spotify',     'category' => 'Software & cloud', 'region' => 'Global',        'wholesale_usd' => 57.00, 'retail_usd' => 60.00, 'margin_pct' => 5.0,  'stock_mode' => 'Code Vault',  'min_qty' => 5,  'status' => 'Active',    'bg' => '#121212', 'fg' => '#1DB954', 'short' => 'SPT'],
-    ['sku' => 'SW-MS365-1Y', 'name' => 'Microsoft 365 Business 1-Year', 'brand' => 'Microsoft',   'category' => 'Software & cloud', 'region' => 'Global',        'wholesale_usd' => 91.08, 'retail_usd' => 99.00, 'margin_pct' => 8.0,  'stock_mode' => 'Code Vault',  'min_qty' => 2,  'status' => 'Active',    'bg' => '#0078D4', 'fg' => '#FFFFFF', 'short' => 'M36'],
-    ['sku' => 'SW-NVPN-1Y',  'name' => 'NordVPN Complete 1-Year Key',   'brand' => 'NordVPN',     'category' => 'Software & cloud', 'region' => 'Global',        'wholesale_usd' => 27.60, 'retail_usd' => 31.20, 'margin_pct' => 11.5, 'stock_mode' => 'Instant API', 'min_qty' => 5,  'status' => 'Active',    'bg' => '#3E5FFF', 'fg' => '#FFFFFF', 'short' => 'NVN'],
-    ['sku' => 'DT-MTN-5GB',  'name' => 'MTN Nigeria 5GB Data Bundle',   'brand' => 'MTN',         'category' => 'Mobile data',      'region' => 'Nigeria',       'wholesale_usd' => 8.24,  'retail_usd' => 8.50,  'margin_pct' => 3.0,  'stock_mode' => 'Instant API', 'min_qty' => 20, 'status' => 'Active',    'bg' => '#FFCC00', 'fg' => '#111111', 'short' => 'MTN'],
-    ['sku' => 'AR-MTN-GH',   'name' => 'MTN Ghana Airtime Top-up',      'brand' => 'MTN',         'category' => 'Airtime',          'region' => 'Ghana',         'wholesale_usd' => 6.21,  'retail_usd' => 6.40,  'margin_pct' => 3.0,  'stock_mode' => 'Instant API', 'min_qty' => 25, 'status' => 'Active',    'bg' => '#FFCC00', 'fg' => '#111111', 'short' => 'GH'],
-    ['sku' => 'ES-EUR-10G',  'name' => 'Europe Travel eSIM · 10GB',     'brand' => 'Airalo EU',   'category' => 'Travel eSIMs',     'region' => 'Europe (34)',   'wholesale_usd' => 21.12, 'retail_usd' => 24.00, 'margin_pct' => 12.0, 'stock_mode' => 'Instant API', 'min_qty' => 5,  'status' => 'Active',    'bg' => '#061B52', 'fg' => '#FFFFFF', 'short' => 'EU'],
-    ['sku' => 'ES-GLB-05G',  'name' => 'Global Travel eSIM · 5GB',      'brand' => 'Airalo Glb',  'category' => 'Travel eSIMs',     'region' => '130+ Countries','wholesale_usd' => 21.12, 'retail_usd' => 24.00, 'margin_pct' => 12.0, 'stock_mode' => 'Instant API', 'min_qty' => 5,  'status' => 'Active',    'bg' => '#2B5BFF', 'fg' => '#FFFFFF', 'short' => 'GLB'],
+// Single-source Wholesale Catalogue hydrated strictly from app/data/platform-api.php
+$nvMerchantCatalogue = [];
+$nvDivCatMap = [
+    'gift-cards'       => 'Gift cards',
+    'gaming'           => 'Gaming',
+    'digital-products' => 'Software & cloud',
 ];
+foreach (nv_platform_gift_cards('../') as $gc) {
+    $mPct   = (float) ($gc['margin_pct'] ?? 5.0);
+    $retUsd = (float) ($gc['denominations'][0] ?? $gc['price_from'] ?? 10.00);
+    $whoUsd = round($retUsd * (1 - $mPct / 100), 2);
+    $nvMerchantCatalogue[] = [
+        'sku'           => (string) $gc['sku'],
+        'name'          => (string) $gc['name'],
+        'brand'         => (string) $gc['brand'],
+        'category'      => $nvDivCatMap[(string) ($gc['division'] ?? 'gift-cards')] ?? 'Gift cards',
+        'region'        => (string) ($gc['region'] ?? 'Global'),
+        'denominations' => $gc['denominations'] ?? [$retUsd],
+        'wholesale_usd' => $whoUsd,
+        'retail_usd'    => $retUsd,
+        'margin_pct'    => $mPct,
+        'stock_mode'    => (string) ($gc['stock_mode'] ?? 'Instant API'),
+        'min_qty'       => (int) ($gc['min_qty'] ?? 5),
+        'status'        => 'Active',
+        'logo'          => (string) ($gc['logo'] ?? ''),
+        'bg'            => (string) ($gc['bg'] ?? '#061B52'),
+        'fg'            => '#FFFFFF',
+        'short'         => (string) ($gc['mono'] ?? 'NV'),
+        'colors'        => $gc['colors'] ?? ['#061B52', '#2B5BFF'],
+    ];
+}
+// Append home-country real telecom operators (Airtime + popular Data plan)
+$nvHomeTel = $nvMerchantTelecom[$nvMerchantDefaultCountry] ?? [];
+foreach (($nvHomeTel['operators'] ?? []) as $op) {
+    $opComm = (float) ($op['airtime']['commission_pct'] ?? 4.0);
+    $airRet = 10.00;
+    $nvMerchantCatalogue[] = [
+        'sku'           => 'AIR-' . strtoupper(str_replace('-', '_', (string) $op['id'])),
+        'name'          => (string) $op['name'] . ' Airtime',
+        'brand'         => (string) $op['name'],
+        'category'      => 'Airtime',
+        'region'        => (string) ($nvHomeTel['name'] ?? 'Nigeria'),
+        'denominations' => $op['airtime']['presets_usd'] ?? [5, 10, 20, 50],
+        'wholesale_usd' => round($airRet * (1 - $opComm / 100), 2),
+        'retail_usd'    => $airRet,
+        'margin_pct'    => $opComm,
+        'stock_mode'    => 'Instant API',
+        'min_qty'       => 10,
+        'status'        => 'Active',
+        'logo'          => (string) ($op['logo'] ?? ''),
+        'bg'            => (string) ($op['bg'] ?? '#061B52'),
+        'fg'            => '#FFFFFF',
+        'short'         => (string) ($op['mono'] ?? 'NV'),
+        'colors'        => [(string) ($op['color'] ?? '#2B5BFF'), '#061B52'],
+    ];
+    if (!empty($op['data_plans'][0])) {
+        $dp = $op['data_plans'][count($op['data_plans']) > 2 ? 2 : 0];
+        $dpRet = (float) ($dp['price_usd'] ?? 5.00);
+        $nvMerchantCatalogue[] = [
+            'sku'           => (string) $dp['sku'],
+            'name'          => (string) $op['name'] . ' ' . (string) $dp['label'] . ' (' . (string) $dp['validity'] . ')',
+            'brand'         => (string) $op['name'],
+            'category'      => 'Mobile data',
+            'region'        => (string) ($nvHomeTel['name'] ?? 'Nigeria'),
+            'denominations' => [$dpRet],
+            'wholesale_usd' => round($dpRet * (1 - $opComm / 100), 2),
+            'retail_usd'    => $dpRet,
+            'margin_pct'    => $opComm,
+            'stock_mode'    => 'Instant API',
+            'min_qty'       => 10,
+            'status'        => 'Active',
+            'logo'          => (string) ($op['logo'] ?? ''),
+            'bg'            => (string) ($op['bg'] ?? '#061B52'),
+            'fg'            => '#FFFFFF',
+            'short'         => (string) ($op['mono'] ?? 'NV'),
+            'colors'        => [(string) ($op['color'] ?? '#2B5BFF'), '#061B52'],
+        ];
+    }
+}
+// Append featured Travel eSIM plans from app/data/esim.php
+foreach (array_slice(nv_platform_esims(null, '../'), 0, 4) as $ep) {
+    $epRet = (float) ($ep['price'] ?? 15.00);
+    $nvMerchantCatalogue[] = [
+        'sku'           => 'ES-' . strtoupper(substr(preg_replace('/[^a-zA-Z0-9]/', '', (string) $ep['slug']), 0, 10)),
+        'name'          => (string) $ep['name'] . ' eSIM (' . (int) $ep['days'] . ' days)',
+        'brand'         => 'Airalo',
+        'category'      => 'Travel eSIMs',
+        'region'        => (string) ($ep['destination'] ?? 'Global'),
+        'denominations' => [$epRet],
+        'wholesale_usd' => round($epRet * 0.88, 2),
+        'retail_usd'    => $epRet,
+        'margin_pct'    => 12.0,
+        'stock_mode'    => 'Instant API',
+        'min_qty'       => 5,
+        'status'        => 'Active',
+        'logo'          => nv_platform_asset_url('assets/images/brands/airalo.svg', '../'),
+        'bg'            => '#FFFFFF',
+        'fg'            => '#061B52',
+        'short'         => 'ES',
+        'colors'        => ['#061B52', '#2B5BFF'],
+    ];
+}
 
-// Bulk order batches
+// Reconciled Bulk order batches + centralized per-row breakdowns
 $nvMerchantBatches = [
-    ['id' => 'BTH-9041', 'date' => 'Nov 24, 1:45 PM', 'title' => 'Lagos field staff 5GB data',   'channel' => 'CSV upload',     'rows' => 120, 'ok' => 120, 'failed' => 0, 'cur' => 'NGN', 'total' => 1550400.0, 'usd' => 1020.00, 'status' => 'Completed', 'ref' => 'TXN-994103'],
-    ['id' => 'BTH-9039', 'date' => 'Nov 22, 5:40 PM', 'title' => 'Accra partner airtime run',    'channel' => 'CSV upload',     'rows' => 85,  'ok' => 85,  'failed' => 0, 'cur' => 'GHS', 'total' => 8500.00,   'usd' => 545.00,  'status' => 'Completed', 'ref' => 'TXN-994098'],
-    ['id' => 'BTH-9036', 'date' => 'Nov 19, 10:15 AM','title' => 'Holiday Amazon $50 incentives', 'channel' => 'Manual builder', 'rows' => 30,  'ok' => 28,  'failed' => 2, 'cur' => 'USD', 'total' => 1400.00,   'usd' => 1400.00, 'status' => 'Partial',   'ref' => 'TXN-993910'],
-    ['id' => 'BTH-9031', 'date' => 'Nov 15, 4:02 PM', 'title' => 'Nairobi Safaricom data batch',  'channel' => 'CSV upload',     'rows' => 64,  'ok' => 64,  'failed' => 0, 'cur' => 'KES', 'total' => 83200.00,  'usd' => 640.00,  'status' => 'Completed', 'ref' => 'TXN-993640'],
-    ['id' => 'BTH-9024', 'date' => 'Nov 09, 9:30 AM', 'title' => 'PlayStation $50 distributor',   'channel' => 'CSV upload',     'rows' => 15,  'ok' => 0,   'failed' => 15,'cur' => 'USD', 'total' => 750.00,    'usd' => 750.00,  'status' => 'Failed',    'ref' => 'TXN-993102'],
+    ['id' => 'BTH-9041', 'date' => 'Nov 24, 1:45 PM', 'title' => 'Lagos field staff 5GB data',    'channel' => 'CSV upload',     'rows' => 120, 'ok' => 120, 'failed' => 0, 'cur' => 'NGN', 'total' => 1550400.0, 'usd' => 1020.00, 'status' => 'Completed', 'ref' => 'TXN-994103'],
+    ['id' => 'BTH-9039', 'date' => 'Nov 22, 5:40 PM', 'title' => 'Accra partner airtime run',     'channel' => 'CSV upload',     'rows' => 85,  'ok' => 85,  'failed' => 0, 'cur' => 'GHS', 'total' => 8500.00,   'usd' => 551.95,  'status' => 'Completed', 'ref' => 'TXN-994098'],
+    ['id' => 'BTH-9036', 'date' => 'Nov 19, 10:15 AM','title' => 'Holiday Amazon $50 incentives', 'channel' => 'Manual builder', 'rows' => 30,  'ok' => 28,  'failed' => 2, 'cur' => 'USD', 'total' => 1425.00,   'usd' => 1425.00, 'status' => 'Partial',   'ref' => 'TXN-993910'],
+    ['id' => 'BTH-9031', 'date' => 'Nov 15, 4:02 PM', 'title' => 'Nairobi Safaricom data batch',  'channel' => 'CSV upload',     'rows' => 64,  'ok' => 64,  'failed' => 0, 'cur' => 'KES', 'total' => 83200.00,  'usd' => 644.96,  'status' => 'Completed', 'ref' => 'TXN-993640'],
+    ['id' => 'BTH-9024', 'date' => 'Nov 09, 9:30 AM', 'title' => 'PlayStation $50 distributor',   'channel' => 'CSV upload',     'rows' => 15,  'ok' => 0,   'failed' => 15,'cur' => 'USD', 'total' => 720.00,    'usd' => 720.00,  'status' => 'Failed',    'ref' => 'TXN-993102'],
+];
+
+$nvMerchantBatchItems = [
+    'BTH-9041' => [
+        ['sku' => 'MTN-NG-10GB-30D', 'name' => 'MTN Nigeria 5GB Data Bundle', 'recipient' => '+234 803 551 0912', 'qty' => 40, 'usd' => 340.00, 'status' => 'Delivered', 'reason' => ''],
+        ['sku' => 'MTN-NG-10GB-30D', 'name' => 'MTN Nigeria 5GB Data Bundle', 'recipient' => '+234 806 218 4401', 'qty' => 40, 'usd' => 340.00, 'status' => 'Delivered', 'reason' => ''],
+        ['sku' => 'MTN-NG-10GB-30D', 'name' => 'MTN Nigeria 5GB Data Bundle', 'recipient' => '+234 809 772 1903', 'qty' => 40, 'usd' => 340.00, 'status' => 'Delivered', 'reason' => ''],
+    ],
+    'BTH-9039' => [
+        ['sku' => 'AIR-MTN_GH', 'name' => 'MTN Ghana Airtime Top-up', 'recipient' => '+233 24 890 1122', 'qty' => 30, 'usd' => 194.81, 'status' => 'Delivered', 'reason' => ''],
+        ['sku' => 'AIR-MTN_GH', 'name' => 'MTN Ghana Airtime Top-up', 'recipient' => '+233 55 412 8830', 'qty' => 30, 'usd' => 194.81, 'status' => 'Delivered', 'reason' => ''],
+        ['sku' => 'AIR-MTN_GH', 'name' => 'MTN Ghana Airtime Top-up', 'recipient' => '+233 24 301 9944', 'qty' => 25, 'usd' => 162.33, 'status' => 'Delivered', 'reason' => ''],
+    ],
+    'BTH-9036' => [
+        ['sku' => 'GC-AMZ-US', 'name' => 'Amazon US Gift Card $50', 'recipient' => 'ada.okafor@client-a.example',   'qty' => 5, 'usd' => 237.50, 'status' => 'Delivered', 'reason' => ''],
+        ['sku' => 'GC-AMZ-US', 'name' => 'Amazon US Gift Card $50', 'recipient' => 'tunde.bello@roamhub.ng',        'qty' => 5, 'usd' => 237.50, 'status' => 'Delivered', 'reason' => ''],
+        ['sku' => 'GC-AMZ-US', 'name' => 'Amazon US Gift Card $50', 'recipient' => 'invalid-box@bounce.example',    'qty' => 1, 'usd' => 47.50,  'status' => 'Failed',    'reason' => 'Recipient email bounced (auto-refunded)'],
+        ['sku' => 'GC-AMZ-US', 'name' => 'Amazon US Gift Card $50', 'recipient' => 'kofi.mensah@paygrid.africa',    'qty' => 6, 'usd' => 285.00, 'status' => 'Delivered', 'reason' => ''],
+        ['sku' => 'GC-AMZ-US', 'name' => 'Amazon US Gift Card $50', 'recipient' => 'ops@apexconsulting.example',    'qty' => 6, 'usd' => 285.00, 'status' => 'Delivered', 'reason' => ''],
+        ['sku' => 'GC-AMZ-US', 'name' => 'Amazon US Gift Card $50', 'recipient' => 'gift@streamdesk.example',       'qty' => 6, 'usd' => 285.00, 'status' => 'Delivered', 'reason' => ''],
+        ['sku' => 'GC-AMZ-US', 'name' => 'Amazon US Gift Card $50', 'recipient' => 'blocked@old-domain.example',    'qty' => 1, 'usd' => 47.50,  'status' => 'Failed',    'reason' => 'Supplier rate limit timeout (retryable)'],
+    ],
+    'BTH-9031' => [
+        ['sku' => 'SAF-KE-10GB-30D', 'name' => 'Safaricom 10GB Data Bundle', 'recipient' => '+254 722 410 903', 'qty' => 32, 'usd' => 322.48, 'status' => 'Delivered', 'reason' => ''],
+        ['sku' => 'SAF-KE-10GB-30D', 'name' => 'Safaricom 10GB Data Bundle', 'recipient' => '+254 701 889 214', 'qty' => 32, 'usd' => 322.48, 'status' => 'Delivered', 'reason' => ''],
+    ],
+    'BTH-9024' => [
+        ['sku' => 'GC-PSN-GL', 'name' => 'PlayStation Store $50', 'recipient' => 'fulfil@lagosgamers.ng',    'qty' => 8, 'usd' => 384.00, 'status' => 'Failed', 'reason' => 'PlayStation supplier 503 outage (auto-refunded)'],
+        ['sku' => 'GC-PSN-GL', 'name' => 'PlayStation Store $50', 'recipient' => 'desk@atlasfly.example',    'qty' => 7, 'usd' => 336.00, 'status' => 'Failed', 'reason' => 'PlayStation supplier 503 outage (auto-refunded)'],
+    ],
 ];
 
 // Code Vault (Inventory) - real global brands & masked pins
@@ -226,7 +462,7 @@ $nvMerchantIncidents = [
 // Dedicated Merchant customer schema (email, phone, acquisition channel, orders, multi-currency spend)
 $nvMerchantCustomers = [
     ['id' => 'CUS-4108', 'name' => 'Kora Retail Ltd',       'email' => 'api@kora-retail.example',   'phone' => '+234 803 551 0912', 'country' => 'Nigeria',        'channel' => 'API',          'orders' => 142, 'cur' => 'USD', 'spent' => 18420.00,  'usd' => 18420.00, 'last_active' => '2h ago',     'status' => 'VIP'],
-    ['id' => 'CUS-4107', 'name' => 'RoamHub Travel Ltd',    'email' => 'tunde.bello@roamhub.ng',    'phone' => '+234 809 221 7780', 'country' => 'Nigeria',        'channel' => 'Invoice',      'orders' => 38,  'cur' => 'EUR', 'spent' => 6420.00,   'usd' => 6933.60,  'last_active' => 'Today',      'status' => 'VIP'],
+    ['id' => 'CUS-4107', 'name' => 'RoamHub Travel Ltd',    'email' => 'tunde.bello@roamhub.ng',    'phone' => '+234 809 221 7780', 'country' => 'Nigeria',        'channel' => 'Invoice',      'orders' => 38,  'cur' => 'EUR', 'spent' => 6420.00,   'usd' => 6978.26,  'last_active' => 'Today',      'status' => 'VIP'],
     ['id' => 'CUS-4106', 'name' => 'PayGrid Africa',        'email' => 'orders@paygrid.africa',     'phone' => '+233 24 890 1122',  'country' => 'Ghana',          'channel' => 'API',          'orders' => 94,  'cur' => 'GHS', 'spent' => 94500.00,  'usd' => 6136.36,  'last_active' => 'Yesterday',  'status' => 'Active'],
     ['id' => 'CUS-4105', 'name' => 'Apex Consulting Group', 'email' => 'it@apexconsulting.example', 'phone' => '+44 20 7946 0821',  'country' => 'United Kingdom', 'channel' => 'Portal',       'orders' => 19,  'cur' => 'GBP', 'spent' => 4120.00,   'usd' => 5215.19,  'last_active' => 'Nov 23',     'status' => 'Active'],
     ['id' => 'CUS-4104', 'name' => 'Lagos Gamers Arena',    'email' => 'fulfil@lagosgamers.ng',     'phone' => '+234 802 908 4412', 'country' => 'Nigeria',        'channel' => 'Payment Link', 'orders' => 67,  'cur' => 'NGN', 'spent' => 5928000.0, 'usd' => 3900.00,  'last_active' => 'Nov 23',     'status' => 'Active'],
@@ -237,7 +473,7 @@ $nvMerchantCustomers = [
 
 // Customer invoices issued by Brightpath Retail Ltd (separate from NESVRA platform billing)
 $nvMerchantInvoices = [
-    ['id' => 'INV-7041', 'customer' => 'RoamHub Travel Ltd',    'email' => 'tunde.bello@roamhub.ng',    'date' => 'Nov 24, 2026', 'due' => 'Dec 08, 2026', 'cur' => 'EUR', 'amount' => 1440.00,   'usd' => 1555.20, 'items_count' => 3, 'status' => 'Sent',    'ref' => 'TXN-995041'],
+    ['id' => 'INV-7041', 'customer' => 'RoamHub Travel Ltd',    'email' => 'tunde.bello@roamhub.ng',    'date' => 'Nov 24, 2026', 'due' => 'Dec 08, 2026', 'cur' => 'EUR', 'amount' => 1440.00,   'usd' => 1565.22, 'items_count' => 3, 'status' => 'Sent',    'ref' => 'TXN-995041'],
     ['id' => 'INV-7040', 'customer' => 'Kora Retail Ltd',       'email' => 'api@kora-retail.example',   'date' => 'Nov 22, 2026', 'due' => 'Nov 29, 2026', 'cur' => 'USD', 'amount' => 2500.00,   'usd' => 2500.00, 'items_count' => 5, 'status' => 'Paid',    'ref' => 'TXN-995040'],
     ['id' => 'INV-7039', 'customer' => 'Apex Consulting Group', 'email' => 'it@apexconsulting.example', 'date' => 'Nov 20, 2026', 'due' => 'Dec 04, 2026', 'cur' => 'GBP', 'amount' => 980.00,    'usd' => 1240.51, 'items_count' => 2, 'status' => 'Paid',    'ref' => 'TXN-995039'],
     ['id' => 'INV-7038', 'customer' => 'Lagos Gamers Arena',    'email' => 'fulfil@lagosgamers.ng',     'date' => 'Nov 12, 2026', 'due' => 'Nov 19, 2026', 'cur' => 'NGN', 'amount' => 1216000.0, 'usd' => 800.00,  'items_count' => 4, 'status' => 'Overdue', 'ref' => 'TXN-995038'],
@@ -260,7 +496,7 @@ $nvMerchantPlatformBills = [
 $nvMerchantPaymentLinks = [
     ['id' => 'PLK-5021', 'title' => 'Amazon $50 Gift Card Checkout', 'slug' => 'amazon-50',       'url' => 'https://pay.nesvra.example/brightpath/amazon-50',       'cur' => 'USD', 'amount' => 50.00,    'type' => 'Fixed',  'payments' => 128, 'collected' => 6400.00,   'usd' => 6400.00, 'status' => 'Active'],
     ['id' => 'PLK-5020', 'title' => 'Lagos Wholesale Top-up Link',    'slug' => 'lagos-topup',     'url' => 'https://pay.nesvra.example/brightpath/lagos-topup',     'cur' => 'NGN', 'amount' => null,     'type' => 'Custom', 'payments' => 64,  'collected' => 4864000.0, 'usd' => 3200.00, 'status' => 'Active'],
-    ['id' => 'PLK-5019', 'title' => 'Europe Travel eSIM 10GB',        'slug' => 'eu-esim-10gb',    'url' => 'https://pay.nesvra.example/brightpath/eu-esim-10gb',    'cur' => 'EUR', 'amount' => 24.00,    'type' => 'Fixed',  'payments' => 92,  'collected' => 2208.00,   'usd' => 2384.64, 'status' => 'Active'],
+    ['id' => 'PLK-5019', 'title' => 'Europe Travel eSIM 10GB',        'slug' => 'eu-esim-10gb',    'url' => 'https://pay.nesvra.example/brightpath/eu-esim-10gb',    'cur' => 'EUR', 'amount' => 24.00,    'type' => 'Fixed',  'payments' => 92,  'collected' => 2208.00,   'usd' => 2400.00, 'status' => 'Active'],
     ['id' => 'PLK-5018', 'title' => 'Microsoft 365 Annual Seat',      'slug' => 'ms365-annual',    'url' => 'https://pay.nesvra.example/brightpath/ms365-annual',    'cur' => 'GBP', 'amount' => 78.00,    'type' => 'Fixed',  'payments' => 21,  'collected' => 1638.00,   'usd' => 2073.42, 'status' => 'Active'],
     ['id' => 'PLK-5017', 'title' => 'Accra Airtime Partner Deposit',  'slug' => 'accra-deposit',   'url' => 'https://pay.nesvra.example/brightpath/accra-deposit',   'cur' => 'GHS', 'amount' => null,     'type' => 'Custom', 'payments' => 35,  'collected' => 19250.00,  'usd' => 1250.00, 'status' => 'Active'],
     ['id' => 'PLK-5016', 'title' => 'Holiday Gaming Bundle Promo',    'slug' => 'gaming-holiday',  'url' => 'https://pay.nesvra.example/brightpath/gaming-holiday',  'cur' => 'USD', 'amount' => 75.00,    'type' => 'Fixed',  'payments' => 14,  'collected' => 1050.00,   'usd' => 1050.00, 'status' => 'Paused'],
@@ -305,7 +541,7 @@ $nvMerchantReconciliation = [
 
 // Multi-currency merchant wallet transactions
 $nvMerchantTransactions = [
-    ['id' => 'MTX-6108', 'date' => 'Nov 24, 3:12 PM', 'desc' => 'Wholesale API order MOR-9104',     'type' => 'Debit',      'cur' => 'USD', 'amount' => -1250.00,   'usd' => 1250.00, 'status' => 'Completed',  'ref' => 'TXN-994104'],
+    ['id' => 'MTX-6108', 'date' => 'Nov 24, 3:12 PM', 'desc' => 'Wholesale API order MOR-9104',     'type' => 'Debit',      'cur' => 'USD', 'amount' => -1187.50,   'usd' => 1187.50, 'status' => 'Completed',  'ref' => 'TXN-994104'],
     ['id' => 'MTX-6107', 'date' => 'Nov 24, 1:45 PM', 'desc' => 'Settlement batch STL-8840',        'type' => 'Settlement', 'cur' => 'NGN', 'amount' => 2412000.0,  'usd' => 1586.84, 'status' => 'Completed',  'ref' => 'SET-998840'],
     ['id' => 'MTX-6106', 'date' => 'Nov 24, 11:05 AM','desc' => 'Payout to First Heritage ··4417',  'type' => 'Payout',     'cur' => 'NGN', 'amount' => -850000.0,  'usd' => 559.21,  'status' => 'Completed',  'ref' => 'POT-997744'],
     ['id' => 'MTX-6105', 'date' => 'Nov 23, 6:15 PM', 'desc' => 'FX Convert NGN to USD (locked)',   'type' => 'FX',         'cur' => 'USD', 'amount' => 1000.00,    'usd' => 1000.00, 'status' => 'Completed',  'ref' => 'FX-996105'],
@@ -317,8 +553,8 @@ $nvMerchantTransactions = [
 
 // Balanced double-entry ledger entries (matches docs/DATA-CONTRACTS.md LedgerEntry)
 $nvMerchantLedger = [
-    ['journal_id' => 'JRN-4404', 'date' => 'Nov 24, 3:12 PM', 'account_code' => '2100', 'account_name' => 'Merchant Wallet Liability', 'cur' => 'USD', 'debit' => 1250.00,   'credit' => 0.00,      'source_ref' => 'MOR-9104'],
-    ['journal_id' => 'JRN-4404', 'date' => 'Nov 24, 3:12 PM', 'account_code' => '4100', 'account_name' => 'Wholesale Catalogue Rev',   'cur' => 'USD', 'debit' => 0.00,      'credit' => 1250.00,   'source_ref' => 'MOR-9104'],
+    ['journal_id' => 'JRN-4404', 'date' => 'Nov 24, 3:12 PM', 'account_code' => '2100', 'account_name' => 'Merchant Wallet Liability', 'cur' => 'USD', 'debit' => 1187.50,   'credit' => 0.00,      'source_ref' => 'MOR-9104'],
+    ['journal_id' => 'JRN-4404', 'date' => 'Nov 24, 3:12 PM', 'account_code' => '4100', 'account_name' => 'Wholesale Catalogue Rev',   'cur' => 'USD', 'debit' => 0.00,      'credit' => 1187.50,   'source_ref' => 'MOR-9104'],
     ['journal_id' => 'JRN-4403', 'date' => 'Nov 24, 1:45 PM', 'account_code' => '1120', 'account_name' => 'Settlement Clearing NGN',   'cur' => 'NGN', 'debit' => 2412000.0, 'credit' => 0.00,      'source_ref' => 'STL-8840'],
     ['journal_id' => 'JRN-4403', 'date' => 'Nov 24, 1:45 PM', 'account_code' => '2100', 'account_name' => 'Merchant Wallet Liability', 'cur' => 'NGN', 'debit' => 0.00,      'credit' => 2412000.0, 'source_ref' => 'STL-8840'],
     ['journal_id' => 'JRN-4402', 'date' => 'Nov 23, 4:02 PM', 'account_code' => '1100', 'account_name' => 'Collection Receivable USD', 'cur' => 'USD', 'debit' => 2500.00,   'credit' => 0.00,      'source_ref' => 'INV-7040'],
@@ -489,4 +725,111 @@ $nvMerchantChannelNov = [
     ['id' => 'bulk',    'label' => 'Bulk CSV batches',  'v' => 7232,  'color' => '#0A8F5E'],
     ['id' => 'invoice', 'label' => 'Customer invoices', 'v' => 5303,  'color' => '#151515'],
     ['id' => 'links',   'label' => 'Payment links',     'v' => 3375,  'color' => '#7B5CFA'],
+];
+
+// Centralized page-local seeds (eliminating page-level static bluff arrays)
+$nvMerchantSlaRows = [
+    ['label' => 'Instant delivery (<10s)',  'pct' => 96.1, 'count' => 3060, 'tone' => 'is-good', 'color' => '#0A8F5E'],
+    ['label' => 'Pending / queued',         'pct' => 2.2,  'count' => 70,   'tone' => 'is-warn', 'color' => '#D97706'],
+    ['label' => 'Failed (auto-refunded)',   'pct' => 1.1,  'count' => 35,   'tone' => 'is-bad',  'color' => '#DC2626'],
+    ['label' => 'Manual review / refunded', 'pct' => 0.6,  'count' => 19,   'tone' => 'is-info', 'color' => '#2B5BFF'],
+];
+
+$nvMerchantApiLogStats = [
+    'requests_today' => 4812,
+    'success_rate'   => 99.6,
+    'p95_latency_ms' => 184,
+    'errors_24h'     => 1,
+    'rate_limit'     => '412 / 600 req/min',
+    'endpoints'      => [
+        ['method' => 'POST', 'path' => '/v1/orders',           'calls' => 1840, 'p95' => '184 ms', 'err' => '0.4%'],
+        ['method' => 'GET',  'path' => '/v1/wallets/balances', 'calls' => 1260, 'p95' => '48 ms',  'err' => '0.0%'],
+        ['method' => 'GET',  'path' => '/v1/catalogue',        'calls' => 890,  'p95' => '61 ms',  'err' => '0.0%'],
+        ['method' => 'POST', 'path' => '/v1/fx/quote',         'calls' => 540,  'p95' => '92 ms',  'err' => '0.1%'],
+        ['method' => 'POST', 'path' => '/v1/payouts',          'calls' => 282,  'p95' => '240 ms', 'err' => '0.0%'],
+    ],
+];
+
+$nvMerchantTeamMatrix = [
+    ['cap' => 'View orders, analytics & catalogue', 'owner' => true, 'finance' => true,  'developer' => true,  'support' => true,  'viewer' => true],
+    ['cap' => 'Place wholesale & bulk orders',      'owner' => true, 'finance' => true,  'developer' => false, 'support' => false, 'viewer' => false],
+    ['cap' => 'Approve & release payouts',          'owner' => true, 'finance' => true,  'developer' => false, 'support' => false, 'viewer' => false],
+    ['cap' => 'Manage API keys, IPs & webhooks',    'owner' => true, 'finance' => false, 'developer' => true,  'support' => false, 'viewer' => false],
+    ['cap' => 'Manage team members & security',     'owner' => true, 'finance' => false, 'developer' => false, 'support' => false, 'viewer' => false],
+];
+
+$nvMerchantNotifPrefs = [
+    ['id' => 'np_orders',   'label' => 'Wholesale & bulk order alerts',     'sub' => 'Notify when CSV batches complete or fail.',           'enabled' => true],
+    ['id' => 'np_settle',   'label' => 'Daily settlement confirmations',    'sub' => 'Send summary when multi-currency settlements clear.', 'enabled' => true],
+    ['id' => 'np_payouts',  'label' => 'Payout approval requests',          'sub' => 'Require instant alert above dual-control threshold.', 'enabled' => true],
+    ['id' => 'np_webhooks', 'label' => 'Webhook failure digests',           'sub' => 'Alert after 3 consecutive non-2xx deliveries.',       'enabled' => true],
+    ['id' => 'np_keys',     'label' => 'API key rotation reminders',        'sub' => 'Notify 21 days prior to 90-day key expiry.',          'enabled' => true],
+];
+
+$nvMerchantStatementPeriods = [
+    ['period' => 'November 2026',  'cur' => 'Multi-currency', 'batches' => 18, 'gross_usd' => 48210.00, 'status' => 'In progress'],
+    ['period' => 'October 2026',   'cur' => 'Multi-currency', 'batches' => 24, 'gross_usd' => 45100.00, 'status' => 'Ready'],
+    ['period' => 'September 2026', 'cur' => 'Multi-currency', 'batches' => 22, 'gross_usd' => 41200.00, 'status' => 'Ready'],
+];
+
+$nvMerchantSecurity = [
+    'totp_key'       => 'NSVR-MRCH-7712-BRPT',
+    'twofa_method'   => 'Authenticator',
+    'alerts_enabled' => true,
+    'pin_desc'       => 'A 4 to 6 digit merchant approval PIN confirms wholesale orders, API key rotation, and payout releases.',
+    'devices'        => array_map(static fn($s) => [
+        'id'      => (string) $s['id'],
+        'name'    => (string) $s['device'],
+        'loc'     => (string) $s['location'],
+        'seen'    => (string) $s['last'],
+        'current' => !empty($s['current']),
+    ], $nvMerchantSessions),
+    'sessions'       => array_map(static fn($s) => [
+        'id'   => (string) $s['id'],
+        'user' => (string) $s['member'],
+        'role' => (string) $s['device'],
+        'ip'   => (string) $s['ip'],
+        'seen' => (string) $s['last'],
+    ], $nvMerchantSessions),
+    'api'            => [
+        'endpoint_base' => $nvMerchantApi['endpoint_base'],
+        'csrf_header'   => $nvMerchantApi['csrf_header'],
+        'routes'        => [
+            'update_2fa'      => $nvMerchantApi['routes']['security.update_2fa']['path'],
+            'send_otp'        => $nvMerchantApi['routes']['security.send_otp']['path'],
+            'reset_password'  => $nvMerchantApi['routes']['security.reset_password']['path'],
+            'reset_pin'       => $nvMerchantApi['routes']['security.reset_pin']['path'],
+            'toggle_alerts'   => $nvMerchantApi['routes']['security.toggle_alerts']['path'],
+            'revoke_device'   => $nvMerchantApi['routes']['security.revoke_device']['path'],
+            'signout_session' => $nvMerchantApi['routes']['security.signout_session']['path'],
+            'signout_others'  => $nvMerchantApi['routes']['security.signout_others']['path'],
+        ],
+    ],
+];
+
+$nvMerchantHelpGuides = [
+    ['q' => 'How do wholesale API keys and IP allowlisting work?', 'a' => 'Live keys use the nv_live_ prefix and require approved CIDR IP allowlist entries in Developers. Rotate keys every 90 days with zero downtime using the dual-active rotation window.'],
+    ['q' => 'How do multi-currency wallets and FX conversions settle?', 'a' => 'Customer collections settle directly into their native currency wallets (NGN, USD, EUR, GBP, GHS, KES). Use Balances to convert currencies at a locked 60-second FX quote with a 0.45% spread.'],
+    ['q' => 'When is dual-control approval required for payouts?', 'a' => 'Payouts exceeding the configured USD equivalent threshold are held in Pending approval and reserved from your available wallet balance until a second Owner or Finance member signs off.'],
+    ['q' => 'How are failed bulk CSV rows handled and refunded?', 'a' => 'Rows that fail supplier fulfilment are flagged clearly inside the Batch Breakdown modal with the exact reason. Retryable rows can be retried individually or all at once; unrecoverable failures auto-refund to the source wallet.'],
+    ['q' => 'How do I verify outbound webhook signatures?', 'a' => 'Every webhook event includes an HMAC-SHA256 signature header computed with your endpoint whsec_ signing secret. Use Webhooks to send test pings and inspect exact delivery payloads.'],
+];
+
+$nvMerchantSupportMeta = [
+    'desk_badge'    => 'Merchant Priority Desk',
+    'desk_title'    => 'Dedicated merchant support',
+    'desk_sub'      => 'Account Manager: ' . $nvMerchantAccountManager['name'] . ' (' . $nvMerchantAccountManager['sla'] . ')',
+    'ticket_prefix' => 'TCK',
+    'categories'    => ['API & Fulfilment', 'Finance & Payouts', 'Business Wallet', 'Developers', 'KYB & Compliance'],
+    'priorities'    => ['Normal', 'High', 'Urgent'],
+    'default_tab'   => 'tickets',
+    'api'           => [
+        'endpoint_base' => $nvMerchantApi['endpoint_base'],
+        'csrf_header'   => $nvMerchantApi['csrf_header'],
+        'routes'        => [
+            'create_ticket' => $nvMerchantApi['routes']['support.create_ticket']['path'],
+            'reply_ticket'  => $nvMerchantApi['routes']['support.reply_ticket']['path'],
+            'update_status' => $nvMerchantApi['routes']['support.update_status']['path'],
+        ],
+    ],
 ];

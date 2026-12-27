@@ -31,7 +31,37 @@ $curDec  = (int) ($nvCurMeta['decimals'] ?? 2);
 
 // Live platform registries via single facade (app/data/platform-api.php)
 $telecomCountries = nv_platform_telecom(null, '../');
-$defaultCc = isset($telecomCountries['NG']) ? 'NG' : (string) array_key_first($telecomCountries);
+$defaultCc = (isset($nvAgentDefaultCountry) && isset($telecomCountries[$nvAgentDefaultCountry]))
+    ? $nvAgentDefaultCountry
+    : (isset($telecomCountries['NG']) ? 'NG' : (string) array_key_first($telecomCountries));
+
+// Optional pre-fill from ?phone= query param (e.g. Quick sell from customers.php)
+$prefillPhoneRaw = trim((string) ($_GET['phone'] ?? ''));
+$prefillPhoneLocal = '';
+if ($prefillPhoneRaw !== '') {
+    $prefillPhoneLocal = $prefillPhoneRaw;
+    if (str_starts_with($prefillPhoneRaw, '+')) {
+        $bestCc = '';
+        $bestDialLen = 0;
+        $compactRaw = preg_replace('/\s+/', '', $prefillPhoneRaw);
+        foreach ($telecomCountries as $ccKey => $ctMeta) {
+            $dial = preg_replace('/\s+/', '', (string) ($ctMeta['dial'] ?? ''));
+            if ($dial !== '' && str_starts_with($compactRaw, $dial) && strlen($dial) > $bestDialLen) {
+                $bestDialLen = strlen($dial);
+                $bestCc = (string) $ccKey;
+            }
+        }
+        if ($bestCc !== '') {
+            $defaultCc = $bestCc;
+            $dialRaw = (string) ($telecomCountries[$bestCc]['dial'] ?? '');
+            $prefillPhoneLocal = trim((string) preg_replace('/^' . preg_quote($dialRaw, '/') . '\s*/', '', $prefillPhoneRaw));
+            if ($prefillPhoneLocal === $prefillPhoneRaw) {
+                $prefillPhoneLocal = trim(substr($compactRaw, $bestDialLen));
+            }
+        }
+    }
+}
+
 $defaultCountry = $telecomCountries[$defaultCc] ?? [];
 $defaultOperators = $defaultCountry['operators'] ?? [];
 $defaultOp = $defaultOperators[0] ?? [];
@@ -43,12 +73,14 @@ $defaultBundles = $defaultOp['data_plans'] ?? [];
 $defaultBundleIdx = isset($defaultBundles[1]) ? 1 : 0;
 $defaultBundle = $defaultBundles[$defaultBundleIdx] ?? null;
 
-$billCatComm = [
-    'electricity' => 2.5,
-    'cable-tv'    => 3.0,
-    'internet'    => 3.5,
-    'water'       => 2.5,
-];
+$billCatComm = isset($nvAgentBillCatComm) && is_array($nvAgentBillCatComm)
+    ? $nvAgentBillCatComm
+    : [
+        'electricity' => 2.5,
+        'cable-tv'    => 3.0,
+        'internet'    => 3.5,
+        'water'       => 2.5,
+    ];
 $billProviders = [];
 foreach (nv_platform_bills(null, '../') as $bp) {
     $cat = (string) ($bp['cat'] ?? '');
@@ -96,6 +128,27 @@ foreach ($esimPlans as $ei => $ep) {
 $defaultEsim = $esimPlans[$defaultEsimIdx] ?? null;
 
 $walletOptions = array_values(array_filter($nvAgentWallets, static fn($w) => (float) ($w['amount'] ?? 0) > 0));
+$defaultWalletCode = strtoupper((string) ($nvAgentDefaultWallet ?? 'NGN'));
+$walletState = array_map(static fn(array $w): array => [
+    'code'     => strtoupper((string) ($w['code'] ?? 'USD')),
+    'name'     => (string) ($w['name'] ?? ($w['code'] ?? 'USD')),
+    'symbol'   => (string) ($w['symbol'] ?? ''),
+    'decimals' => (int) ($w['decimals'] ?? 2),
+    'rate'     => (float) ($w['rate'] ?? 1.0),
+    'amount'   => (float) ($w['amount'] ?? 0.0),
+    'pending'  => (float) ($w['pending'] ?? 0.0),
+    'reserved' => (float) ($w['reserved'] ?? 0.0),
+], $walletOptions);
+$hasDefaultInOpts = false;
+foreach ($walletState as $__ws) {
+    if ($__ws['code'] === $defaultWalletCode) {
+        $hasDefaultInOpts = true;
+        break;
+    }
+}
+if (!$hasDefaultInOpts && !empty($walletState)) {
+    $defaultWalletCode = $walletState[0]['code'];
+}
 
 $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES;
 $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
@@ -366,7 +419,7 @@ $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8')
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px">
                 <div>
                     <h2 class="nv-card__title" style="margin:0" id="nv-asell-heading">Counter POS terminal</h2>
-                    <p class="nv-muted" style="margin:2px 0 0;font-size:13px">Float available: <strong><?= nv_fmt_local((float) $nvAgentProfile['float_avail_usd']) ?></strong> &middot; Branch: <?= $esc((string) $nvAgentProfile['branch_primary']) ?></p>
+                    <p class="nv-muted" style="margin:2px 0 0;font-size:13px">Float available: <strong id="nv-asell-floatavail"><?= nv_fmt_local((float) $nvAgentProfile['float_avail_usd']) ?></strong> &middot; Branch: <?= $esc((string) $nvAgentProfile['branch_primary']) ?></p>
                 </div>
                 <select id="nv-asell-custfill" class="nv-mkt-sort" style="height:36px;max-width:210px" aria-label="Autofill saved customer">
                     <option value="">Autofill customer...</option>
@@ -395,7 +448,7 @@ $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8')
                             <span id="nv-asell-cdial"><?= $esc((string) ($defaultCountry['dial'] ?? '+234')) ?></span>
                             <span aria-hidden="true">&#9662;</span>
                         </button>
-                        <input type="tel" id="nv-asell-num" placeholder="<?= $esc((string) ($defaultCountry['example'] ?? '803 551 0912')) ?>" autocomplete="off">
+                        <input type="tel" id="nv-asell-num" placeholder="<?= $esc((string) ($defaultCountry['example'] ?? '803 551 0912')) ?>" value="<?= $esc($prefillPhoneLocal) ?>" autocomplete="off">
                     </div>
 
                     <label style="display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--nv-muted);cursor:pointer">
@@ -403,7 +456,7 @@ $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8')
                         Confirm number twice before charging float
                     </label>
                     <div id="nv-asell-confirmwrap" style="margin-top:8px">
-                        <input type="tel" id="nv-asell-num2" class="nv-input" placeholder="Re-enter phone number to confirm">
+                        <input type="tel" id="nv-asell-num2" class="nv-input" placeholder="Re-enter phone number to confirm" value="<?= $esc($prefillPhoneLocal) ?>">
                     </div>
 
                     <div style="margin-top:14px">
@@ -598,21 +651,24 @@ $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8')
                 </div>
                 <div class="nv-rcg-navy__dl">
                     <div><span>Service</span><b id="nv-asell-sumsvc"><?= $esc((string) ($defaultOp['name'] ?? 'MTN Nigeria') . ' Airtime') ?></b></div>
-                    <div id="nv-asell-feerow" hidden><span>Provider fee</span><b id="nv-asell-fee">$0.00</b></div>
+                    <div id="nv-asell-feerow" hidden><span>Provider fee</span><b id="nv-asell-fee"><?= nv_fmt_local(0) ?></b></div>
                     <div><span>Float debit</span><b id="nv-asell-debit"><?= nv_fmt_local($defaultAirtimeUsd - ($defaultAirtimeUsd * $defaultOpComm / 100)) ?></b></div>
                     <div><span>Instant commission</span><b id="nv-asell-comm" style="color:#0A8F5E">+<?= nv_fmt_local($defaultAirtimeUsd * $defaultOpComm / 100) ?></b></div>
+                    <div><span>Wallet debit</span><b id="nv-asell-natdebit"><?= nv_fmt_local($defaultAirtimeUsd - ($defaultAirtimeUsd * $defaultOpComm / 100)) ?></b></div>
+                    <div><span>Wallet balance</span><b id="nv-asell-natbal"></b></div>
                 </div>
                 <div style="margin-bottom:12px">
                     <label class="nv-field__label" for="nv-asell-wallet" style="font-size:11.5px">Charge float wallet</label>
                     <select id="nv-asell-wallet" class="nv-input" style="height:38px">
-                        <?php foreach ($walletOptions as $w): ?>
-                            <option value="<?= $esc((string) $w['code']) ?>">
+                        <?php foreach ($walletState as $w): ?>
+                            <option value="<?= $esc((string) $w['code']) ?>"<?= $w['code'] === $defaultWalletCode ? ' selected' : '' ?>>
                                 <?= $esc($w['code'] . ' (' . nv_fmt_money((float) $w['amount'], $w['code']) . ')') ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <button type="submit" form="nv-asell-form" class="nv-pbtn nv-pbtn--add" style="width:100%;height:42px;justify-content:center">Complete sale</button>
+                <div id="nv-asell-balwarn" hidden style="margin-bottom:12px;padding:9px 11px;border-radius:10px;background:rgba(220,38,38,0.14);border:1px solid rgba(220,38,38,0.4);color:#FCA5A5;font-size:12px;font-weight:600;line-height:1.4"></div>
+                <button type="submit" form="nv-asell-form" id="nv-asell-submit" class="nv-pbtn nv-pbtn--add" style="width:100%;height:42px;justify-content:center">Complete sale</button>
             </section>
 
             <div class="nv-asell-checklist">
@@ -698,8 +754,65 @@ $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8')
     const telecomData = <?= json_encode($telecomCountries, $jsonFlags) ?>;
     const billData = <?= json_encode($billProviders, $jsonFlags) ?>;
     const esimCommPct = <?= json_encode($esimCommPct, $jsonFlags) ?>;
+    const wallets = <?= json_encode($walletState, $jsonFlags) ?>;
+    const defaultWalletCode = <?= json_encode($defaultWalletCode, $jsonFlags) ?>;
 
     const fmtLocal = (usd) => curSym + (Number(usd || 0) * curRate).toLocaleString(undefined, { minimumFractionDigits: curDec, maximumFractionDigits: curDec });
+    const fmtWallet = (amt, w) => {
+        if (!w) return fmtLocal(amt);
+        const dec = Number.isInteger(w.decimals) ? w.decimals : 2;
+        return String(w.symbol || '') + Number(amt || 0).toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    };
+    const walletSel = document.getElementById('nv-asell-wallet');
+    const balWarnEl = document.getElementById('nv-asell-balwarn');
+    const submitBtn = document.getElementById('nv-asell-submit');
+    const floatAvailEl = document.getElementById('nv-asell-floatavail');
+    const natDebitEl = document.getElementById('nv-asell-natdebit');
+    const natBalEl = document.getElementById('nv-asell-natbal');
+    let lastDebitUsd = 0;
+    let lastCommUsd = 0;
+    let lastCollectUsd = 0;
+    let lastCommPct = 0;
+
+    function getSelectedWallet() {
+        const code = (walletSel && walletSel.value) ? walletSel.value : defaultWalletCode;
+        return wallets.find((w) => w.code === code) || wallets[0] || null;
+    }
+    function syncWalletOptions() {
+        if (walletSel) {
+            Array.from(walletSel.options).forEach((opt) => {
+                const w = wallets.find((x) => x.code === opt.value);
+                if (w) opt.textContent = `${w.code} (${fmtWallet(w.amount, w)})`;
+            });
+        }
+        if (floatAvailEl) {
+            const totalUsd = wallets.reduce((s, w) => s + ((w.rate > 0) ? (w.amount / w.rate) : 0), 0);
+            floatAvailEl.textContent = fmtLocal(totalUsd);
+        }
+    }
+    function checkBalanceGuard() {
+        const w = getSelectedWallet();
+        const rate = (w && w.rate > 0) ? w.rate : 1;
+        const nativeDebit = lastDebitUsd * rate;
+        const avail = w ? Number(w.amount || 0) : 0;
+        if (natDebitEl) natDebitEl.textContent = fmtWallet(nativeDebit, w);
+        if (natBalEl) natBalEl.textContent = fmtWallet(avail, w);
+        const insufficient = !w || (nativeDebit > avail + 1e-6);
+        if (balWarnEl) {
+            if (insufficient) {
+                const shortAmt = Math.max(0, nativeDebit - avail);
+                balWarnEl.textContent = w
+                    ? `Insufficient ${w.code} float balance. Need ${fmtWallet(nativeDebit, w)}, available ${fmtWallet(avail, w)} (short by ${fmtWallet(shortAmt, w)}). Top up or pick another wallet.`
+                    : 'No funded float wallet available.';
+                balWarnEl.hidden = false;
+            } else {
+                balWarnEl.hidden = true;
+                balWarnEl.textContent = '';
+            }
+        }
+        if (submitBtn) submitBtn.disabled = insufficient;
+        return !insufficient;
+    }
 
     // Verified holder lookup invoked strictly when Verify is clicked
     const demoHoldersByCc = {
@@ -845,6 +958,11 @@ $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8')
 
         const totalCollect = baseUsd + feeUsd;
         const commUsd = baseUsd * (commPct / 100);
+        const debitUsd = Math.max(0, totalCollect - commUsd);
+        lastCollectUsd = totalCollect;
+        lastCommUsd = commUsd;
+        lastDebitUsd = debitUsd;
+        lastCommPct = commPct;
         document.getElementById('nv-asell-cpill').textContent = `+${commPct.toFixed(1)}% comm.`;
         document.getElementById('nv-asell-tot').textContent = fmtLocal(totalCollect);
         document.getElementById('nv-asell-sumsvc').textContent = svc;
@@ -852,8 +970,9 @@ $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8')
             feeRow.hidden = !(feeUsd > 0);
             feeEl.textContent = fmtLocal(feeUsd);
         }
-        document.getElementById('nv-asell-debit').textContent = fmtLocal(Math.max(0, totalCollect - commUsd));
+        document.getElementById('nv-asell-debit').textContent = fmtLocal(debitUsd);
         document.getElementById('nv-asell-comm').textContent = '+' + fmtLocal(commUsd);
+        checkBalanceGuard();
     }
 
     function renderAirtimePresets(op) {
@@ -1176,7 +1295,7 @@ $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8')
             verifiedBill = false;
         }
     });
-    document.getElementById('nv-asell-verify').addEventListener('click', () => {
+    document.getElementById('nv-asell-verify').addEventListener('click', async () => {
         const meter = meterInp.value.trim();
         if (!meter) { if (window.nvToast) window.nvToast('Enter a meter or smartcard number first.', 'warn'); return; }
         const bl = getSelectedBillerObj();
@@ -1185,11 +1304,26 @@ $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8')
         let hash = 0;
         for (let i = 0; i < meter.length; i++) hash = (hash * 31 + meter.charCodeAt(i)) >>> 0;
         const holder = pool[hash % pool.length];
-        verName.textContent = 'Verified: ' + holder;
-        verBox.hidden = false;
-        verifiedBill = true;
-        if (window.nvToast) window.nvToast('Account verified successfully.');
+        try {
+            if (window.nvAgentApi && typeof window.nvAgentApi.dispatch === 'function') {
+                await window.nvAgentApi.dispatch('sell.verify_meter', {
+                    biller: bl ? bl.slug : billerSel.value,
+                    biller_name: bl ? bl.name : '',
+                    meter,
+                    country: ccKey,
+                });
+            }
+            verName.textContent = 'Verified: ' + holder;
+            verBox.hidden = false;
+            verifiedBill = true;
+            if (window.nvToast) window.nvToast('Account verified successfully.');
+        } catch (err) {
+            verifiedBill = false;
+            verBox.hidden = true;
+            if (window.nvToast) window.nvToast(err.message || 'Meter verification failed.', 'bad');
+        }
     });
+    if (walletSel) walletSel.addEventListener('change', checkBalanceGuard);
     billAmt.addEventListener('input', updateSummary);
     syncSelectedBillerUI();
 
@@ -1253,8 +1387,12 @@ $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8')
 
     // Submit sale -> Instant receipt modal
     const rcpModal = document.getElementById('nv-asell-rcp');
-    document.getElementById('nv-asell-form').addEventListener('submit', (e) => {
+    document.getElementById('nv-asell-form').addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (!checkBalanceGuard()) {
+            if (window.nvToast) window.nvToast('Insufficient float balance in the selected wallet.', 'bad');
+            return;
+        }
         let recip = '';
         if (mode === 'airtime' || mode === 'data') {
             const n1 = document.getElementById('nv-asell-num').value.trim();
@@ -1273,14 +1411,41 @@ $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8')
         } else {
             recip = document.getElementById('nv-asell-esimemail').value.trim() || 'traveler@example.com';
         }
+        const w = getSelectedWallet();
+        const nativeDebit = w ? (lastDebitUsd * w.rate) : lastDebitUsd;
+        const svcName = document.getElementById('nv-asell-sumsvc').textContent;
         const ref = 'SAL-' + Math.floor(88420 + Math.random() * 500);
-        document.getElementById('nv-asell-rref').textContent = `${ref} · Completed just now`;
-        document.getElementById('nv-asell-rsvc').textContent = document.getElementById('nv-asell-sumsvc').textContent;
-        document.getElementById('nv-asell-rrecip').textContent = recip;
-        document.getElementById('nv-asell-rpaid').textContent = document.getElementById('nv-asell-tot').textContent;
-        document.getElementById('nv-asell-rcomm').textContent = document.getElementById('nv-asell-comm').textContent;
-        rcpModal.hidden = false;
-        if (window.nvToast) window.nvToast(`Sale ${ref} completed successfully.`);
+        try {
+            if (window.nvAgentApi && typeof window.nvAgentApi.dispatch === 'function') {
+                await window.nvAgentApi.dispatch('sell.charge', {
+                    ref,
+                    mode,
+                    country: activeCc,
+                    service: svcName,
+                    recipient: recip,
+                    wallet: w ? w.code : defaultWalletCode,
+                    amount_usd: Number(lastCollectUsd.toFixed(2)),
+                    debit_usd: Number(lastDebitUsd.toFixed(2)),
+                    debit_native: Number(nativeDebit.toFixed(w ? w.decimals : 2)),
+                    commission_usd: Number(lastCommUsd.toFixed(2)),
+                    commission_pct: Number(lastCommPct.toFixed(2)),
+                });
+            }
+            if (w) {
+                w.amount = Math.max(0, Number((w.amount - nativeDebit).toFixed(w.decimals)));
+                syncWalletOptions();
+                checkBalanceGuard();
+            }
+            document.getElementById('nv-asell-rref').textContent = `${ref} · Completed just now`;
+            document.getElementById('nv-asell-rsvc').textContent = svcName;
+            document.getElementById('nv-asell-rrecip').textContent = recip;
+            document.getElementById('nv-asell-rpaid').textContent = document.getElementById('nv-asell-tot').textContent;
+            document.getElementById('nv-asell-rcomm').textContent = document.getElementById('nv-asell-comm').textContent;
+            rcpModal.hidden = false;
+            if (window.nvToast) window.nvToast(`Sale ${ref} completed successfully.`);
+        } catch (err) {
+            if (window.nvToast) window.nvToast(err.message || 'Unable to complete sale.', 'bad');
+        }
     });
     document.querySelectorAll('[data-asell-rclose]').forEach((el) => el.addEventListener('click', () => { rcpModal.hidden = true; }));
     document.getElementById('nv-asell-copy').addEventListener('click', () => {

@@ -8,7 +8,8 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/partials/shop-data.php';
 
-$referralLink = 'https://nesvra.com/r/ADA-OK42';
+$referralCode = (string) ($nvCustomerProfile['referral_code'] ?? 'ADA-NSV-24');
+$referralLink = 'https://nesvra.com/r/' . $referralCode;
 $referrals    = $nvReferralsSeed ?? [];
 $isConverted  = ($nvActiveCur !== 'USD');
 
@@ -82,7 +83,7 @@ $initialTab = (strtolower((string) ($_GET['tab'] ?? '')) === 'invited') ? 'invit
                 <span class="nv-wallet-hero__lbl">
                     <i>REF</i> Invite friends &amp; earn
                 </span>
-                <span class="nv-wallet-hero__badge">Code: ADA-OK42</span>
+                <span class="nv-wallet-hero__badge">Code: <?= htmlspecialchars($referralCode, ENT_QUOTES, 'UTF-8') ?></span>
             </div>
 
             <div>
@@ -142,15 +143,15 @@ $initialTab = (strtolower((string) ($_GET['tab'] ?? '')) === 'invited') ? 'invit
                     <li style="display:flex;align-items:flex-start;gap:12px">
                         <span style="flex:none;width:26px;height:26px;border-radius:999px;background:var(--nv-card-2);border:1px solid var(--nv-line);display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--nv-ink)">2</span>
                         <div>
-                            <b style="display:block;font-size:13.5px;color:var(--nv-ink)">2. Friend places first $10+ order</b>
-                            <span style="font-size:12.5px;color:var(--nv-muted)">They sign up and spend at least <?= nv_fmt_usd(10.00) ?><?= $isConverted ? ' (' . nv_fmt_local(10.00) . ')' : '' ?> on any product.</span>
+                            <b style="display:block;font-size:13.5px;color:var(--nv-ink)">2. Friend places first <?= nv_fmt_local(10.00) ?>+ order</b>
+                            <span style="font-size:12.5px;color:var(--nv-muted)">They sign up and spend at least <?= nv_fmt_local(10.00) ?><?= $isConverted ? ' (' . nv_fmt_usd(10.00) . ')' : '' ?> on any product.</span>
                         </div>
                     </li>
                     <li style="display:flex;align-items:flex-start;gap:12px">
                         <span style="flex:none;width:26px;height:26px;border-radius:999px;background:var(--nv-accent);display:grid;place-items:center;font-size:12px;font-weight:700;color:#ffffff">3</span>
                         <div>
-                            <b style="display:block;font-size:13.5px;color:var(--nv-ink)">3. Both earn $5.00 credit</b>
-                            <span style="font-size:12.5px;color:var(--nv-muted)">You both receive <?= nv_fmt_usd(5.00) ?><?= $isConverted ? ' (' . nv_fmt_local(5.00) . ')' : '' ?> in USD Wallet credit.</span>
+                            <b style="display:block;font-size:13.5px;color:var(--nv-ink)">3. Both earn <?= nv_fmt_local(5.00) ?> credit</b>
+                            <span style="font-size:12.5px;color:var(--nv-muted)">You both receive <?= nv_fmt_local(5.00) ?><?= $isConverted ? ' (' . nv_fmt_usd(5.00) . ')' : '' ?> in wallet credit.</span>
                         </div>
                     </li>
                 </ol>
@@ -282,8 +283,12 @@ $initialTab = (strtolower((string) ($_GET['tab'] ?? '')) === 'invited') ? 'invit
     }
 
     if (copyBtn && linkInput) {
+        const refCode = <?= json_encode($referralCode) ?>;
         copyBtn.addEventListener('click', async () => {
             const url = linkInput.value;
+            if (window.nvCustomerApi && typeof window.nvCustomerApi.dispatch === 'function') {
+                window.nvCustomerApi.dispatch('referrals.share', { code: refCode, url, channel: 'copy_link' });
+            }
             try {
                 if (navigator.clipboard && navigator.clipboard.writeText) {
                     await navigator.clipboard.writeText(url);

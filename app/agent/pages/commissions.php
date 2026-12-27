@@ -94,9 +94,12 @@ $maxComm = max(1.0, ...array_column($nvAgentCommTrend, 'comm'));
         <section class="nv-card nv-card--flush">
             <div class="nv-tablehead">
                 <h2 class="nv-card__title" style="margin:0">Commission history</h2>
-                <select id="nv-acom-st" class="nv-mkt-sort" style="height:38px">
-                    <option value="all">All statuses</option><option value="Settled">Settled</option><option value="Pending">Pending</option><option value="Reversed">Reversed</option>
-                </select>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <select id="nv-acom-st" class="nv-mkt-sort" style="height:38px">
+                        <option value="all">All statuses</option><option value="Settled">Settled</option><option value="Pending">Pending</option><option value="Reversed">Reversed</option>
+                    </select>
+                    <button type="button" class="nv-btn-ghost" id="nv-acom-hcsv" style="height:38px;padding:0 14px">Export CSV</button>
+                </div>
             </div>
             <div class="nv-table-wrap">
                 <table class="nv-table nv-table--cards">
@@ -182,15 +185,53 @@ $maxComm = max(1.0, ...array_column($nvAgentCommTrend, 'comm'));
     tabs.forEach((t) => t.addEventListener('click', () => go(t.dataset.acomTab)));
     document.querySelectorAll('[data-acom-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.acomGo)));
 
+    const agentName = <?= json_encode((string) ($nvAgentProfile['name'] ?? 'Agent'), JSON_HEX_TAG) ?>;
+    const commRows = <?= json_encode($nvAgentCommissions, JSON_HEX_TAG) ?>;
+    const stmtRows = <?= json_encode($nvAgentCommStatements, JSON_HEX_TAG) ?>;
+
+    function triggerCsvDownload(filename, rows) {
+        const csv = rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+        const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
     document.getElementById('nv-acom-st').addEventListener('change', (e) => {
         const f = e.target.value;
         document.querySelectorAll('[data-acom-row]').forEach((r) => { r.style.display = (f === 'all' || r.dataset.st === f) ? '' : 'none'; });
     });
 
+    const hCsvBtn = document.getElementById('nv-acom-hcsv');
+    if (hCsvBtn) {
+        hCsvBtn.addEventListener('click', () => {
+            const stFilter = document.getElementById('nv-acom-st').value;
+            const filtered = commRows.filter((cm) => stFilter === 'all' || cm.status === stFilter);
+            const rows = [['Commission ID', 'Date', 'Service', 'Sale Ref', 'Rate (%)', 'Amount (USD)', 'Status']];
+            filtered.forEach((cm) => rows.push([cm.id, cm.date, cm.service, cm.sale, cm.rate, cm.usd, cm.status]));
+            triggerCsvDownload(`commission-history-${stFilter.toLowerCase()}.csv`, rows);
+            if (window.nvAgentApi && typeof window.nvAgentApi.dispatch === 'function') {
+                window.nvAgentApi.dispatch('commissions.export', { type: 'history', status: stFilter, rows: filtered.length }).catch(() => {});
+            }
+            if (window.nvToast) window.nvToast(`Exported ${filtered.length} commission history rows.`);
+        });
+    }
+
     document.querySelectorAll('[data-acom-dl]').forEach((b) => b.addEventListener('click', () => {
         const per = b.dataset.acomDl;
-        const csv = `Period,Agent,Status\n"${per}","Kofi Mensah","Ready"\n`;
-        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `commission-${per.toLowerCase().replace(/\s+/g, '-')}.csv`; a.click();
+        const st = stmtRows.find((x) => x.period === per);
+        const rows = [['Statement ID', 'Period', 'Agent', 'Orders', 'Sales (USD)', 'Commission (USD)', 'Status']];
+        if (st) {
+            rows.push([st.id, st.period, agentName, st.orders, st.sales_usd, st.comm_usd, st.status]);
+        } else {
+            rows.push(['', per, agentName, '', '', '', 'Ready']);
+        }
+        triggerCsvDownload(`commission-${per.toLowerCase().replace(/\s+/g, '-')}.csv`, rows);
+        if (window.nvAgentApi && typeof window.nvAgentApi.dispatch === 'function') {
+            window.nvAgentApi.dispatch('commissions.export', { type: 'statement', period: per, statement_id: st ? st.id : null }).catch(() => {});
+        }
         if (window.nvToast) window.nvToast(`Downloaded ${per} commission statement.`);
     }));
 })();

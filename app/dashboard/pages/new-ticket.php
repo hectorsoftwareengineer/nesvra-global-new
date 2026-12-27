@@ -7,7 +7,7 @@ declare(strict_types=1);
  * Saves new tickets to localStorage (nv_support_tickets_v1).
  */
 
-require dirname(__DIR__) . '/partials/support-data.php';
+require_once dirname(__DIR__) . '/partials/support-data.php';
 
 $topics = ['Orders', 'Payments', 'eSIM', 'Recharge', 'Account'];
 $priorities = ['Low', 'Normal', 'High', 'Urgent'];
@@ -307,6 +307,7 @@ $priorities = ['Low', 'Normal', 'High', 'Urgent'];
     'use strict';
     const STORAGE_KEY = 'nv_support_tickets_v1';
     const SEED = <?= json_encode($nvSupportTicketsSeed, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;
+    const CUSTOMER_NAME = <?= json_encode((string) ($nvCustomerProfile['name'] ?? 'Ada Okafor'), JSON_UNESCAPED_UNICODE) ?>;
 
     function loadTickets() {
         try {
@@ -391,7 +392,7 @@ $priorities = ['Low', 'Normal', 'High', 'Urgent'];
         clearFileBtn.hidden = true;
     });
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const subject = subjEl.value.trim();
         const details = detailsEl.value.trim();
@@ -435,7 +436,7 @@ $priorities = ['Low', 'Normal', 'High', 'Urgent'];
             attachment: selectedFile,
             messages: [
                 {
-                    from: 'Ada Okafor',
+                    from: CUSTOMER_NAME,
                     role: 'user',
                     time: 'Just now',
                     text: details,
@@ -443,14 +444,32 @@ $priorities = ['Low', 'Normal', 'High', 'Urgent'];
             ],
         };
 
-        list.unshift(newTicket);
-        saveTickets(list);
-
         submitBtn.disabled = true;
-        showToast(`Ticket ${newId} created! Redirecting to My tickets...`);
-        setTimeout(() => {
-            window.location.href = 'index.php?page=tickets';
-        }, 700);
+        try {
+            if (window.nvCustomerApi && typeof window.nvCustomerApi.dispatch === 'function') {
+                const res = await window.nvCustomerApi.dispatch('support.create_ticket', {
+                    id: newTicket.id,
+                    subject: newTicket.subject,
+                    topic: newTicket.topic,
+                    ref: newTicket.ref,
+                    priority: newTicket.priority,
+                    details: details,
+                    attachment: newTicket.attachment,
+                });
+                const serverId = res && res.data && ((res.data.ticket && res.data.ticket.id) || res.data.id);
+                if (serverId) newTicket.id = String(serverId);
+            }
+            list.unshift(newTicket);
+            saveTickets(list);
+
+            showToast(`Ticket ${newTicket.id} created! Redirecting to My tickets...`);
+            setTimeout(() => {
+                window.location.href = 'index.php?page=tickets';
+            }, 700);
+        } catch (err) {
+            submitBtn.disabled = false;
+            showToast((err && err.message) || 'Could not create support ticket. Please try again.');
+        }
     });
 })();
 </script>

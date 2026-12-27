@@ -553,12 +553,22 @@ $initialHotels   = array_slice($nvTravelHotels, 0, 6);
                 <input type="email" id="nv-htl-email" class="nv-htl-input" placeholder="name@example.com" required>
             </div>
 
+            <div class="nv-qm-field">
+                <label for="nv-htl-wallet">Pay from wallet</label>
+                <select id="nv-htl-wallet" class="nv-htl-select" required></select>
+                <div style="display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--nv-muted);margin-top:2px;font-variant-numeric:tabular-nums">
+                    <span id="nv-htl-wallet-bal">Available: ...</span>
+                    <span id="nv-htl-wallet-debit">Debit: ...</span>
+                </div>
+                <div id="nv-htl-bal-warn" style="margin-top:4px;padding:8px 11px;border-radius:10px;background:var(--nv-bad-soft);color:var(--nv-bad);font-size:12px;font-weight:600" hidden></div>
+            </div>
+
             <div class="nv-qmodal__foot">
                 <div>
-                    <small id="nv-htl-modal-usd">$654.00 USD total</small>
-                    <b id="nv-htl-modal-local">$654.00</b>
+                    <small id="nv-htl-modal-usd"><?= htmlspecialchars(nv_fmt_local(654), ENT_QUOTES, 'UTF-8') ?></small>
+                    <b id="nv-htl-modal-local"><?= htmlspecialchars(nv_fmt_local(654), ENT_QUOTES, 'UTF-8') ?></b>
                 </div>
-                <button type="submit" class="nv-pbtn nv-pbtn--add" style="height:40px;padding:0 18px;">
+                <button type="submit" id="nv-htl-submit" class="nv-pbtn nv-pbtn--add" style="height:40px;padding:0 18px;">
                     Confirm &amp; book
                 </button>
             </div>
@@ -575,6 +585,9 @@ $initialHotels   = array_slice($nvTravelHotels, 0, 6);
     const BKG_SEED = <?= json_encode($nvBookingsSeed, JSON_UNESCAPED_UNICODE) ?>;
     const CUR_CODE = <?= json_encode($nvActiveCur) ?>;
     const CUR_META = <?= json_encode($nvCurMeta, JSON_UNESCAPED_UNICODE) ?>;
+    const DEFAULT_WALLET = <?= json_encode((string) ($nvCustomerDefaultWallet ?? 'NGN')) ?>;
+    const WALLETS = window.nvCustomerWallets;
+    const API = window.nvCustomerApi;
 
     const PAX_KEY = 'nv_passengers_v1';
     const BKG_KEY = 'nv_bookings_v1';
@@ -821,12 +834,56 @@ $initialHotels   = array_slice($nvTravelHotels, 0, 6);
     const emailInput = document.getElementById('nv-htl-email');
     const modalUsd = document.getElementById('nv-htl-modal-usd');
     const modalLocal = document.getElementById('nv-htl-modal-local');
+    const walletSel = document.getElementById('nv-htl-wallet');
+    const walletBalEl = document.getElementById('nv-htl-wallet-bal');
+    const walletDebEl = document.getElementById('nv-htl-wallet-debit');
+    const balWarnEl = document.getElementById('nv-htl-bal-warn');
+    const submitBtn = document.getElementById('nv-htl-submit');
     const bookForm = document.getElementById('nv-htl-book-form');
 
     let selectedHotel = null;
     let selectedStayUsd = 0;
     let selectedNights = 3;
     let selectedRooms = 1;
+
+    const getWalletCode = () => (walletSel && walletSel.value) ? walletSel.value.toUpperCase() : DEFAULT_WALLET;
+    const fmtNative = (amt, code) => WALLETS ? WALLETS.fmtNative(amt, code) : fmtLocal(amt);
+
+    function syncHotelWalletUi() {
+        if (!selectedHotel) return;
+        const code = getWalletCode();
+        const w = WALLETS ? WALLETS.get(code) : null;
+        const need = WALLETS ? WALLETS.nativeFromUsd(selectedStayUsd, code) : selectedStayUsd * Number(CUR_META.rate || 1);
+        const bal = w ? Number(w.amount || 0) : 0;
+        const ok = !WALLETS || WALLETS.canAfford(selectedStayUsd, code);
+
+        if (walletBalEl) walletBalEl.textContent = `Available: ${fmtNative(bal, code)}`;
+        if (walletDebEl) walletDebEl.textContent = `Debit: ${fmtNative(need, code)}`;
+        if (modalLocal) modalLocal.textContent = fmtNative(need, code);
+        if (modalUsd) modalUsd.textContent = `${code} wallet debit · ${selectedNights} ${selectedNights === 1 ? 'night' : 'nights'}`;
+        if (balWarnEl) {
+            if (!ok) {
+                balWarnEl.hidden = false;
+                balWarnEl.textContent = `Insufficient ${code} balance. Need ${fmtNative(need, code)}, available ${fmtNative(bal, code)}. Switch wallet or fund your balance.`;
+            } else {
+                balWarnEl.hidden = true;
+                balWarnEl.textContent = '';
+            }
+        }
+        if (submitBtn) {
+            submitBtn.disabled = !ok;
+            submitBtn.style.opacity = ok ? '1' : '0.55';
+        }
+    }
+
+    if (WALLETS && walletSel) {
+        WALLETS.syncSelect(walletSel, DEFAULT_WALLET);
+    }
+    walletSel?.addEventListener('change', syncHotelWalletUi);
+    window.addEventListener('nv:customer:wallets', () => {
+        if (WALLETS && walletSel) WALLETS.syncSelect(walletSel, getWalletCode());
+        syncHotelWalletUi();
+    });
 
     const populateGuests = () => {
         const paxList = readStore(PAX_KEY, PAX_SEED);
@@ -862,10 +919,10 @@ $initialHotels   = array_slice($nvTravelHotels, 0, 6);
         modalSummary.innerHTML = `
             <div><strong>Stay:</strong> ${esc(checkinEl.value)} to ${esc(checkoutEl.value)} (${selectedNights} ${selectedNights === 1 ? 'night' : 'nights'})</div>
             <div><strong>Occupancy:</strong> ${selectedRooms} ${selectedRooms === 1 ? 'room' : 'rooms'} · ${guests} ${guests === 1 ? 'guest' : 'guests'}</div>
-            <div><strong>Rate:</strong> ${esc(fmtLocal(hotel.rate))} / night (${esc(fmtUsd(hotel.rate))}) · ${esc(hotel.cancel)}</div>
+            <div><strong>Rate:</strong> ${esc(fmtLocal(hotel.rate))} / night · ${esc(hotel.cancel)}</div>
         `;
-        modalLocal.textContent = fmtLocal(selectedStayUsd);
-        modalUsd.textContent = `${fmtUsd(selectedStayUsd)} USD total`;
+        if (WALLETS && walletSel) WALLETS.syncSelect(walletSel, getWalletCode());
+        syncHotelWalletUi();
         modal.classList.add('is-open');
     };
 
@@ -916,6 +973,19 @@ $initialHotels   = array_slice($nvTravelHotels, 0, 6);
     bookForm.addEventListener('submit', (e) => {
         e.preventDefault();
         if (!selectedHotel) return;
+        const walletCode = getWalletCode();
+        const nativeAmount = WALLETS ? WALLETS.nativeFromUsd(selectedStayUsd, walletCode) : selectedStayUsd * Number(CUR_META.rate || 1);
+        if (WALLETS && !WALLETS.canAfford(selectedStayUsd, walletCode)) {
+            syncHotelWalletUi();
+            showToast(`Insufficient ${walletCode} wallet balance.`);
+            return;
+        }
+        if (WALLETS && !WALLETS.debitUsd(selectedStayUsd, walletCode)) {
+            syncHotelWalletUi();
+            showToast(`Insufficient ${walletCode} wallet balance.`);
+            return;
+        }
+
         const paxList = readStore(PAX_KEY, PAX_SEED);
         const chosenGuest = paxList.find((p) => p.id === guestSelect.value) || paxList[0];
         const guestName = chosenGuest ? `${chosenGuest.first} ${chosenGuest.last}` : 'Ada Okafor';
@@ -934,6 +1004,8 @@ $initialHotels   = array_slice($nvTravelHotels, 0, 6);
             travel_date: checkinEl.value,
             created: nowStr,
             usd: selectedStayUsd,
+            wallet_code: walletCode,
+            native_amount: nativeAmount,
             status: 'Confirmed',
             ref: txnRef,
             email: emailInput.value.trim()
@@ -943,8 +1015,28 @@ $initialHotels   = array_slice($nvTravelHotels, 0, 6);
         bookings.unshift(newBooking);
         saveStore(BKG_KEY, bookings);
 
+        API?.dispatch('travel.book_hotel', {
+            booking_id: bkgId,
+            pnr,
+            ref: txnRef,
+            hotel_id: selectedHotel.id,
+            hotel_name: selectedHotel.name,
+            city: selectedHotel.city,
+            checkin: checkinEl.value,
+            checkout: checkoutEl.value,
+            nights: selectedNights,
+            rooms: selectedRooms,
+            guests: Math.max(1, parseInt(guestsEl.value || '1', 10)),
+            traveller: guestName,
+            usd: selectedStayUsd,
+            wallet_code: walletCode,
+            native_amount: nativeAmount,
+            email: emailInput.value.trim(),
+        });
+
+        const paidLbl = fmtNative(nativeAmount, walletCode);
         closeModal();
-        confirmMsg.textContent = `Hotel booked for ${guestName} at ${selectedHotel.name}. Ref ${pnr} confirmed (${fmtLocal(selectedStayUsd)}).`;
+        confirmMsg.textContent = `Hotel booked for ${guestName} at ${selectedHotel.name}. Ref ${pnr} confirmed (${paidLbl} from ${walletCode} Wallet).`;
         confirmBox.classList.add('is-show');
         showToast(`Stay confirmed (Ref ${pnr}) <a href="index.php?page=bookings">My bookings</a>`);
     });

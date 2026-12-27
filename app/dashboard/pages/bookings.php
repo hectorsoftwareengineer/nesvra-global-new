@@ -665,7 +665,7 @@ if (!in_array($initType, ['all', 'flight', 'hotel'], true)) {
             ref: b.ref || b.pnr || '',
             item: b.title + ' (' + b.type + ')',
             date: b.created || fmtTravelDate(b.travel_date),
-            method: 'USD Wallet',
+            method: b.wallet_code ? (b.wallet_code + ' Wallet') : (((window.nvCustomerWallets && window.nvCustomerWallets.defaultCode) || 'USD') + ' Wallet'),
             localSub: localTotal,
             localFee: fmtLocal(0),
             localTotal: localTotal,
@@ -1094,6 +1094,14 @@ if (!in_array($initType, ['all', 'flight', 'hotel'], true)) {
                 cancelBtn.addEventListener('click', () => {
                     b.status = 'Cancelled';
                     saveBookings(list);
+                    if (window.nvCustomerApi && typeof window.nvCustomerApi.dispatch === 'function') {
+                        window.nvCustomerApi.dispatch('travel.cancel_booking', {
+                            id: b.id,
+                            pnr: b.pnr || '',
+                            type: b.type || '',
+                            usd: Number(b.usd || 0),
+                        });
+                    }
                     renderPills();
                     renderTable();
                     showToast(`Booking ${b.id} cancelled`);

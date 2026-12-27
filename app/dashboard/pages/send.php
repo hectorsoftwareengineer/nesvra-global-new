@@ -7,12 +7,23 @@ declare(strict_types=1);
  */
 require_once dirname(__DIR__) . '/partials/wallets-data.php';
 
-$sendWallets    = nv_get_wallets();
-$sendInitCur    = strtoupper(trim((string) ($_GET['cur'] ?? 'USD')));
+$sendWallets    = (isset($nvCustomerWallets) && is_array($nvCustomerWallets) && !empty($nvCustomerWallets))
+    ? $nvCustomerWallets
+    : nv_get_wallets();
+$sendDefaultCur = (string) ($nvCustomerDefaultWallet ?? 'NGN');
+$sendInitCur    = strtoupper(trim((string) ($_GET['cur'] ?? $sendDefaultCur)));
 $sendInitWallet = nv_find_wallet($sendWallets, $sendInitCur);
 $sendInitCode   = (string) $sendInitWallet['code'];
 $usdAvail       = (float) $sendInitWallet['amount'];
-$sendWalletMap  = [];
+$sendPresetsByCode = static fn(string $c): array => match ($c) {
+    'NGN'   => [5000, 10000, 25000, 50000, 100000],
+    'KES'   => [500, 1000, 2500, 5000, 10000],
+    'GHS'   => [50, 100, 250, 500, 1000],
+    default => [10, 25, 50, 100, 200],
+};
+$sendInitPresets = $sendPresetsByCode($sendInitCode);
+$sendInitVal     = (float) $sendInitPresets[2];
+$sendWalletMap   = [];
 foreach ($sendWallets as $sw) {
     $sendWalletMap[$sw['code']] = [
         'code'     => $sw['code'],
@@ -20,6 +31,7 @@ foreach ($sendWallets as $sw) {
         'decimals' => $sw['decimals'],
         'rate'     => $sw['rate'],
         'amount'   => $sw['amount'],
+        'presets'  => $sendPresetsByCode($sw['code']),
     ];
 }
 $isConverted  = ($nvActiveCur !== 'USD');
@@ -344,13 +356,13 @@ $activeSendTab = in_array($rawTab, ['send', 'beneficiaries', 'history'], true) ?
                         <span id="nv-send-amt-lbl">You send (<?= htmlspecialchars($sendInitCode, ENT_QUOTES, 'UTF-8') ?>)</span>
                         <span>Available <b id="nv-send-avail-txt"><?= nv_fmt_money((float) $sendInitWallet['amount'], $sendInitCode) ?></b></span>
                     </label>
-                    <div class="nv-send-chips" role="group" aria-label="Quick send amounts">
-                        <?php foreach ([10, 25, 50, 100, 200] as $chip): ?>
+                    <div class="nv-send-chips" id="nv-send-chips" role="group" aria-label="Quick send amounts">
+                        <?php foreach ($sendInitPresets as $pIdx => $chip): ?>
                             <button
                                 type="button"
-                                class="nv-send-chip<?= $chip === 50 ? ' is-active' : '' ?>"
+                                class="nv-send-chip<?= $pIdx === 2 ? ' is-active' : '' ?>"
                                 data-send-chip="<?= $chip ?>"
-                            >$<?= $chip ?></button>
+                            ><?= htmlspecialchars(nv_fmt_money((float) $chip, $sendInitCode), ENT_QUOTES, 'UTF-8') ?></button>
                         <?php endforeach; ?>
                     </div>
                     <div class="nv-send-amt-wrap">
@@ -362,7 +374,7 @@ $activeSendTab = in_array($rawTab, ['send', 'beneficiaries', 'history'], true) ?
                             min="1"
                             max="1000000"
                             step="0.01"
-                            value="50.00"
+                            value="<?= htmlspecialchars((string) $sendInitVal, ENT_QUOTES, 'UTF-8') ?>"
                             inputmode="decimal"
                             placeholder="0.00"
                         >
@@ -389,15 +401,15 @@ $activeSendTab = in_array($rawTab, ['send', 'beneficiaries', 'history'], true) ?
                 <div class="nv-send-est">
                     <dl class="nv-om-dl">
                         <div><dt>Indicative rate</dt><dd id="nv-est-rate">Choose beneficiary</dd></div>
-                        <div><dt>Recipient receives (est.)</dt><dd><b id="nv-est-recv" style="color:var(--nv-ink)">$50.00</b></dd></div>
-                        <div><dt>Transfer fee</dt><dd style="color:var(--nv-good);font-weight:600">$0.00</dd></div>
-                        <div><dt style="color:var(--nv-ink);font-weight:600">Total debit</dt><dd><b id="nv-est-total" style="font-size:15px">$50.00</b></dd></div>
+                        <div><dt>Recipient receives (est.)</dt><dd><b id="nv-est-recv" style="color:var(--nv-ink)"><?= htmlspecialchars(nv_fmt_money($sendInitVal, $sendInitCode), ENT_QUOTES, 'UTF-8') ?></b></dd></div>
+                        <div><dt>Transfer fee</dt><dd id="nv-est-fee" style="color:var(--nv-good);font-weight:600"><?= htmlspecialchars(nv_fmt_money(0, $sendInitCode), ENT_QUOTES, 'UTF-8') ?></dd></div>
+                        <div><dt style="color:var(--nv-ink);font-weight:600">Total debit</dt><dd><b id="nv-est-total" style="font-size:15px"><?= htmlspecialchars(nv_fmt_money($sendInitVal, $sendInitCode), ENT_QUOTES, 'UTF-8') ?></b></dd></div>
                     </dl>
                 </div>
 
                 <p class="nv-send-err" id="nv-send-err" hidden></p>
 
-                <button type="submit" class="nv-pbtn nv-pbtn--add" style="width:100%;height:44px;font-size:14px">
+                <button type="submit" id="nv-send-submit" class="nv-pbtn nv-pbtn--add" style="width:100%;height:44px;font-size:14px">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
                     Review transfer
                 </button>
@@ -585,7 +597,7 @@ $activeSendTab = in_array($rawTab, ['send', 'beneficiaries', 'history'], true) ?
                 <div><dt>Country</dt><dd id="nv-pm-country"></dd></div>
                 <div><dt>You send</dt><dd id="nv-pm-amt"></dd></div>
                 <div><dt>Est. received</dt><dd><b id="nv-pm-recv"></b></dd></div>
-                <div><dt>Transfer fee</dt><dd style="color:var(--nv-good);font-weight:600">$0.00</dd></div>
+                <div><dt>Transfer fee</dt><dd id="nv-pm-fee" style="color:var(--nv-good);font-weight:600"><?= htmlspecialchars(nv_fmt_money(0, $sendInitCode), ENT_QUOTES, 'UTF-8') ?></dd></div>
                 <div><dt>Purpose</dt><dd id="nv-pm-purpose"></dd></div>
             </dl>
 
@@ -672,26 +684,63 @@ $activeSendTab = in_array($rawTab, ['send', 'beneficiaries', 'history'], true) ?
     const RCP_ICO = '<span class="nv-rcp-btn__ico" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2H4z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="14" y2="12"/></svg></span>';
     const sendWallets = <?= json_encode($sendWalletMap) ?>;
     const sendWalSel  = document.getElementById('nv-send-wallet');
-    let srcCode       = sendWalSel ? sendWalSel.value : 'USD';
+    const sendSubmit  = document.getElementById('nv-send-submit');
+    const chipsWrap   = document.getElementById('nv-send-chips');
+    let srcCode       = <?= json_encode($sendInitCode) ?>;
+
+    if (window.nvCustomerWallets) {
+        window.nvCustomerWallets.list().forEach((sw) => {
+            if (sendWallets[sw.code]) sendWallets[sw.code].amount = Number(sw.amount || 0);
+        });
+        if (sendWalSel) {
+            window.nvCustomerWallets.syncSelect(sendWalSel, srcCode);
+            srcCode = sendWalSel.value || srcCode;
+        }
+    }
+
     const srcW        = () => sendWallets[srcCode] || sendWallets.USD;
+    curBal            = srcW().amount;
     const fmtUsd = (n) => {
+        if (window.nvCustomerWallets) return window.nvCustomerWallets.fmtNative(n, srcCode);
         const w = srcW();
         return w.symbol + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: w.decimals, maximumFractionDigits: w.decimals });
     };
     const fmtLoc = fmtUsd;
     const escHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+    function rebuildSendChips() {
+        if (!chipsWrap) return;
+        const w = srcW();
+        const presets = w.presets || [10, 25, 50, 100, 200];
+        chipsWrap.innerHTML = presets.map((p, idx) =>
+            `<button type="button" class="nv-send-chip${idx === 2 ? ' is-active' : ''}" data-send-chip="${p}">${fmtUsd(p)}</button>`
+        ).join('');
+        chipsWrap.querySelectorAll('[data-send-chip]').forEach((c) => {
+            c.addEventListener('click', () => {
+                if (amtInput) amtInput.value = w.decimals === 0 ? String(Number(c.dataset.sendChip)) : Number(c.dataset.sendChip).toFixed(2);
+                updateEstimate();
+            });
+        });
+    }
+
     sendWalSel?.addEventListener('change', () => {
         srcCode = sendWalSel.value;
         curBal = srcW().amount;
+        const presets = srcW().presets || [10, 25, 50, 100, 200];
+        if (amtInput) amtInput.value = String(presets[2]);
         const lbl = document.getElementById('nv-send-amt-lbl');
         const sym = document.getElementById('nv-send-sym');
         const tag = document.getElementById('nv-send-cur-tag');
+        const estFee = document.getElementById('nv-est-fee');
+        const pmFee = document.getElementById('nv-pm-fee');
         if (lbl) lbl.textContent = 'You send (' + srcCode + ')';
         if (sym) sym.textContent = srcW().symbol;
         if (tag) tag.textContent = srcCode;
+        if (estFee) estFee.textContent = fmtUsd(0);
+        if (pmFee) pmFee.textContent = fmtUsd(0);
         if (balPill) balPill.textContent = 'Balance: ' + fmtUsd(curBal);
         if (availTxt) availTxt.textContent = fmtUsd(curBal);
+        rebuildSendChips();
         updateEstimate();
     });
 
@@ -780,8 +829,22 @@ $activeSendTab = in_array($rawTab, ['send', 'beneficiaries', 'history'], true) ?
         const val = parseFloat(amtInput.value);
         const safe = isFinite(val) && val > 0 ? val : 0;
 
-        chipBtns.forEach((c) => c.classList.toggle('is-active', Math.abs(parseFloat(c.dataset.sendChip) - safe) < 0.001));
+        document.querySelectorAll('[data-send-chip]').forEach((c) => c.classList.toggle('is-active', Math.abs(parseFloat(c.dataset.sendChip) - safe) < 0.001));
         if (estTotal) estTotal.textContent = fmtUsd(safe);
+
+        const isInsufficient = safe > curBal;
+        if (errEl) {
+            if (isInsufficient) {
+                errEl.textContent = `Insufficient ${srcCode} balance. Available: ${fmtUsd(curBal)}.`;
+                errEl.hidden = false;
+            } else {
+                errEl.hidden = true;
+            }
+        }
+        if (sendSubmit) {
+            sendSubmit.disabled = isInsufficient;
+            sendSubmit.style.opacity = isInsufficient ? '0.55' : '1';
+        }
 
         if (benList) {
             Array.from(benList.querySelectorAll('.nv-ben-item')).forEach((el) => {
@@ -802,14 +865,8 @@ $activeSendTab = in_array($rawTab, ['send', 'beneficiaries', 'history'], true) ?
     }
 
     if (benSel) benSel.addEventListener('change', () => { if (errEl) errEl.hidden = true; updateEstimate(); });
-    if (amtInput) amtInput.addEventListener('input', () => { if (errEl) errEl.hidden = true; updateEstimate(); });
-    chipBtns.forEach((c) => {
-        c.addEventListener('click', () => {
-            if (amtInput) amtInput.value = Number(c.dataset.sendChip).toFixed(2);
-            if (errEl) errEl.hidden = true;
-            updateEstimate();
-        });
-    });
+    if (amtInput) amtInput.addEventListener('input', () => { updateEstimate(); });
+    rebuildSendChips();
 
     /* Saved beneficiaries Send delegation -> select & switch to Send tab */
     if (benList) {
@@ -859,7 +916,7 @@ $activeSendTab = in_array($rawTab, ['send', 'beneficiaries', 'history'], true) ?
         const val = amtInput ? parseFloat(amtInput.value) : 0;
         if (!isFinite(val) || val < 1) {
             if (errEl) {
-                errEl.textContent = 'Enter a transfer amount of at least $1.00.';
+                errEl.textContent = `Enter a transfer amount of at least ${fmtUsd(1)}.`;
                 errEl.hidden = false;
             }
             amtInput?.focus();
@@ -867,7 +924,7 @@ $activeSendTab = in_array($rawTab, ['send', 'beneficiaries', 'history'], true) ?
         }
         if (val > curBal) {
             if (errEl) {
-                errEl.textContent = `Insufficient balance. Available: ${fmtUsd(curBal)}.`;
+                errEl.textContent = `Insufficient ${srcCode} balance. Available: ${fmtUsd(curBal)}.`;
                 errEl.hidden = false;
             }
             amtInput?.focus();
@@ -995,8 +1052,8 @@ $activeSendTab = in_array($rawTab, ['send', 'beneficiaries', 'history'], true) ?
                 <td data-hide-phone><span class="nv-mono" style="font-size:12px">${escHtml(rateText)}</span></td>
                 <td><span class="nv-pill is-good">Completed</span></td>
                 <td class="is-right">
-                    <b>-${fmtLoc(amount)}</b>
-                    ${isConv ? `<small>-${fmtUsd(amount)}</small>` : ''}
+                    <b>-${fmtUsd(amount)}</b>
+                    <small>${escHtml(srcCode)} wallet</small>
                 </td>
                 <td class="is-right">
                     <button type="button" class="nv-rcp-btn" data-rcp-open='${JSON.stringify(rcp).replace(/'/g, '&#39;')}'>
@@ -1008,12 +1065,41 @@ $activeSendTab = in_array($rawTab, ['send', 'beneficiaries', 'history'], true) ?
             tbody.prepend(tr);
         }
 
-        curBal = Math.max(0, curBal - amount);
+        if (window.nvCustomerWallets) {
+            if (!window.nvCustomerWallets.debitNative(amount, srcCode)) {
+                if (pinErr) {
+                    pinErr.textContent = `Insufficient ${srcCode} balance. Available: ${fmtUsd(curBal)}.`;
+                    pinErr.hidden = false;
+                }
+                return;
+            }
+            const uw = window.nvCustomerWallets.get(srcCode);
+            curBal = Number(uw ? uw.amount : Math.max(0, curBal - amount));
+            srcW().amount = curBal;
+            if (sendWalSel) window.nvCustomerWallets.syncSelect(sendWalSel, srcCode);
+        } else {
+            curBal = Math.max(0, curBal - amount);
+            srcW().amount = curBal;
+        }
+        if (window.nvCustomerApi) {
+            window.nvCustomerApi.dispatch('wallet.send', {
+                id: trfId,
+                ref: txnId,
+                wallet: srcCode,
+                amount,
+                beneficiary_id: ben.id,
+                beneficiary_name: ben.name,
+                country: ben.country,
+                purpose: pendingTrf.purpose,
+                note: pendingTrf.note,
+            });
+        }
         if (balPill) balPill.textContent = 'Balance: ' + fmtUsd(curBal);
         if (availTxt) availTxt.textContent = fmtUsd(curBal);
         if (noteEl) noteEl.value = '';
         updateCounts();
         renderTable();
+        updateEstimate();
         closePin();
         switchSendTab('history');
         showToast(`${fmtUsd(amount)} sent to ${ben.name}`);
@@ -1100,6 +1186,15 @@ $activeSendTab = in_array($rawTab, ['send', 'beneficiaries', 'history'], true) ?
             if (benBadge) benBadge.textContent = totalBen;
         }
 
+        if (window.nvCustomerApi) {
+            window.nvCustomerApi.dispatch('wallet.add_beneficiary', {
+                id,
+                name,
+                type,
+                country,
+                detail,
+            });
+        }
         document.getElementById('nv-ben-form')?.reset();
         updateEstimate();
         closeBen();

@@ -7,7 +7,7 @@ declare(strict_types=1);
  * and 1-per-row accordion cards rendered from $nvHelpCentreFaqs.
  */
 
-require dirname(__DIR__) . '/partials/support-data.php';
+require_once dirname(__DIR__) . '/partials/support-data.php';
 
 $hcTabs = [
     ['all',      'All topics'],

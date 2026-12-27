@@ -10,10 +10,13 @@ declare(strict_types=1);
  */
 require_once dirname(__DIR__) . '/partials/wallets-data.php';
 
-$wallets = nv_get_wallets();
-$initFrom = strtoupper(trim((string) ($_GET['from'] ?? $_GET['cur'] ?? 'USD')));
-$initFrom = in_array($initFrom, array_column($wallets, 'code'), true) ? $initFrom : 'USD';
-$initTo = $initFrom === 'NGN' ? 'USD' : 'NGN';
+$wallets = (isset($nvCustomerWallets) && is_array($nvCustomerWallets) && !empty($nvCustomerWallets))
+    ? $nvCustomerWallets
+    : nv_get_wallets();
+$fxDefaultCode = (string) ($nvCustomerDefaultWallet ?? 'NGN');
+$initFrom = strtoupper(trim((string) ($_GET['from'] ?? $_GET['cur'] ?? $fxDefaultCode)));
+$initFrom = in_array($initFrom, array_column($wallets, 'code'), true) ? $initFrom : $fxDefaultCode;
+$initTo = $initFrom === 'USD' ? 'NGN' : 'USD';
 $activeTab = (($_GET['tab'] ?? '') === 'history') ? 'history' : 'convert';
 
 $fxPairs = [
@@ -236,7 +239,7 @@ $statusCls = static fn(string $st): string => $st === 'Completed' ? 'is-good' : 
                         <b id="nv-fx-sum-out">0</b>
                     </div>
                     <div class="nv-rcg-navy__dl">
-                        <div><span>Converting</span><b id="nv-fx-sum-in">$50.00</b></div>
+                        <div><span>Converting</span><b id="nv-fx-sum-in"><?= htmlspecialchars(nv_fmt_money(50.00, $initFrom), ENT_QUOTES, 'UTF-8') ?></b></div>
                         <div><span>Rate</span><b id="nv-fx-sum-rate">-</b></div>
                         <div><span>Spread</span><b id="nv-fx-sum-spread">0.6%</b></div>
                         <div><span>Transfer fee</span><b>None</b></div>
@@ -359,6 +362,11 @@ $statusCls = static fn(string $st): string => $st === 'Completed' ? 'is-good' : 
 (function () {
     'use strict';
     const wallets = <?= json_encode($walletJson) ?>;
+    if (window.nvCustomerWallets) {
+        window.nvCustomerWallets.list().forEach((sw) => {
+            if (wallets[sw.code]) wallets[sw.code].amount = Number(sw.amount || 0);
+        });
+    }
     const fromSel = document.getElementById('nv-fx-from');
     const toSel = document.getElementById('nv-fx-to');
     const amtIn = document.getElementById('nv-fx-amount');
@@ -377,6 +385,7 @@ $statusCls = static fn(string $st): string => $st === 'Completed' ? 'is-good' : 
     const majors = new Set(['USD', 'EUR', 'GBP']);
 
     function fmt(amount, code) {
+        if (window.nvCustomerWallets) return window.nvCustomerWallets.fmtNative(amount, code);
         const w = wallets[code] || wallets.USD;
         return w.symbol + Number(amount || 0).toLocaleString(undefined, { minimumFractionDigits: w.decimals, maximumFractionDigits: w.decimals });
     }
@@ -458,9 +467,34 @@ $statusCls = static fn(string $st): string => $st === 'Completed' ? 'is-good' : 
     submitBtn.addEventListener('click', () => {
         const q = recalc();
         if (submitBtn.disabled) return;
-        wallets[q.f].amount = Math.max(0, wallets[q.f].amount - q.amt);
-        wallets[q.t].amount = wallets[q.t].amount + q.out;
+        const spread = getSpread(q.f, q.t);
+        if (window.nvCustomerWallets) {
+            if (!window.nvCustomerWallets.debitNative(q.amt, q.f)) {
+                errEl.textContent = 'Insufficient ' + q.f + ' balance for this conversion.';
+                errEl.style.display = 'block';
+                return;
+            }
+            window.nvCustomerWallets.creditNative(q.out, q.t);
+            const wfNow = window.nvCustomerWallets.get(q.f);
+            const wtNow = window.nvCustomerWallets.get(q.t);
+            if (wfNow) wallets[q.f].amount = Number(wfNow.amount || 0);
+            if (wtNow) wallets[q.t].amount = Number(wtNow.amount || 0);
+        } else {
+            wallets[q.f].amount = Math.max(0, wallets[q.f].amount - q.amt);
+            wallets[q.t].amount = wallets[q.t].amount + q.out;
+        }
         const id = 'FX-' + Math.floor(3100 + Math.random() * 800);
+        if (window.nvCustomerApi) {
+            window.nvCustomerApi.dispatch('wallet.exchange', {
+                id,
+                from: q.f,
+                to: q.t,
+                amount_from: q.amt,
+                amount_to: q.out,
+                rate: q.rate,
+                spread,
+            });
+        }
         const now = 'Just now';
         const fromStr = fmt(q.amt, q.f);
         const toStr = fmt(q.out, q.t);

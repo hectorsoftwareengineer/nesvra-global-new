@@ -14,7 +14,7 @@ require dirname(__DIR__) . '/partials/country-modal.php';
 require dirname(__DIR__) . '/partials/recharge-target.php';
 
 require_once dirname(__DIR__) . '/partials/wallets-data.php';
-$usdAvail = 248.50;
+$defaultWallet = strtoupper((string) ($nvCustomerDefaultWallet ?? 'NGN'));
 $tabParam = $_GET['tab'] ?? 'csv';
 $activeTab = in_array($tabParam, ['csv', 'manual', 'history'], true) ? $tabParam : 'csv';
 
@@ -33,9 +33,9 @@ $statusCls = static fn(string $s): string => match ($s) {
 
 $pastBatchItems = [
     'BTH-3092' => [
-        ['phone' => '+234 803 551 0912', 'network' => 'MTN Nigeria', 'plan' => 'Airtime $10.00', 'usd' => 10.00, 'status' => 'Delivered', 'reason' => ''],
-        ['phone' => '+234 806 218 4401', 'network' => 'MTN Nigeria', 'plan' => 'Airtime $10.00', 'usd' => 10.00, 'status' => 'Delivered', 'reason' => ''],
-        ['phone' => '+234 802 908 4412', 'network' => 'Airtel NG',   'plan' => 'Airtime $10.00', 'usd' => 10.00, 'status' => 'Delivered', 'reason' => ''],
+        ['phone' => '+234 803 551 0912', 'network' => 'MTN Nigeria', 'plan' => 'Airtime · ' . nv_fmt_local(10.00), 'usd' => 10.00, 'status' => 'Delivered', 'reason' => ''],
+        ['phone' => '+234 806 218 4401', 'network' => 'MTN Nigeria', 'plan' => 'Airtime · ' . nv_fmt_local(10.00), 'usd' => 10.00, 'status' => 'Delivered', 'reason' => ''],
+        ['phone' => '+234 802 908 4412', 'network' => 'Airtel NG',   'plan' => 'Airtime · ' . nv_fmt_local(10.00), 'usd' => 10.00, 'status' => 'Delivered', 'reason' => ''],
     ],
     'BTH-3081' => [
         ['phone' => '+234 803 442 1188', 'network' => 'MTN Nigeria', 'plan' => 'Data 5GB',       'usd' => 7.00, 'status' => 'Delivered', 'reason' => ''],
@@ -44,15 +44,15 @@ $pastBatchItems = [
         ['phone' => '+234 802 114 7802', 'network' => 'Airtel NG',   'plan' => 'Data 5GB',       'usd' => 7.00, 'status' => 'Delivered', 'reason' => ''],
     ],
     'BTH-3064' => [
-        ['phone' => '+233 24 890 1122',  'network' => 'MTN Ghana',   'plan' => 'Airtime $5.00',  'usd' => 5.00, 'status' => 'Delivered', 'reason' => ''],
-        ['phone' => '+233 55 412 8830',  'network' => 'Telecel GH',  'plan' => 'Airtime $5.00',  'usd' => 5.00, 'status' => 'Delivered', 'reason' => ''],
+        ['phone' => '+233 24 890 1122',  'network' => 'MTN Ghana',   'plan' => 'Airtime · ' . nv_fmt_local(5.00),  'usd' => 5.00, 'status' => 'Delivered', 'reason' => ''],
+        ['phone' => '+233 55 412 8830',  'network' => 'Telecel GH',  'plan' => 'Airtime · ' . nv_fmt_local(5.00),  'usd' => 5.00, 'status' => 'Delivered', 'reason' => ''],
     ],
     'BTH-3048' => [
-        ['phone' => '+234 819 000 1122', 'network' => 'MTN Nigeria', 'plan' => 'Airtime $5.00',  'usd' => 5.00, 'status' => 'Failed',    'reason' => 'Carrier rejected inactive prefix (auto-refunded)'],
-        ['phone' => '+234 819 000 3344', 'network' => 'Airtel NG',   'plan' => 'Airtime $5.00',  'usd' => 5.00, 'status' => 'Failed',    'reason' => 'Carrier rejected inactive prefix (auto-refunded)'],
+        ['phone' => '+234 819 000 1122', 'network' => 'MTN Nigeria', 'plan' => 'Airtime · ' . nv_fmt_local(5.00),  'usd' => 5.00, 'status' => 'Failed',    'reason' => 'Carrier rejected inactive prefix (auto-refunded)'],
+        ['phone' => '+234 819 000 3344', 'network' => 'Airtel NG',   'plan' => 'Airtime · ' . nv_fmt_local(5.00),  'usd' => 5.00, 'status' => 'Failed',    'reason' => 'Carrier rejected inactive prefix (auto-refunded)'],
     ],
 ];
-$custWallets = array_values(array_filter(nv_get_wallets(), static fn($w) => (float) ($w['amount'] ?? 0) > 0));
+$custWallets = array_values($nvCustomerWallets ?? nv_get_wallets());
 ?>
 <style>
 .nv-rcg-grid {
@@ -279,11 +279,11 @@ $custWallets = array_values(array_filter(nv_get_wallets(), static fn($w) => (flo
                         <div id="nv-blk-plan-wrap" hidden>
                             <div class="nv-rt-lbl"><span>Data bundle</span></div>
                             <select id="nv-blk-plan" class="nv-blk-inp">
-                                <option value="0.8|Daily 1 GB">Daily 1 GB ($0.80)</option>
-                                <option value="2.5|Weekly 3 GB">Weekly 3 GB ($2.50)</option>
-                                <option value="7|Monthly 10 GB" selected>Monthly 10 GB ($7.00)</option>
-                                <option value="14|Monthly 25 GB">Monthly 25 GB ($14.00)</option>
-                                <option value="32|Mega 75 GB">Mega 75 GB ($32.00)</option>
+                                <option value="0.8|Daily 1 GB">Daily 1 GB (<?= nv_fmt_local(0.8) ?>)</option>
+                                <option value="2.5|Weekly 3 GB">Weekly 3 GB (<?= nv_fmt_local(2.5) ?>)</option>
+                                <option value="7|Monthly 10 GB" selected>Monthly 10 GB (<?= nv_fmt_local(7.0) ?>)</option>
+                                <option value="14|Monthly 25 GB">Monthly 25 GB (<?= nv_fmt_local(14.0) ?>)</option>
+                                <option value="32|Mega 75 GB">Mega 75 GB (<?= nv_fmt_local(32.0) ?>)</option>
                             </select>
                         </div>
                     </div>
@@ -337,18 +337,21 @@ $custWallets = array_values(array_filter(nv_get_wallets(), static fn($w) => (flo
                     <div class="nv-rcg-navy__dl">
                         <div><span>Recipients</span><b id="nv-blk-sum-cnt">0</b></div>
                         <div><span>Valid rows</span><b id="nv-blk-sum-ok">0</b></div>
-                        <div><span>Fee</span><b>$0.00</b></div>
+                        <div><span>Fee</span><b><?= nv_fmt_local(0) ?></b></div>
+                        <div><span>Wallet debit</span><b id="nv-blk-sum-debit">-</b></div>
+                        <div><span>Available balance</span><b id="nv-blk-sum-bal">-</b></div>
                     </div>
                     <label class="nv-rcg-navy__lbl" for="nv-blk-title">Batch name (optional)</label>
                     <input type="text" id="nv-blk-title" class="nv-rcg-navy__inp" placeholder="e.g. Lagos field team monthly">
-                    <label class="nv-rcg-navy__lbl" for="nv-blk-wallet">Funding wallet</label>
-                    <select id="nv-blk-wallet" class="nv-rcg-navy__inp" aria-label="Choose wallet currency" style="margin-bottom:16px">
+                    <label class="nv-rcg-navy__lbl" for="nv-blk-wallet">Pay from wallet</label>
+                    <select id="nv-blk-wallet" class="nv-rcg-navy__inp" aria-label="Choose wallet currency" style="margin-bottom:14px">
                         <?php foreach ($custWallets as $cw): ?>
-                            <option value="<?= htmlspecialchars($cw['code'], ENT_QUOTES, 'UTF-8') ?>">
-                                <?= htmlspecialchars($cw['code'] . ' · ' . nv_fmt_money((float) $cw['amount'], $cw['code']), ENT_QUOTES, 'UTF-8') ?>
+                            <option value="<?= htmlspecialchars($cw['code'], ENT_QUOTES, 'UTF-8') ?>"<?= strtoupper((string) $cw['code']) === $defaultWallet ? ' selected' : '' ?>>
+                                <?= htmlspecialchars($cw['code'] . ' Wallet (' . nv_fmt_money((float) $cw['amount'], $cw['code']) . ')', ENT_QUOTES, 'UTF-8') ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
+                    <div id="nv-blk-warn" hidden style="margin-bottom:10px;padding:9px 11px;border-radius:10px;background:rgba(220,38,38,0.18);border:1px solid rgba(248,113,113,0.45);color:#FECACA;font-size:12px;line-height:1.35"></div>
                     <button type="button" class="nv-pbtn nv-pbtn--add" id="nv-blk-submit" style="width:100%;justify-content:center">
                         Submit bulk recharge
                     </button>
@@ -480,6 +483,21 @@ $custWallets = array_values(array_filter(nv_get_wallets(), static fn($w) => (flo
     const sym = <?= json_encode((string) ($nvCurMeta['symbol'] ?? '$')) ?>;
     const dec = <?= json_encode((int) ($nvCurMeta['decimals'] ?? 2)) ?>;
     const fmtLocal = (usd) => sym + (usd * rate).toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    const W = window.nvCustomerWallets;
+    const API = window.nvCustomerApi;
+    const walletSel = document.getElementById('nv-blk-wallet');
+    const warnEl = document.getElementById('nv-blk-warn');
+
+    function syncWalletSelect(preferred) {
+        if (walletSel && W) {
+            W.syncSelect(walletSel, preferred || walletSel.value || W.defaultCode);
+            walletSel.querySelectorAll('option').forEach((o) => {
+                o.style.background = '#061B52';
+                o.style.color = '#FFFFFF';
+            });
+        }
+    }
+    syncWalletSelect(W ? W.defaultCode : 'NGN');
 
     const toast = document.getElementById('nv-blk-toast');
     let toastTimer;
@@ -582,13 +600,36 @@ $custWallets = array_values(array_filter(nv_get_wallets(), static fn($w) => (flo
         qSub.textContent = badCnt
             ? `${okCnt} valid, ${badCnt} invalid (invalid rows will be skipped)`
             : `${okCnt} ${okCnt === 1 ? 'recipient' : 'recipients'} ready to process`;
+        const walCode = walletSel ? walletSel.value : (W ? W.defaultCode : 'NGN');
+        const wObj = W ? W.get(walCode) : null;
+        const debitNative = W ? W.nativeFromUsd(totalUsd, walCode) : totalUsd;
+        const debitFmt = W ? W.fmtNative(debitNative, walCode) : fmtLocal(totalUsd);
+        const availFmt = (W && wObj) ? W.fmtNative(wObj.amount, walCode) : fmtLocal(0);
+        const affordable = okCnt === 0 ? true : (W ? W.canAfford(totalUsd, walCode) : true);
+
         document.getElementById('nv-blk-sum-cnt').textContent = String(queue.length);
         document.getElementById('nv-blk-sum-ok').textContent = String(okCnt);
         document.getElementById('nv-blk-valid-tag').textContent = `${okCnt} valid`;
-        document.getElementById('nv-blk-sum-total').textContent = fmtLocal(totalUsd);
-        submitBtn.disabled = okCnt === 0;
-        submitBtn.style.opacity = okCnt === 0 ? '0.55' : '1';
+        document.getElementById('nv-blk-sum-total').textContent = debitFmt;
+        document.getElementById('nv-blk-sum-debit').textContent = okCnt > 0 ? debitFmt : '-';
+        document.getElementById('nv-blk-sum-bal').textContent = availFmt;
+        if (warnEl) {
+            if (okCnt > 0 && !affordable) {
+                warnEl.textContent = `Insufficient ${walCode} wallet balance. Need ${debitFmt}, available ${availFmt}.`;
+                warnEl.hidden = false;
+            } else {
+                warnEl.hidden = true;
+            }
+        }
+        submitBtn.disabled = okCnt === 0 || !affordable;
+        submitBtn.style.opacity = (okCnt === 0 || !affordable) ? '0.55' : '1';
     }
+
+    if (walletSel) walletSel.addEventListener('change', renderQueue);
+    window.addEventListener('nv:customer:wallets', () => {
+        syncWalletSelect();
+        renderQueue();
+    });
 
     document.getElementById('nv-blk-addrow').addEventListener('click', () => {
         const raw = document.getElementById('nv-blk-phone').value.replace(/\D+/g, '');
@@ -602,7 +643,7 @@ $custWallets = array_values(array_filter(nv_get_wallets(), static fn($w) => (flo
             usd = parseFloat(pUsd) || 7;
             lbl = `${pName} Data`;
         }
-        queue.unshift({ phone: `${m.dial} ${raw}`, op: opSel.value || 'Mobile', type: lbl, usd, valid: usd >= 1, reason: usd < 1 ? 'Min $1.00' : '' });
+        queue.unshift({ phone: `${m.dial} ${raw}`, op: opSel.value || 'Mobile', type: lbl, usd, valid: usd >= 1, reason: usd < 1 ? ('Min ' + fmtLocal(1)) : '' });
         document.getElementById('nv-blk-phone').value = '';
         renderQueue();
         showToast('Row added to batch queue');
@@ -671,7 +712,7 @@ $custWallets = array_values(array_filter(nv_get_wallets(), static fn($w) => (flo
                         type: cols[2] || 'Airtime',
                         usd: isNaN(usd) ? 0 : usd,
                         valid: !badPhone && !badUsd,
-                        reason: badPhone ? 'Bad number' : (badUsd ? 'Min $1.00' : ''),
+                        reason: badPhone ? 'Bad number' : (badUsd ? ('Min ' + fmtLocal(1)) : ''),
                     });
                 }
             });
@@ -696,20 +737,54 @@ $custWallets = array_values(array_filter(nv_get_wallets(), static fn($w) => (flo
     const hBadge = document.getElementById('nv-blk-hcnt');
     const titleInp = document.getElementById('nv-blk-title');
 
-    document.getElementById('nv-blk-submit').addEventListener('click', () => {
+    document.getElementById('nv-blk-submit').addEventListener('click', async () => {
         const valid = queue.filter((r) => r.valid);
         if (!valid.length) { showToast('Drop a CSV or add at least 1 valid recipient'); return; }
         const sum = valid.reduce((a, b) => a + b.usd, 0);
+        const walCode = walletSel ? walletSel.value : (W ? W.defaultCode : 'NGN');
+        if (W && !W.canAfford(sum, walCode)) {
+            showToast(`Insufficient ${walCode} wallet balance`);
+            renderQueue();
+            return;
+        }
+        const debitNative = W ? W.nativeFromUsd(sum, walCode) : sum;
+        const debitFmt = W ? W.fmtNative(debitNative, walCode) : fmtLocal(sum);
         const label = (titleInp.value || '').trim() || (filePill.hidden ? 'Manual bulk batch' : fileNameEl.textContent.replace(/\.csv$/i, ''));
         const bId = 'BTH-' + Math.floor(3100 + Math.random() * 899);
         const ref = 'TXN-' + Math.floor(990500 + Math.random() * 9000);
         const dateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
+        submitBtn.disabled = true;
+        try {
+            if (API) {
+                await API.dispatch('recharge.bulk', {
+                    batch_id: bId,
+                    title: label,
+                    wallet: walCode,
+                    total_usd: sum,
+                    total_native: debitNative,
+                    count: queue.length,
+                    valid_count: valid.length,
+                    items: valid,
+                });
+            }
+            if (W && !W.debitUsd(sum, walCode)) {
+                showToast(`Insufficient ${walCode} wallet balance`);
+                renderQueue();
+                return;
+            }
+            syncWalletSelect(walCode);
+        } catch (err) {
+            showToast((err && err.message) || 'Bulk recharge failed');
+            renderQueue();
+            return;
+        }
+
         const rcpPayload = JSON.stringify({
             inv: ref, order: bId, ref,
             item: `Bulk recharge: ${label} (${valid.length}/${queue.length})`,
-            date: dateStr, method: 'USD Wallet',
-            localSub: fmtLocal(sum), localFee: fmtLocal(0), localTotal: fmtLocal(sum),
+            date: dateStr, method: `${walCode} Wallet`,
+            localSub: debitFmt, localFee: W ? W.fmtNative(0, walCode) : fmtLocal(0), localTotal: debitFmt,
         });
 
         const tr = document.createElement('tr');
@@ -717,22 +792,22 @@ $custWallets = array_values(array_filter(nv_get_wallets(), static fn($w) => (flo
         tr.dataset.batchId = bId;
         tr.dataset.title = label;
         tr.dataset.date = dateStr;
-        tr.dataset.total = fmtLocal(sum);
+        tr.dataset.total = debitFmt;
         tr.dataset.q = `${bId} ${label}`.toLowerCase();
         batchItemsStore[bId] = queue.map((r) => ({
             phone: r.phone || r.raw || '-',
-            network: r.net || r.network || 'Network',
-            plan: r.plan || (r.mode === 'data' ? 'Mobile Data' : `Airtime $${Number(r.usd || 0).toFixed(2)}`),
+            network: r.net || r.op || r.network || 'Network',
+            plan: r.plan || (r.type || (r.mode === 'data' ? 'Mobile Data' : ('Airtime · ' + fmtLocal(Number(r.usd || 0))))),
             usd: Number(r.usd || 0),
             status: r.valid ? 'Delivered' : 'Failed',
-            reason: r.valid ? '' : (r.err || 'Invalid recipient row'),
+            reason: r.valid ? '' : (r.reason || r.err || 'Invalid recipient row'),
         }));
         tr.innerHTML = `
             <td><div class="nv-ord-copy"><b></b><span class="nv-mono">${bId}</span></div></td>
             <td data-hide-phone class="nv-blk-hdeliv">${valid.length} / ${queue.length} sent</td>
             <td data-hide-phone>${dateStr}</td>
             <td><span class="nv-pill nv-blk-hpill is-good">Completed</span></td>
-            <td class="is-right"><b>${fmtLocal(sum)}</b></td>
+            <td class="is-right"><b>${debitFmt}</b></td>
             <td class="is-right">
                 <div style="display:inline-flex;align-items:center;gap:6px;justify-content:flex-end;flex-wrap:wrap">
                     <button type="button" class="nv-btn-ghost" data-blk-view="${bId}" style="height:30px;padding:0 11px;font-size:12px">View items</button>
@@ -749,7 +824,7 @@ $custWallets = array_values(array_filter(nv_get_wallets(), static fn($w) => (flo
         titleInp.value = '';
         clearQueue();
         switchTab('history');
-        showToast(`Submitted ${bId} (${valid.length} recipients · ${fmtLocal(sum)})`);
+        showToast(`Submitted ${bId} (${valid.length} recipients · ${debitFmt} from ${walCode})`);
     });
 
     const hRows = Array.from(document.querySelectorAll('[data-blk-hrow]'));

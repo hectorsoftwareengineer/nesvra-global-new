@@ -7,7 +7,7 @@ declare(strict_types=1);
  * synced via localStorage (nv_support_feedback_v1) and seeded from $nvSupportFeedbackSeed.
  */
 
-require dirname(__DIR__) . '/partials/support-data.php';
+require_once dirname(__DIR__) . '/partials/support-data.php';
 
 $activeTab = (($_GET['tab'] ?? '') === 'submissions') ? 'submissions' : 'submit';
 
@@ -395,7 +395,7 @@ $fbCategories = [
         emptyEl.hidden = filtered.length > 0;
     }
 
-    formEl.addEventListener('submit', (e) => {
+    formEl.addEventListener('submit', async (e) => {
         e.preventDefault();
         const details = detailsEl.value.trim();
         if (!details) {
@@ -424,18 +424,41 @@ $fbCategories = [
             status: 'Under review',
         };
 
-        items.unshift(newEntry);
-        saveItems(items);
-        renderTable();
+        const submitBtn = formEl.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+        try {
+            if (window.nvCustomerApi && typeof window.nvCustomerApi.dispatch === 'function') {
+                const res = await window.nvCustomerApi.dispatch('support.feedback', {
+                    id: newEntry.id,
+                    type: newEntry.type,
+                    category: newEntry.category,
+                    ref: newEntry.ref,
+                    details: details,
+                    outcome: outcome,
+                    summary: newEntry.summary,
+                    date: newEntry.date,
+                });
+                const serverId = res && res.data && ((res.data.feedback && res.data.feedback.id) || res.data.id);
+                if (serverId) newEntry.id = String(serverId);
+            }
 
-        formEl.reset();
-        curType = 'Product feedback';
-        typeBtns.forEach((b, i) => b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false'));
-        syncTypeUI();
-        window.dispatchEvent(new Event('resize'));
+            items.unshift(newEntry);
+            saveItems(items);
+            renderTable();
 
-        showToast(`${newEntry.id} submitted (${newEntry.type}).`);
-        switchTab('submissions');
+            formEl.reset();
+            curType = 'Product feedback';
+            typeBtns.forEach((b, i) => b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false'));
+            syncTypeUI();
+            window.dispatchEvent(new Event('resize'));
+
+            showToast(`${newEntry.id} submitted (${newEntry.type}).`);
+            switchTab('submissions');
+        } catch (err) {
+            showToast((err && err.message) || 'Could not submit feedback. Please try again.');
+        } finally {
+            if (submitBtn) submitBtn.disabled = false;
+        }
     });
 
     qInput.addEventListener('input', renderTable);

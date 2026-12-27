@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Syncs with localStorage (nv_support_tickets_v1), seeded from $nvSupportTicketsSeed.
  */
 
-require dirname(__DIR__) . '/partials/support-data.php';
+require_once dirname(__DIR__) . '/partials/support-data.php';
 
 $topics = ['Orders', 'Payments', 'eSIM', 'Recharge', 'Account'];
 ?>
@@ -257,6 +257,7 @@ $topics = ['Orders', 'Payments', 'eSIM', 'Recharge', 'Account'];
     'use strict';
     const STORAGE_KEY = 'nv_support_tickets_v1';
     const SEED = <?= json_encode($nvSupportTicketsSeed, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;
+    const CUSTOMER_NAME = <?= json_encode((string) ($nvCustomerProfile['name'] ?? 'Ada Okafor'), JSON_UNESCAPED_UNICODE) ?>;
 
     function loadTickets() {
         try {
@@ -479,7 +480,7 @@ $topics = ['Orders', 'Payments', 'eSIM', 'Recharge', 'Account'];
     modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal(); });
 
-    tmForm.addEventListener('submit', (e) => {
+    tmForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!activeId) return;
         const text = tmReply.value.trim();
@@ -490,34 +491,63 @@ $topics = ['Orders', 'Payments', 'eSIM', 'Recharge', 'Account'];
         }
         const t = tickets.find((x) => x.id === activeId);
         if (!t) return;
-        if (!Array.isArray(t.messages)) t.messages = [];
-        t.messages.push({
-            from: 'Ada Okafor',
-            role: 'user',
-            time: 'Just now',
-            text: text,
-        });
-        t.updated = 'Just now';
-        saveTickets(tickets);
-        renderPills();
-        renderTable();
-        renderModal(t);
-        tmReply.value = '';
-        showToast('Reply sent to NESVRA Support.');
+        const submitBtn = tmForm.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+        try {
+            if (window.nvCustomerApi && typeof window.nvCustomerApi.dispatch === 'function') {
+                await window.nvCustomerApi.dispatch('support.reply_ticket', {
+                    ticket_id: t.id,
+                    message: text,
+                    author: CUSTOMER_NAME,
+                });
+            }
+            if (!Array.isArray(t.messages)) t.messages = [];
+            t.messages.push({
+                from: CUSTOMER_NAME,
+                role: 'user',
+                time: 'Just now',
+                text: text,
+            });
+            t.updated = 'Just now';
+            saveTickets(tickets);
+            renderPills();
+            renderTable();
+            renderModal(t);
+            tmReply.value = '';
+            showToast('Reply sent to NESVRA Support.');
+        } catch (err) {
+            showToast((err && err.message) || 'Could not send reply. Please try again.');
+        } finally {
+            if (submitBtn) submitBtn.disabled = false;
+        }
     });
 
-    tmToggle.addEventListener('click', () => {
+    tmToggle.addEventListener('click', async () => {
         if (!activeId) return;
         const t = tickets.find((x) => x.id === activeId);
         if (!t) return;
         const isResolved = String(t.status || '').toLowerCase() === 'resolved';
-        t.status = isResolved ? 'Open' : 'Resolved';
-        t.updated = 'Just now';
-        saveTickets(tickets);
-        renderPills();
-        renderTable();
-        renderModal(t);
-        showToast(isResolved ? `Ticket ${t.id} reopened.` : `Ticket ${t.id} marked as resolved.`);
+        const nextStatus = isResolved ? 'Open' : 'Resolved';
+        tmToggle.disabled = true;
+        try {
+            if (window.nvCustomerApi && typeof window.nvCustomerApi.dispatch === 'function') {
+                await window.nvCustomerApi.dispatch('support.update_status', {
+                    ticket_id: t.id,
+                    status: nextStatus,
+                });
+            }
+            t.status = nextStatus;
+            t.updated = 'Just now';
+            saveTickets(tickets);
+            renderPills();
+            renderTable();
+            renderModal(t);
+            showToast(isResolved ? `Ticket ${t.id} reopened.` : `Ticket ${t.id} marked as resolved.`);
+        } catch (err) {
+            showToast((err && err.message) || 'Could not update ticket status.');
+        } finally {
+            tmToggle.disabled = false;
+        }
     });
 
     qInput.addEventListener('input', renderTable);

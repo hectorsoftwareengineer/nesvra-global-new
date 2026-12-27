@@ -32,7 +32,7 @@ $currencies = array_values(array_unique(array_column($nvMerchantSettlements, 'cu
             Reconciliation
         </button>
         <button type="button" class="nv-tabs__item<?= $activeTab === 'statements' ? ' is-active' : '' ?>" data-mstl-tab="statements" role="tab" aria-selected="<?= $activeTab === 'statements' ? 'true' : 'false' ?>">
-            Monthly statements
+            Monthly statements <span class="nv-tabs__badge"><?= count($nvMerchantStatementPeriods) ?></span>
         </button>
         <span class="nv-tabs__line" aria-hidden="true"></span>
     </nav>
@@ -158,7 +158,7 @@ $currencies = array_values(array_unique(array_column($nvMerchantSettlements, 'cu
                             <td data-label="Variance" class="is-num"><?= htmlspecialchars($rc['variance'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td data-label="Status"><span class="nv-pill <?= $statusCls($rc['status']) ?>"><?= htmlspecialchars($rc['status'], ENT_QUOTES, 'UTF-8') ?></span></td>
                             <td data-label="Export" class="is-num">
-                                <button type="button" class="nv-btn-ghost nv-mstl-csv" data-name="<?= htmlspecialchars($rc['id'] . '-' . $rc['cur'] . '.csv', ENT_QUOTES, 'UTF-8') ?>" data-row="<?= htmlspecialchars($rc['id'] . ',' . $rc['period'] . ',' . $rc['cur'] . ',' . $rc['matched'] . ',' . $rc['exceptions'] . ',' . $rc['status'], ENT_QUOTES, 'UTF-8') ?>" style="height:30px;padding:0 12px;font-size:12px">Download CSV</button>
+                                <button type="button" class="nv-btn-ghost nv-mstl-csv" data-export-type="reconciliation" data-name="<?= htmlspecialchars($rc['id'] . '-' . $rc['cur'] . '.csv', ENT_QUOTES, 'UTF-8') ?>" data-row="<?= htmlspecialchars($rc['id'] . ',' . $rc['period'] . ',' . $rc['cur'] . ',' . $rc['matched'] . ',' . $rc['exceptions'] . ',' . $rc['status'], ENT_QUOTES, 'UTF-8') ?>" style="height:30px;padding:0 12px;font-size:12px">Download CSV</button>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -182,24 +182,32 @@ $currencies = array_values(array_unique(array_column($nvMerchantSettlements, 'cu
                         <th>Statement</th>
                         <th>Currency</th>
                         <th>Period</th>
+                        <th class="is-num">Batches</th>
+                        <th class="is-num">Gross volume</th>
+                        <th>Status</th>
                         <th class="is-num">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach (['November 2026', 'October 2026'] as $period): ?>
-                        <?php foreach (['USD', 'NGN', 'EUR'] as $cu): ?>
-                            <tr>
-                                <td data-label="Statement"><strong>Brightpath <?= $cu ?> Wallet Statement</strong></td>
-                                <td data-label="Currency"><strong><?= $cu ?></strong></td>
-                                <td data-label="Period"><span class="nv-muted"><?= $period ?></span></td>
-                                <td data-label="Actions" class="is-num">
-                                    <div style="display:inline-flex;gap:6px;justify-content:flex-end">
-                                        <button type="button" class="nv-btn-ghost nv-mstl-csv" data-name="statement-<?= strtolower($cu) ?>-<?= strtolower(str_replace(' ', '-', $period)) ?>.csv" data-row="Brightpath,<?= $cu ?>,<?= $period ?>,Reconciled" style="height:30px;padding:0 12px;font-size:12px">CSV</button>
-                                        <button type="button" class="nv-btn-ghost" onclick="window.print()" style="height:30px;padding:0 12px;font-size:12px">Print / PDF</button>
-                                    </div>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
+                    <?php foreach ($nvMerchantStatementPeriods as $sp):
+                        $stSlug = strtolower(str_replace(' ', '-', (string) $sp['period']));
+                        $stTone = $sp['status'] === 'Ready' ? 'is-good' : 'is-info';
+                        $stRow = 'Brightpath,' . $sp['period'] . ',' . $sp['cur'] . ',' . (int) $sp['batches'] . ',' . number_format((float) $sp['gross_usd'], 2, '.', '') . ',' . $sp['status'];
+                    ?>
+                        <tr>
+                            <td data-label="Statement"><strong><?= htmlspecialchars($nvMerchantProfile['trading'] . ' Monthly Statement', ENT_QUOTES, 'UTF-8') ?></strong></td>
+                            <td data-label="Currency"><strong><?= htmlspecialchars($sp['cur'], ENT_QUOTES, 'UTF-8') ?></strong></td>
+                            <td data-label="Period"><span class="nv-muted"><?= htmlspecialchars($sp['period'], ENT_QUOTES, 'UTF-8') ?></span></td>
+                            <td data-label="Batches" class="is-num"><?= (int) $sp['batches'] ?></td>
+                            <td data-label="Gross volume" class="is-num"><strong><?= nv_fmt_local((float) $sp['gross_usd']) ?></strong></td>
+                            <td data-label="Status"><span class="nv-pill <?= $stTone ?>"><?= htmlspecialchars($sp['status'], ENT_QUOTES, 'UTF-8') ?></span></td>
+                            <td data-label="Actions" class="is-num">
+                                <div style="display:inline-flex;gap:6px;justify-content:flex-end">
+                                    <button type="button" class="nv-btn-ghost nv-mstl-csv" data-export-type="statement" data-name="statement-<?= htmlspecialchars($stSlug, ENT_QUOTES, 'UTF-8') ?>.csv" data-row="<?= htmlspecialchars($stRow, ENT_QUOTES, 'UTF-8') ?>" style="height:30px;padding:0 12px;font-size:12px">CSV</button>
+                                    <button type="button" class="nv-btn-ghost" onclick="window.print()" style="height:30px;padding:0 12px;font-size:12px">Print / PDF</button>
+                                </div>
+                            </td>
+                        </tr>
                     <?php endforeach; ?>
                 </tbody>
             </table>
@@ -251,14 +259,27 @@ $currencies = array_values(array_unique(array_column($nvMerchantSettlements, 'cu
     curSel.addEventListener('change', applyFilter);
 
     document.querySelectorAll('.nv-mstl-csv').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            const csv = 'id,period,currency,col1,col2,status\n' + (btn.dataset.row || '');
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = btn.dataset.name || 'export.csv';
-            a.click();
-            if (typeof window.nvToast === 'function') window.nvToast(`Downloaded ${a.download}`);
+        btn.addEventListener('click', async () => {
+            const filename = btn.dataset.name || 'export.csv';
+            const exportType = btn.dataset.exportType || 'reconciliation';
+            const row = btn.dataset.row || '';
+            try {
+                if (window.nvMerchantApi && typeof window.nvMerchantApi.dispatch === 'function') {
+                    await window.nvMerchantApi.dispatch('settlements.export', { filename, type: exportType, row });
+                }
+                const header = exportType === 'statement'
+                    ? 'merchant,period,currency,batches,gross_usd,status\n'
+                    : 'id,period,currency,matched,exceptions,status\n';
+                const csv = header + row;
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = filename;
+                a.click();
+                if (typeof window.nvToast === 'function') window.nvToast(`Downloaded ${a.download}`);
+            } catch (err) {
+                if (typeof window.nvToast === 'function') window.nvToast(err.message || 'CSV export failed.');
+            }
         });
     });
 })();

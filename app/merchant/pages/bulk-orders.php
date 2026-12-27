@@ -12,6 +12,11 @@ declare(strict_types=1);
 $tabParam = $_GET['tab'] ?? 'csv';
 $activeTab = in_array($tabParam, ['csv', 'manual', 'history'], true) ? $tabParam : 'csv';
 $walletOptions = array_values(array_filter($nvMerchantWallets, static fn($w) => (float) ($w['amount'] ?? 0) > 0));
+$defaultWalletCode = strtoupper((string) ($nvMerchantDefaultWallet ?? 'USD'));
+$curCode = strtoupper((string) ($nvCurMeta['code'] ?? 'USD'));
+$curRate = (float) ($nvCurMeta['rate'] ?? 1.0);
+$curSym  = (string) ($nvCurMeta['symbol'] ?? '$');
+$curDec  = (int) ($nvCurMeta['decimals'] ?? 2);
 
 // Enrich catalogue with resolved real brand SVG paths for JS queue rendering
 $bulkCatJson = [];
@@ -93,37 +98,6 @@ $statusCls = static fn(string $s): string => match ($s) {
     'Partial'   => 'is-warn',
     default     => 'is-bad',
 };
-
-// Detailed per-row outcomes for each historical batch so merchants can inspect failures
-$nvMerchantBatchItems = [
-    'BTH-9041' => [
-        ['sku' => 'DT-MTN-5GB', 'name' => 'MTN Nigeria 5GB Data Bundle', 'recipient' => '+234 803 551 0912', 'qty' => 40, 'usd' => 340.00, 'status' => 'Delivered', 'reason' => ''],
-        ['sku' => 'DT-MTN-5GB', 'name' => 'MTN Nigeria 5GB Data Bundle', 'recipient' => '+234 806 218 4401', 'qty' => 40, 'usd' => 340.00, 'status' => 'Delivered', 'reason' => ''],
-        ['sku' => 'DT-MTN-5GB', 'name' => 'MTN Nigeria 5GB Data Bundle', 'recipient' => '+234 809 772 1903', 'qty' => 40, 'usd' => 340.00, 'status' => 'Delivered', 'reason' => ''],
-    ],
-    'BTH-9039' => [
-        ['sku' => 'AR-MTN-GH', 'name' => 'MTN Ghana Airtime Top-up', 'recipient' => '+233 24 890 1122', 'qty' => 30, 'usd' => 192.00, 'status' => 'Delivered', 'reason' => ''],
-        ['sku' => 'AR-MTN-GH', 'name' => 'MTN Ghana Airtime Top-up', 'recipient' => '+233 55 412 8830', 'qty' => 30, 'usd' => 192.00, 'status' => 'Delivered', 'reason' => ''],
-        ['sku' => 'AR-MTN-GH', 'name' => 'MTN Ghana Airtime Top-up', 'recipient' => '+233 24 301 9944', 'qty' => 25, 'usd' => 161.00, 'status' => 'Delivered', 'reason' => ''],
-    ],
-    'BTH-9036' => [
-        ['sku' => 'GC-AMZ-050', 'name' => 'Amazon US Gift Card $50', 'recipient' => 'ada.okafor@client-a.example',   'qty' => 5, 'usd' => 237.50, 'status' => 'Delivered', 'reason' => ''],
-        ['sku' => 'GC-AMZ-050', 'name' => 'Amazon US Gift Card $50', 'recipient' => 'tunde.bello@roamhub.ng',        'qty' => 5, 'usd' => 237.50, 'status' => 'Delivered', 'reason' => ''],
-        ['sku' => 'GC-AMZ-050', 'name' => 'Amazon US Gift Card $50', 'recipient' => 'invalid-box@bounce.example',    'qty' => 1, 'usd' => 47.50,  'status' => 'Failed',    'reason' => 'Recipient email bounced (auto-refunded)'],
-        ['sku' => 'GC-AMZ-050', 'name' => 'Amazon US Gift Card $50', 'recipient' => 'kofi.mensah@paygrid.africa',    'qty' => 6, 'usd' => 285.00, 'status' => 'Delivered', 'reason' => ''],
-        ['sku' => 'GC-AMZ-050', 'name' => 'Amazon US Gift Card $50', 'recipient' => 'ops@apexconsulting.example',    'qty' => 6, 'usd' => 285.00, 'status' => 'Delivered', 'reason' => ''],
-        ['sku' => 'GC-AMZ-050', 'name' => 'Amazon US Gift Card $50', 'recipient' => 'gift@streamdesk.example',       'qty' => 6, 'usd' => 285.00, 'status' => 'Delivered', 'reason' => ''],
-        ['sku' => 'GC-AMZ-050', 'name' => 'Amazon US Gift Card $50', 'recipient' => 'blocked@old-domain.example',    'qty' => 1, 'usd' => 47.50,  'status' => 'Failed',    'reason' => 'Supplier rate limit timeout (retryable)'],
-    ],
-    'BTH-9031' => [
-        ['sku' => 'SAF-KE-10GB-30D', 'name' => 'Safaricom 10GB Data Bundle', 'recipient' => '+254 722 410 903', 'qty' => 32, 'usd' => 320.00, 'status' => 'Delivered', 'reason' => ''],
-        ['sku' => 'SAF-KE-10GB-30D', 'name' => 'Safaricom 10GB Data Bundle', 'recipient' => '+254 701 889 214', 'qty' => 32, 'usd' => 320.00, 'status' => 'Delivered', 'reason' => ''],
-    ],
-    'BTH-9024' => [
-        ['sku' => 'GM-PSN-050', 'name' => 'PlayStation Store $50', 'recipient' => 'fulfil@lagosgamers.ng',    'qty' => 8, 'usd' => 384.00, 'status' => 'Failed', 'reason' => 'PlayStation supplier 503 outage (auto-refunded)'],
-        ['sku' => 'GM-PSN-050', 'name' => 'PlayStation Store $50', 'recipient' => 'desk@atlasfly.example',    'qty' => 7, 'usd' => 336.00, 'status' => 'Failed', 'reason' => 'PlayStation supplier 503 outage (auto-refunded)'],
-    ],
-];
 ?>
 <div class="nv-ov" id="nv-mbulk-page">
 
@@ -176,7 +150,7 @@ $nvMerchantBatchItems = [
                                     <th>Product &amp; SKU</th>
                                     <th>Recipient</th>
                                     <th class="is-num">Qty</th>
-                                    <th class="is-num">Est. USD</th>
+                                    <th class="is-num">Est. total</th>
                                     <th>Status</th>
                                     <th class="is-num"></th>
                                 </tr>
@@ -194,30 +168,35 @@ $nvMerchantBatchItems = [
                 </div>
                 <div class="nv-rcg-navy__hero">
                     <small>Estimated wholesale debit</small>
-                    <b id="nv-mblk-sum-usd">$0.00</b>
-                    <span id="nv-mblk-sum-fx">Direct USD wallet debit</span>
+                    <b id="nv-mblk-sum-usd"><?= nv_fmt_local(0) ?></b>
+                    <span id="nv-mblk-sum-fx">Select a batch to preview wallet debit</span>
                 </div>
                 <div class="nv-rcg-navy__dl">
                     <div><span>Valid rows</span><b id="nv-mblk-crows">0</b></div>
                     <div><span>Total units</span><b id="nv-mblk-cunits">0</b></div>
-                    <div><span>Batch fee</span><b>$0.00</b></div>
+                    <div><span>Batch fee</span><b><?= nv_fmt_local(0) ?></b></div>
                 </div>
 
                 <label class="nv-rcg-navy__lbl" for="nv-mblk-csv-title">Batch name (optional)</label>
                 <input type="text" id="nv-mblk-csv-title" class="nv-rcg-navy__inp" placeholder="e.g. Lagos reseller weekly run">
 
                 <label class="nv-rcg-navy__lbl" for="nv-mblk-wal">Funding wallet</label>
-                <select id="nv-mblk-wal" class="nv-rcg-navy__inp" style="margin-bottom:16px">
-                    <?php foreach ($walletOptions as $w): ?>
-                        <option value="<?= htmlspecialchars($w['code'], ENT_QUOTES, 'UTF-8') ?>"
+                <select id="nv-mblk-wal" class="nv-rcg-navy__inp" style="margin-bottom:8px">
+                    <?php foreach ($walletOptions as $w):
+                        $wCode = strtoupper((string) ($w['code'] ?? 'USD'));
+                    ?>
+                        <option value="<?= htmlspecialchars($wCode, ENT_QUOTES, 'UTF-8') ?>"
+                                data-balance="<?= htmlspecialchars(number_format((float) ($w['amount'] ?? 0), (int) ($w['decimals'] ?? 2), '.', ''), ENT_QUOTES, 'UTF-8') ?>"
                                 data-rate="<?= (float) ($w['rate'] ?? 1.0) ?>"
-                                data-sym="<?= htmlspecialchars($w['symbol'], ENT_QUOTES, 'UTF-8') ?>">
-                            <?= htmlspecialchars($w['code'] . ' · ' . nv_fmt_money((float) ($w['amount'] ?? 0), $w['code']), ENT_QUOTES, 'UTF-8') ?>
+                                data-decimals="<?= (int) ($w['decimals'] ?? 2) ?>"
+                                data-sym="<?= htmlspecialchars((string) $w['symbol'], ENT_QUOTES, 'UTF-8') ?>"<?= $wCode === $defaultWalletCode ? ' selected' : '' ?>>
+                            <?= htmlspecialchars($wCode . ' · ' . nv_fmt_money((float) ($w['amount'] ?? 0), $wCode), ENT_QUOTES, 'UTF-8') ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
+                <div id="nv-mblk-csv-warn" hidden style="font-size:12px;font-weight:600;color:#FCA5A5;margin-bottom:12px"></div>
 
-                <button type="button" id="nv-mblk-submit" class="nv-pbtn nv-pbtn--add" style="width:100%;justify-content:center" disabled>
+                <button type="button" id="nv-mblk-submit" class="nv-pbtn nv-pbtn--add" style="width:100%;justify-content:center;margin-top:8px" disabled>
                     Execute bulk order
                 </button>
             </section>
@@ -295,7 +274,7 @@ $nvMerchantBatchItems = [
                                     <th>Product &amp; SKU</th>
                                     <th>Recipient</th>
                                     <th class="is-num">Qty</th>
-                                    <th class="is-num">Subtotal USD</th>
+                                    <th class="is-num">Subtotal</th>
                                     <th class="is-num"></th>
                                 </tr>
                             </thead>
@@ -312,8 +291,8 @@ $nvMerchantBatchItems = [
                 </div>
                 <div class="nv-rcg-navy__hero">
                     <small>Estimated wholesale debit</small>
-                    <b id="nv-mblk-msum-usd">$0.00</b>
-                    <span id="nv-mblk-msum-fx">Direct USD wallet debit</span>
+                    <b id="nv-mblk-msum-usd"><?= nv_fmt_local(0) ?></b>
+                    <span id="nv-mblk-msum-fx">Add rows to preview wallet debit</span>
                 </div>
                 <div class="nv-rcg-navy__dl">
                     <div><span>Rows queued</span><b id="nv-mblk-mrows">0</b></div>
@@ -325,17 +304,22 @@ $nvMerchantBatchItems = [
                 <input type="text" id="nv-mblk-man-title" class="nv-rcg-navy__inp" placeholder="e.g. Client gift card dispatch">
 
                 <label class="nv-rcg-navy__lbl" for="nv-mblk-mwal">Funding wallet</label>
-                <select id="nv-mblk-mwal" class="nv-rcg-navy__inp" style="margin-bottom:16px">
-                    <?php foreach ($walletOptions as $w): ?>
-                        <option value="<?= htmlspecialchars($w['code'], ENT_QUOTES, 'UTF-8') ?>"
+                <select id="nv-mblk-mwal" class="nv-rcg-navy__inp" style="margin-bottom:8px">
+                    <?php foreach ($walletOptions as $w):
+                        $wCode = strtoupper((string) ($w['code'] ?? 'USD'));
+                    ?>
+                        <option value="<?= htmlspecialchars($wCode, ENT_QUOTES, 'UTF-8') ?>"
+                                data-balance="<?= htmlspecialchars(number_format((float) ($w['amount'] ?? 0), (int) ($w['decimals'] ?? 2), '.', ''), ENT_QUOTES, 'UTF-8') ?>"
                                 data-rate="<?= (float) ($w['rate'] ?? 1.0) ?>"
-                                data-sym="<?= htmlspecialchars($w['symbol'], ENT_QUOTES, 'UTF-8') ?>">
-                            <?= htmlspecialchars($w['code'] . ' · ' . nv_fmt_money((float) ($w['amount'] ?? 0), $w['code']), ENT_QUOTES, 'UTF-8') ?>
+                                data-decimals="<?= (int) ($w['decimals'] ?? 2) ?>"
+                                data-sym="<?= htmlspecialchars((string) $w['symbol'], ENT_QUOTES, 'UTF-8') ?>"<?= $wCode === $defaultWalletCode ? ' selected' : '' ?>>
+                            <?= htmlspecialchars($wCode . ' · ' . nv_fmt_money((float) ($w['amount'] ?? 0), $wCode), ENT_QUOTES, 'UTF-8') ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
+                <div id="nv-mblk-man-warn" hidden style="font-size:12px;font-weight:600;color:#FCA5A5;margin-bottom:12px"></div>
 
-                <button type="button" id="nv-mblk-msubmit" class="nv-pbtn nv-pbtn--add" style="width:100%;justify-content:center" disabled>
+                <button type="button" id="nv-mblk-msubmit" class="nv-pbtn nv-pbtn--add" style="width:100%;justify-content:center;margin-top:8px" disabled>
                     Create bulk order
                 </button>
             </section>
@@ -504,6 +488,44 @@ $nvMerchantBatchItems = [
     });
     const merchantTrading = <?= json_encode($nvMerchantProfile['trading'], JSON_HEX_TAG) ?>;
     const batchItemsStore = <?= json_encode($nvMerchantBatchItems, JSON_HEX_TAG) ?>;
+    const curCode = <?= json_encode($curCode, JSON_HEX_TAG) ?>;
+    const curRate = <?= json_encode($curRate) ?>;
+    const curSym  = <?= json_encode($curSym, JSON_HEX_TAG) ?>;
+    const curDec  = <?= json_encode($curDec) ?>;
+    const fmtLocal = (usd) => curSym + (Number(usd || 0) * curRate).toLocaleString(undefined, { minimumFractionDigits: curDec, maximumFractionDigits: curDec });
+    const fmtNative = (amt, sym, dec) => sym + Number(amt || 0).toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec });
+
+    const allWalletSelects = [
+        document.getElementById('nv-mblk-wal'),
+        document.getElementById('nv-mblk-mwal'),
+    ].filter(Boolean);
+
+    function getWalletInfo(selectEl, usd) {
+        const opt = selectEl.options[selectEl.selectedIndex];
+        const code = (opt && opt.value) || 'USD';
+        const rate = parseFloat((opt && opt.dataset.rate) || '1') || 1;
+        const sym = (opt && opt.dataset.sym) || curSym;
+        const dec = Math.max(0, parseInt((opt && opt.dataset.decimals) || '2', 10));
+        const bal = parseFloat((opt && opt.dataset.balance) || '0') || 0;
+        const rawDebit = code === 'USD' ? usd : (usd * rate * 1.0045);
+        const debitNative = Number(rawDebit.toFixed(dec));
+        const remaining = Number((bal - debitNative).toFixed(dec));
+        return { opt, code, rate, sym, dec, bal, debitNative, remaining, insufficient: usd > 0 && debitNative > bal };
+    }
+
+    function deductWalletBalance(code, debitNative) {
+        allWalletSelects.forEach((sel) => {
+            Array.from(sel.options).forEach((opt) => {
+                if (opt.value !== code) return;
+                const dec = Math.max(0, parseInt(opt.dataset.decimals || '2', 10));
+                const sym = opt.dataset.sym || curSym;
+                const curBal = parseFloat(opt.dataset.balance || '0') || 0;
+                const nextBal = Math.max(0, Number((curBal - debitNative).toFixed(dec)));
+                opt.dataset.balance = String(nextBal);
+                opt.textContent = `${code} · ${fmtNative(nextBal, sym, dec)}`;
+            });
+        });
+    }
 
     const tabs = Array.from(document.querySelectorAll('[data-mblk-tab]'));
     const panels = Array.from(document.querySelectorAll('[data-mblk-panel]'));
@@ -545,18 +567,17 @@ $nvMerchantBatchItems = [
         return `<span class="nv-ord-item__ico" style="width:32px;height:32px;border-radius:9px;background:${bg};color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex:0 0 auto">${sh}</span>`;
     }
     function fxLabel(usd, selectEl) {
-        const opt = selectEl.options[selectEl.selectedIndex];
-        const code = opt.value || 'USD';
-        const rate = parseFloat(opt.dataset.rate || '1') || 1;
-        const sym = opt.dataset.sym || '$';
-        if (code === 'USD' || usd <= 0) return 'Direct USD wallet debit (0% FX spread)';
-        const localAmt = usd * rate * 1.0045;
-        return `Debit preview: ${sym}${localAmt.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${code} (incl. 0.45% FX spread)`;
+        const wi = getWalletInfo(selectEl, usd);
+        if (usd <= 0) {
+            return `Available ${wi.code}: ${fmtNative(wi.bal, wi.sym, wi.dec)}`;
+        }
+        if (wi.code === 'USD') {
+            return `Direct USD debit: ${fmtNative(wi.debitNative, wi.sym, wi.dec)} · Left: ${fmtNative(Math.max(0, wi.remaining), wi.sym, wi.dec)}`;
+        }
+        return `Debit: ${fmtNative(wi.debitNative, wi.sym, wi.dec)} ${wi.code} (0.45% FX) · Left: ${fmtNative(Math.max(0, wi.remaining), wi.sym, wi.dec)}`;
     }
 
     function renderQueue(rows, els, onRemove) {
-        els.wrap.hidden = rows.length === 0;
-        els.submit.disabled = rows.length === 0;
         let totUsd = 0, units = 0;
         els.body.innerHTML = rows.map((r, i) => {
             totUsd += r.usd;
@@ -574,7 +595,7 @@ $nvMerchantBatchItems = [
                 </td>
                 <td data-label="Recipient"><span class="nv-muted">${esc(r.recipient)}</span></td>
                 <td data-label="Qty" class="is-num">${r.qty}</td>
-                <td data-label="Est. USD" class="is-num"><strong>$${r.usd.toFixed(2)}</strong></td>
+                <td data-label="Est. total" class="is-num"><strong>${esc(fmtLocal(r.usd))}</strong></td>
                 ${statusCol}
                 <td data-label="" class="is-num">
                     <button type="button" class="nv-btn-ghost" data-rm="${i}" aria-label="Remove row" style="height:28px;width:28px;padding:0;border-radius:8px">&times;</button>
@@ -584,11 +605,23 @@ $nvMerchantBatchItems = [
         els.body.querySelectorAll('[data-rm]').forEach((b) => {
             b.addEventListener('click', () => onRemove(parseInt(b.dataset.rm, 10)));
         });
+        const wi = getWalletInfo(els.wallet, totUsd);
+        els.wrap.hidden = rows.length === 0;
+        els.submit.disabled = rows.length === 0 || wi.insufficient;
+        if (els.warn) {
+            if (wi.insufficient) {
+                els.warn.textContent = `Insufficient ${wi.code} balance (short by ${fmtNative(wi.debitNative - wi.bal, wi.sym, wi.dec)}).`;
+                els.warn.hidden = false;
+            } else {
+                els.warn.textContent = '';
+                els.warn.hidden = true;
+            }
+        }
         els.count.textContent = String(rows.length);
         els.pill.textContent = rows.length + (rows.length === 1 ? ' row' : ' rows');
         els.rows.textContent = String(rows.length);
         els.units.textContent = String(units);
-        els.sumUsd.textContent = '$' + totUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        els.sumUsd.textContent = fmtLocal(totUsd);
         els.sumFx.textContent = fxLabel(totUsd, els.wallet);
     }
 
@@ -625,15 +658,17 @@ $nvMerchantBatchItems = [
         });
     });
 
-    function submitBatch(rows, channel, titleInput, walletSelect) {
-        if (!rows.length) return;
+    function submitBatch(rows, channel, titleInput, walletSelect, apiRouteKey) {
+        if (!rows.length) return false;
         const totUsd = rows.reduce((s, r) => s + r.usd, 0);
-        const opt = walletSelect.options[walletSelect.selectedIndex];
-        const cur = opt.value || 'USD';
-        const rate = parseFloat(opt.dataset.rate || '1') || 1;
-        const sym = opt.dataset.sym || '$';
-        const localTot = cur === 'USD' ? totUsd : (totUsd * rate * 1.0045);
-        const totStr = sym + localTot.toLocaleString(undefined, { minimumFractionDigits: cur === 'NGN' || cur === 'KES' ? 0 : 2, maximumFractionDigits: cur === 'NGN' || cur === 'KES' ? 0 : 2 });
+        const wi = getWalletInfo(walletSelect, totUsd);
+        if (wi.insufficient) {
+            window.nvToast?.(`Insufficient ${wi.code} balance (short by ${fmtNative(wi.debitNative - wi.bal, wi.sym, wi.dec)}).`, 'warn');
+            return false;
+        }
+        const cur = wi.code;
+        const totStr = fmtNative(wi.debitNative, wi.sym, wi.dec);
+        deductWalletBalance(cur, wi.debitNative);
         const id = 'BTH-' + (seqBatch++);
         const ref = 'TXN-99' + Math.floor(1000 + Math.random() * 8999);
         const dateStr = 'Just now';
@@ -659,7 +694,7 @@ $nvMerchantBatchItems = [
             <td data-label="Delivered" class="is-num nv-mblk-hdeliv">${rows.length} / ${rows.length}</td>
             <td data-label="Total" class="is-num">
                 <strong>${esc(totStr)}</strong>
-                ${cur !== 'USD' ? `<div class="nv-muted" style="font-size:11px">$${totUsd.toFixed(2)}</div>` : ''}
+                ${cur !== curCode ? `<div class="nv-muted" style="font-size:11px">${esc(fmtLocal(totUsd))}</div>` : ''}
             </td>
             <td data-label="Status"><span class="nv-pill nv-mblk-hpill is-good">Completed</span></td>
             <td data-label="Actions" class="is-num">
@@ -677,6 +712,17 @@ $nvMerchantBatchItems = [
                 </div>
             </td>`;
         histBody.prepend(tr);
+        if (apiRouteKey) {
+            window.nvMerchantApi?.dispatch(apiRouteKey, {
+                batch_id: id,
+                title,
+                channel,
+                rows: rows.map((r) => ({ sku: r.sku, qty: r.qty, recipient: r.recipient, usd: Number(r.usd.toFixed(2)) })),
+                total_usd: Number(totUsd.toFixed(2)),
+                wallet_code: cur,
+                debit_native: wi.debitNative,
+            });
+        }
         titleInput.value = '';
         histStatus = 'all';
         document.querySelectorAll('[data-mblk-hst]').forEach((x) => {
@@ -686,6 +732,7 @@ $nvMerchantBatchItems = [
         filterHistory();
         switchTab('history');
         window.nvToast?.(`Bulk order ${id} created (${rows.length} rows, ${totStr}).`, 'good');
+        return true;
     }
 
     // CSV state & real parser
@@ -700,6 +747,7 @@ $nvMerchantBatchItems = [
         sumUsd: document.getElementById('nv-mblk-sum-usd'),
         sumFx: document.getElementById('nv-mblk-sum-fx'),
         wallet: document.getElementById('nv-mblk-wal'),
+        warn: document.getElementById('nv-mblk-csv-warn'),
         submit: document.getElementById('nv-mblk-submit'),
         showStatus: true,
     };
@@ -777,9 +825,10 @@ $nvMerchantBatchItems = [
     });
     document.getElementById('nv-mblk-clear').addEventListener('click', () => { csvRows = []; drawCsv(); });
     csvEls.submit.addEventListener('click', () => {
-        submitBatch(csvRows, 'CSV upload', document.getElementById('nv-mblk-csv-title'), csvEls.wallet);
+        if (!submitBatch(csvRows, 'CSV upload', document.getElementById('nv-mblk-csv-title'), csvEls.wallet, 'bulk.submit_csv')) return;
         csvRows = [];
         drawCsv();
+        drawMan();
     });
 
     // Manual builder state
@@ -794,11 +843,14 @@ $nvMerchantBatchItems = [
         sumUsd: document.getElementById('nv-mblk-msum-usd'),
         sumFx: document.getElementById('nv-mblk-msum-fx'),
         wallet: document.getElementById('nv-mblk-mwal'),
+        warn: document.getElementById('nv-mblk-man-warn'),
         submit: document.getElementById('nv-mblk-msubmit'),
         showStatus: false,
     };
     const drawMan = () => renderQueue(manRows, manEls, (idx) => { manRows.splice(idx, 1); drawMan(); });
     manEls.wallet.addEventListener('change', drawMan);
+    drawCsv();
+    drawMan();
 
     const countrySel = document.getElementById('nv-mblk-country');
     const skuSel = document.getElementById('nv-mblk-sku');
@@ -813,17 +865,17 @@ $nvMerchantBatchItems = [
             const opts = [];
             country.operators.forEach((op) => {
                 if (op.airtime_sku) {
-                    const price = Number(op.airtime_usd || 5).toFixed(2);
-                    opts.push(`<option value="${esc(op.airtime_sku)}">${esc(op.airtime_sku)} · ${esc(op.name)} Airtime ($${price})</option>`);
+                    const price = fmtLocal(Number(op.airtime_usd || 5));
+                    opts.push(`<option value="${esc(op.airtime_sku)}">${esc(op.airtime_sku)} · ${esc(op.name)} Airtime (${esc(price)})</option>`);
                 }
                 (op.data_plans || []).forEach((pl) => {
-                    const price = Number(pl.price || 0).toFixed(2);
-                    opts.push(`<option value="${esc(pl.sku)}">${esc(pl.sku)} · ${esc(pl.name)} ($${price})</option>`);
+                    const price = fmtLocal(Number(pl.price || 0));
+                    opts.push(`<option value="${esc(pl.sku)}">${esc(pl.sku)} · ${esc(pl.name)} (${esc(price)})</option>`);
                 });
             });
             parts.push(`<optgroup label="${esc(country.name)} · Airtime & Data">${opts.join('')}</optgroup>`);
         }
-        const gOpts = globalManualCatalogue.map((c) => `<option value="${esc(c.sku)}">${esc(c.sku)} · ${esc(c.name)} ($${Number(c.price || 0).toFixed(2)})</option>`);
+        const gOpts = globalManualCatalogue.map((c) => `<option value="${esc(c.sku)}">${esc(c.sku)} · ${esc(c.name)} (${esc(fmtLocal(Number(c.price || 0)))})</option>`);
         parts.push(`<optgroup label="Global · Gift cards, Gaming & eSIM">${gOpts.join('')}</optgroup>`);
         skuSel.innerHTML = parts.join('');
         if (recInput && country) {
@@ -857,9 +909,10 @@ $nvMerchantBatchItems = [
     });
     document.getElementById('nv-mblk-mclear').addEventListener('click', () => { manRows = []; drawMan(); });
     manEls.submit.addEventListener('click', () => {
-        submitBatch(manRows, 'Manual builder', document.getElementById('nv-mblk-man-title'), manEls.wallet);
+        if (!submitBatch(manRows, 'Manual builder', document.getElementById('nv-mblk-man-title'), manEls.wallet, 'bulk.submit_manual')) return;
         manRows = [];
         drawMan();
+        drawCsv();
     });
 
     // Batch Items Breakdown Modal (inspect delivered vs failed rows, download failed CSV, retry)
@@ -929,7 +982,7 @@ $nvMerchantBatchItems = [
                 </td>
                 <td data-label="Recipient"><span class="nv-muted">${esc(item.recipient)}</span></td>
                 <td data-label="Qty" class="is-num">${item.qty}</td>
-                <td data-label="Subtotal" class="is-num"><strong>$${Number(item.usd || 0).toFixed(2)}</strong></td>
+                <td data-label="Subtotal" class="is-num"><strong>${esc(fmtLocal(Number(item.usd || 0)))}</strong></td>
                 <td data-label="Status" style="white-space:normal;min-width:190px;max-width:250px">
                     <span class="nv-pill ${isFail ? 'is-bad' : 'is-good'}">${esc(item.status)}</span>
                     ${isFail && item.reason ? `<div class="nv-muted" style="font-size:11.5px;margin-top:4px;color:#B91C1C;white-space:normal;line-height:1.35;overflow-wrap:anywhere">${esc(item.reason)}</div>` : ''}
@@ -944,8 +997,17 @@ $nvMerchantBatchItems = [
             btn.addEventListener('click', () => {
                 const i = parseInt(btn.dataset.mblkRetry, 10);
                 if (!batchItemsStore[curBatchId] || !batchItemsStore[curBatchId][i]) return;
-                batchItemsStore[curBatchId][i].status = 'Delivered';
-                batchItemsStore[curBatchId][i].reason = '';
+                const rowItem = batchItemsStore[curBatchId][i];
+                rowItem.status = 'Delivered';
+                rowItem.reason = '';
+                window.nvMerchantApi?.dispatch('bulk.retry_item', {
+                    batch_id: curBatchId,
+                    index: i,
+                    sku: rowItem.sku,
+                    recipient: rowItem.recipient,
+                    qty: rowItem.qty,
+                    usd: Number(rowItem.usd || 0),
+                });
                 syncParentBatchRow(curBatchId);
                 renderBreakdown();
                 window.nvToast?.('Row retried and delivered.', 'good');
@@ -993,13 +1055,23 @@ $nvMerchantBatchItems = [
 
     document.getElementById('nv-mblk-retryall').addEventListener('click', () => {
         const items = batchItemsStore[curBatchId] || [];
-        let retried = 0;
+        const retriedItems = [];
         items.forEach((i) => {
-            if (i.status === 'Failed') { i.status = 'Delivered'; i.reason = ''; retried++; }
+            if (i.status === 'Failed') {
+                i.status = 'Delivered';
+                i.reason = '';
+                retriedItems.push({ sku: i.sku, recipient: i.recipient, qty: i.qty, usd: Number(i.usd || 0) });
+            }
+        });
+        if (!retriedItems.length) return;
+        window.nvMerchantApi?.dispatch('bulk.retry_failed', {
+            batch_id: curBatchId,
+            retried_count: retriedItems.length,
+            items: retriedItems,
         });
         syncParentBatchRow(curBatchId);
         renderBreakdown();
-        window.nvToast?.(`Retried ${retried} failed row(s). Batch updated.`, 'good');
+        window.nvToast?.(`Retried ${retriedItems.length} failed row(s). Batch updated.`, 'good');
     });
 })();
 </script>

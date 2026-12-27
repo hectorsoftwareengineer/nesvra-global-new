@@ -8,8 +8,11 @@ declare(strict_types=1);
  */
 require_once dirname(__DIR__) . '/partials/wallets-data.php';
 
-$depWallets    = nv_get_wallets();
-$depInitCur    = strtoupper(trim((string) ($_GET['cur'] ?? 'USD')));
+$depWallets    = (isset($nvCustomerWallets) && is_array($nvCustomerWallets) && !empty($nvCustomerWallets))
+    ? $nvCustomerWallets
+    : nv_get_wallets();
+$depDefaultCur = (string) ($nvCustomerDefaultWallet ?? 'NGN');
+$depInitCur    = strtoupper(trim((string) ($_GET['cur'] ?? $depDefaultCur)));
 $depInitWallet = nv_find_wallet($depWallets, $depInitCur);
 $depInitCode   = (string) $depInitWallet['code'];
 $usdAvail      = (float) $depInitWallet['amount'];
@@ -435,12 +438,12 @@ $activeDepTab = (($_GET['tab'] ?? '') === 'history') ? 'history' : 'add';
                 <div class="nv-dep-summary">
                     <dl class="nv-om-dl">
                         <div><dt>Method</dt><dd id="nv-sum-method">Card (Visa or Mastercard)</dd></div>
-                        <div><dt>Deposit amount</dt><dd id="nv-sum-amt">$100.00</dd></div>
-                        <div><dt>Processing fee</dt><dd style="color:var(--nv-good);font-weight:600">$0.00</dd></div>
+                        <div><dt>Deposit amount</dt><dd id="nv-sum-amt"><?= htmlspecialchars(nv_fmt_money((float) $depWalletMap[$depInitCode]['presets'][2], $depInitCode), ENT_QUOTES, 'UTF-8') ?></dd></div>
+                        <div><dt>Processing fee</dt><dd id="nv-sum-fee" style="color:var(--nv-good);font-weight:600"><?= htmlspecialchars(nv_fmt_money(0, $depInitCode), ENT_QUOTES, 'UTF-8') ?></dd></div>
                         <?php if ($isConverted): ?>
-                            <div><dt>Local equivalent</dt><dd id="nv-sum-local"><?= nv_fmt_local(100.00) ?></dd></div>
+                            <div><dt>Display equivalent</dt><dd id="nv-sum-local"><?= nv_fmt_local(nv_wallet_to_usd((float) $depWalletMap[$depInitCode]['presets'][2], $depInitCode)) ?></dd></div>
                         <?php endif; ?>
-                        <div><dt style="color:var(--nv-ink);font-weight:600">You will receive</dt><dd><b id="nv-sum-total" style="font-size:15px">$100.00</b></dd></div>
+                        <div><dt style="color:var(--nv-ink);font-weight:600">You will receive</dt><dd><b id="nv-sum-total" style="font-size:15px"><?= htmlspecialchars(nv_fmt_money((float) $depWalletMap[$depInitCode]['presets'][2], $depInitCode), ENT_QUOTES, 'UTF-8') ?></b></dd></div>
                     </dl>
                 </div>
 
@@ -599,7 +602,7 @@ $activeDepTab = (($_GET['tab'] ?? '') === 'history') ? 'history' : 'add';
                 <?php if ($isConverted): ?>
                     <div><dt>Estimated <?= htmlspecialchars($nvActiveCur, ENT_QUOTES, 'UTF-8') ?></dt><dd id="nv-dm-local"></dd></div>
                 <?php endif; ?>
-                <div><dt>Processing fee</dt><dd style="color:var(--nv-good);font-weight:600">$0.00</dd></div>
+                <div><dt>Processing fee</dt><dd id="nv-dm-fee" style="color:var(--nv-good);font-weight:600"><?= htmlspecialchars(nv_fmt_money(0, $depInitCode), ENT_QUOTES, 'UTF-8') ?></dd></div>
                 <div><dt>New est. balance</dt><dd><b id="nv-dm-newbal"></b></dd></div>
             </dl>
 
@@ -627,9 +630,6 @@ $activeDepTab = (($_GET['tab'] ?? '') === 'history') ? 'history' : 'add';
     const isConv  = <?= json_encode($isConverted) ?>;
     let curBal    = <?= json_encode($usdAvail) ?>;
 
-    const fmtUsd = (n) => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const fmtLoc = (n) => curSym + Number(n * curRate).toLocaleString('en-US', { minimumFractionDigits: curDec, maximumFractionDigits: curDec });
-
     /* Toast helper */
     const toastEl = document.getElementById('nv-dep-toast');
     let toastTimer = null;
@@ -642,7 +642,6 @@ $activeDepTab = (($_GET['tab'] ?? '') === 'history') ? 'history' : 'add';
 
     /* Form state */
     const methodBtns  = Array.from(document.querySelectorAll('[data-dep-method]'));
-    const chipBtns    = Array.from(document.querySelectorAll('[data-dep-chip]'));
     const amtInput    = document.getElementById('nv-dep-amount');
     const voucherWrap = document.getElementById('nv-dep-voucher-wrap');
     const voucherIn   = document.getElementById('nv-dep-voucher');
@@ -650,8 +649,10 @@ $activeDepTab = (($_GET['tab'] ?? '') === 'history') ? 'history' : 'add';
     const etaEl       = document.getElementById('nv-dep-method-eta');
     const sumMethod   = document.getElementById('nv-sum-method');
     const sumAmt      = document.getElementById('nv-sum-amt');
+    const sumFee      = document.getElementById('nv-sum-fee');
     const sumLocal    = document.getElementById('nv-sum-local');
     const sumTotal    = document.getElementById('nv-sum-total');
+    const dmFeeEl     = document.getElementById('nv-dm-fee');
     const localValEl  = document.getElementById('nv-dep-local-val');
     const balEl       = document.getElementById('nv-dep-cur-bal');
 
@@ -659,14 +660,28 @@ $activeDepTab = (($_GET['tab'] ?? '') === 'history') ? 'history' : 'add';
 
     const depWallets = <?= json_encode($depWalletMap) ?>;
     const depCurSel  = document.getElementById('nv-dep-currency');
-    let activeCode   = depCurSel ? depCurSel.value : 'USD';
+    let activeCode   = <?= json_encode($depInitCode) ?>;
+
+    if (window.nvCustomerWallets) {
+        window.nvCustomerWallets.list().forEach((sw) => {
+            if (depWallets[sw.code]) depWallets[sw.code].amount = Number(sw.amount || 0);
+        });
+        if (depCurSel) {
+            window.nvCustomerWallets.syncSelect(depCurSel, activeCode);
+            activeCode = depCurSel.value || activeCode;
+        }
+    }
+
     const curW       = () => depWallets[activeCode] || depWallets.USD;
+    curBal           = curW().amount;
     const fmtNative  = (n, c = activeCode) => {
+        if (window.nvCustomerWallets) return window.nvCustomerWallets.fmtNative(n, c);
         const w = depWallets[c] || depWallets.USD;
         return w.symbol + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: w.decimals, maximumFractionDigits: w.decimals });
     };
     const fmtUsd = (n) => fmtNative(n, activeCode);
     const fmtLoc = (n) => fmtNative(n, activeCode);
+    const fmtDisplayFromUsd = (usd) => curSym + (Number(usd || 0) * curRate).toLocaleString('en-US', { minimumFractionDigits: curDec, maximumFractionDigits: curDec });
 
     const chipsWrap = document.getElementById('nv-dep-chips');
     const balPill   = document.getElementById('nv-dep-bal-pill');
@@ -699,18 +714,22 @@ $activeDepTab = (($_GET['tab'] ?? '') === 'history') ? 'history' : 'add';
         etaEl.textContent = selMethod.eta === 'Instant' ? 'Instant credit' : selMethod.eta;
         sumMethod.textContent = `${selMethod.label} (${selMethod.desc})`;
         sumAmt.textContent = fmtNative(safe);
+        if (sumFee) sumFee.textContent = fmtNative(0);
+        if (dmFeeEl) dmFeeEl.textContent = fmtNative(0);
         sumTotal.textContent = fmtNative(safe);
         if (localValEl) localValEl.textContent = fmtNative(safe);
-        if (sumLocal) sumLocal.textContent = fmtNative(safe);
+        if (sumLocal) sumLocal.textContent = fmtDisplayFromUsd(safe / w.rate);
         if (balPill) balPill.textContent = 'Balance: ' + fmtNative(w.amount);
         if (amtLbl) amtLbl.textContent = 'Amount (' + activeCode + ')';
         if (balNote) balNote.textContent = 'Available: ' + fmtNative(w.amount);
         if (prefixEl) prefixEl.textContent = w.symbol;
         if (curTagEl) curTagEl.textContent = activeCode;
         if (targetCur) targetCur.textContent = activeCode;
-        if (usdEquiv) usdEquiv.textContent = activeCode !== 'USD' && safe > 0 ? 'Approx. $' + (safe / w.rate).toFixed(2) + ' USD' : '';
+        if (usdEquiv) usdEquiv.textContent = activeCode !== 'USD' && safe > 0 ? 'Approx. ' + fmtNative(safe / w.rate, 'USD') + ' USD' : '';
         document.querySelectorAll('[data-dep-chip]').forEach((c) => c.classList.toggle('is-active', Math.abs(parseFloat(c.dataset.depChip) - safe) < 0.001));
     }
+
+    rebuildChips();
 
     depCurSel?.addEventListener('change', () => {
         activeCode = depCurSel.value;
@@ -733,14 +752,6 @@ $activeDepTab = (($_GET['tab'] ?? '') === 'history') ? 'history' : 'add';
                 x.setAttribute('aria-checked', x === b ? 'true' : 'false');
             });
             voucherWrap.hidden = selMethod.key !== 'voucher';
-            errEl.hidden = true;
-            updateSummary();
-        });
-    });
-
-    chipBtns.forEach((c) => {
-        c.addEventListener('click', () => {
-            amtInput.value = Number(c.dataset.depChip).toFixed(2);
             errEl.hidden = true;
             updateSummary();
         });
@@ -909,8 +920,26 @@ $activeDepTab = (($_GET['tab'] ?? '') === 'history') ? 'history' : 'add';
         `;
         tbody.prepend(tr);
 
-        curBal += pendingAmount;
-        curW().amount = curBal;
+        if (window.nvCustomerWallets) {
+            window.nvCustomerWallets.creditNative(pendingAmount, activeCode);
+            const updatedW = window.nvCustomerWallets.get(activeCode);
+            curBal = Number(updatedW ? updatedW.amount : (curBal + pendingAmount));
+            curW().amount = curBal;
+            if (depCurSel) window.nvCustomerWallets.syncSelect(depCurSel, activeCode);
+        } else {
+            curBal += pendingAmount;
+            curW().amount = curBal;
+        }
+        if (window.nvCustomerApi) {
+            window.nvCustomerApi.dispatch('wallet.deposit', {
+                id: depId,
+                ref: txnId,
+                currency: activeCode,
+                amount: pendingAmount,
+                method: selMethod.key,
+                voucher: selMethod.key === 'voucher' ? voucherIn.value.trim() : null,
+            });
+        }
         if (balEl) balEl.textContent = fmtNative(curBal);
         voucherIn.value = '';
         updateCounts();

@@ -53,13 +53,6 @@ $quickActions = [
     ['payouts&tab=new',      'Request payout','Withdraw earned',  'qa-indigo',  '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>'],
 ];
 
-$monthLast4 = [
-    ['l' => 'Week 1', 'v' => 6200],
-    ['l' => 'Week 2', 'v' => 7100],
-    ['l' => 'Week 3', 'v' => 6900],
-    ['l' => 'Week 4', 'v' => 7954],
-];
-
 $statusCls = static fn(string $st): string => match ($st) {
     'Completed' => 'is-good',
     'Pending'   => 'is-warn',
@@ -242,7 +235,7 @@ $mixTotalUsd = array_sum(array_column($nvAgentProductMix, 'usd'));
     <section class="nv-figs" aria-label="Agent float wallet and key metrics">
         <?php
         $wbWallets    = $nvAgentWallets;
-        $wbDefaultCur = 'USD';
+        $wbDefaultCur = $nvAgentDefaultWallet;
         $wbMode       = 'compact';
         $wbFill       = true;
         $wbWalletHref = 'index.php?page=float';
@@ -457,7 +450,7 @@ $mixTotalUsd = array_sum(array_column($nvAgentProductMix, 'usd'));
     };
 
     const weekData = <?= json_encode($nvAgentWeekSeries, JSON_HEX_TAG) ?>;
-    const monthData = <?= json_encode($monthLast4, JSON_HEX_TAG) ?>;
+    const monthData = <?= json_encode($nvAgentWeekLast4, JSON_HEX_TAG) ?>;
     const svg = document.getElementById('nv-aov-svg');
     const yEl = document.getElementById('nv-aov-y');
     const xEl = document.getElementById('nv-aov-x');

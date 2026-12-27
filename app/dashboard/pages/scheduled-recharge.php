@@ -13,8 +13,9 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/partials/country-modal.php';
 require dirname(__DIR__) . '/partials/recharge-target.php';
+require_once dirname(__DIR__) . '/partials/wallets-data.php';
 
-$usdAvail   = 248.50;
+$defaultWallet = strtoupper((string) ($nvCustomerDefaultWallet ?? 'NGN'));
 $tabParam   = $_GET['tab'] ?? 'list';
 $activeTab  = $tabParam === 'new' ? 'new' : 'list';
 
@@ -283,7 +284,7 @@ html[data-theme="dark"] .nv-sch-preset.is-active { background: #FF8A00; color: #
                 <div class="nv-chead" style="margin-bottom:14px">
                     <div>
                         <h2 id="nv-sm-heading">Create recurring schedule</h2>
-                        <small>Automatically top up from your single-USD wallet on your chosen cadence</small>
+                        <small>Automatically top up from your selected multi-currency wallet on your chosen cadence</small>
                     </div>
                 </div>
 
@@ -331,24 +332,24 @@ html[data-theme="dark"] .nv-sch-preset.is-active { background: #FF8A00; color: #
                         </div>
 
                         <div id="nv-sm-amt-wrap">
-                            <div class="nv-rt-lbl"><span>Amount (USD)</span><span id="nv-sm-local" style="font-size:11.5px;color:var(--nv-muted)"></span></div>
+                            <div class="nv-rt-lbl"><span>Amount (USD value)</span><span id="nv-sm-local" style="font-size:11.5px;color:var(--nv-muted)"></span></div>
                             <input type="number" id="nv-sm-amt" class="nv-sch-inp" min="1" max="500" step="0.5" value="5">
                             <div class="nv-sch-presets" id="nv-sm-presets">
-                                <button type="button" class="nv-sch-preset is-active" data-amt="5">$5</button>
-                                <button type="button" class="nv-sch-preset" data-amt="10">$10</button>
-                                <button type="button" class="nv-sch-preset" data-amt="20">$20</button>
-                                <button type="button" class="nv-sch-preset" data-amt="50">$50</button>
+                                <button type="button" class="nv-sch-preset is-active" data-amt="5"><?= nv_fmt_local(5.0) ?></button>
+                                <button type="button" class="nv-sch-preset" data-amt="10"><?= nv_fmt_local(10.0) ?></button>
+                                <button type="button" class="nv-sch-preset" data-amt="20"><?= nv_fmt_local(20.0) ?></button>
+                                <button type="button" class="nv-sch-preset" data-amt="50"><?= nv_fmt_local(50.0) ?></button>
                             </div>
                         </div>
 
                         <div id="nv-sm-plan-wrap" hidden>
                             <div class="nv-rt-lbl"><span>Data bundle</span></div>
                             <select id="nv-sm-plan" class="nv-sch-inp">
-                                <option value="0.8|Daily 1 GB">Daily 1 GB ($0.80)</option>
-                                <option value="2.5|Weekly 3 GB">Weekly 3 GB ($2.50)</option>
-                                <option value="7|Monthly 10 GB" selected>Monthly 10 GB ($7.00)</option>
-                                <option value="14|Monthly 25 GB">Monthly 25 GB ($14.00)</option>
-                                <option value="32|Mega 75 GB">Mega 75 GB ($32.00)</option>
+                                <option value="0.8|Daily 1 GB">Daily 1 GB (<?= nv_fmt_local(0.8) ?>)</option>
+                                <option value="2.5|Weekly 3 GB">Weekly 3 GB (<?= nv_fmt_local(2.5) ?>)</option>
+                                <option value="7|Monthly 10 GB" selected>Monthly 10 GB (<?= nv_fmt_local(7.0) ?>)</option>
+                                <option value="14|Monthly 25 GB">Monthly 25 GB (<?= nv_fmt_local(14.0) ?>)</option>
+                                <option value="32|Mega 75 GB">Mega 75 GB (<?= nv_fmt_local(32.0) ?>)</option>
                             </select>
                         </div>
                     </div>
@@ -400,8 +401,12 @@ html[data-theme="dark"] .nv-sch-preset.is-active { background: #FF8A00; color: #
                         <div><span>Service</span><b id="nv-sm-sum-svc">Airtime top-up</b></div>
                         <div><span>Next run</span><b id="nv-sm-sum-next">TBD</b></div>
                         <div><span>Est. monthly</span><b id="nv-sm-sum-mo"><?= nv_fmt_local(21.65) ?></b></div>
-                        <div><span>Wallet balance</span><b><?= nv_fmt_usd($usdAvail) ?></b></div>
+                        <div><span>Wallet debit</span><b id="nv-sm-sum-debit">-</b></div>
+                        <div><span>Available balance</span><b id="nv-sm-sum-bal">-</b></div>
                     </div>
+                    <label class="nv-rcg-navy__lbl" for="nv-sm-wallet">Pay from wallet</label>
+                    <select id="nv-sm-wallet" class="nv-rcg-navy__inp" aria-label="Choose wallet currency" style="margin-bottom:12px"></select>
+                    <div id="nv-sm-warn" hidden style="margin-bottom:10px;padding:9px 11px;border-radius:10px;background:rgba(220,38,38,0.18);border:1px solid rgba(248,113,113,0.45);color:#FECACA;font-size:12px;line-height:1.35"></div>
                     <button type="button" class="nv-pbtn nv-pbtn--add" id="nv-sm-sum-go" style="width:100%;height:44px;font-size:14px">
                         Create schedule
                     </button>
@@ -442,13 +447,12 @@ html[data-theme="dark"] .nv-sch-preset.is-active { background: #FF8A00; color: #
     const SCH_KEY   = 'nv_scheduled_recharges_v1';
     const SAVED_KEY = 'nv_saved_beneficiaries_v1';
 
-    const curCode = <?= json_encode($nvActiveCur) ?>;
     const curRate = <?= json_encode((float) ($nvCurMeta['rate'] ?? 1)) ?>;
     const curSym  = <?= json_encode((string) ($nvCurMeta['symbol'] ?? '$')) ?>;
     const curDec  = <?= json_encode((int) ($nvCurMeta['decimals'] ?? 2)) ?>;
-    const isConv  = curCode !== 'USD';
+    const W       = window.nvCustomerWallets;
+    const API     = window.nvCustomerApi;
 
-    const fmtUsd = (n) => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const fmtLoc = (n) => curSym + (Number(n) * curRate).toLocaleString('en-US', { minimumFractionDigits: curDec, maximumFractionDigits: curDec });
     const esc    = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -593,7 +597,6 @@ html[data-theme="dark"] .nv-sch-preset.is-active { background: #FF8A00; color: #
                     </td>
                     <td class="is-right">
                         <b>${fmtLoc(s.amount)}</b>
-                        ${isConv ? `<small>${fmtUsd(s.amount)}</small>` : ''}
                     </td>
                     <td class="is-right">
                         <div class="nv-sch-acts">
@@ -612,7 +615,7 @@ html[data-theme="dark"] .nv-sch-preset.is-active { background: #FF8A00; color: #
 
         const monthlyUsd = schedules.reduce((acc, s) => acc + (s.status === 'Active' ? s.amount * monthlyMult(s.frequency) : 0), 0);
         infoEl.innerHTML = `Showing <b>${matched.length}</b> of <b>${cntAll}</b> schedules`;
-        monEl.innerHTML = `Est. monthly active: <b>${fmtLoc(monthlyUsd)}</b>` + (isConv ? ` (≈ ${fmtUsd(monthlyUsd)})` : '');
+        monEl.innerHTML = `Est. monthly active: <b>${fmtLoc(monthlyUsd)}</b>`;
     }
 
     stTabs.forEach((b) => b.addEventListener('click', () => {
@@ -655,6 +658,9 @@ html[data-theme="dark"] .nv-sch-preset.is-active { background: #FF8A00; color: #
             item.status = item.status === 'Active' ? 'Paused' : 'Active';
             saveSchedules(schedules);
             renderTable();
+            if (API) {
+                API.dispatch('recharge.schedule_toggle', { id: item.id, status: item.status }).catch(() => {});
+            }
             showToast(`${item.name} is now ${item.status}`);
             return;
         }
@@ -696,7 +702,20 @@ html[data-theme="dark"] .nv-sch-preset.is-active { background: #FF8A00; color: #
     const freqIn   = document.getElementById('nv-sm-freq');
     const nextIn   = document.getElementById('nv-sm-next');
     const pauseIn  = document.getElementById('nv-sm-paused');
+    const walletSel = document.getElementById('nv-sm-wallet');
+    const warnEl   = document.getElementById('nv-sm-warn');
     const presets  = Array.from(document.querySelectorAll('#nv-sm-presets .nv-sch-preset'));
+
+    function syncWalletSelect(preferred) {
+        if (walletSel && W) {
+            W.syncSelect(walletSel, preferred || walletSel.value || W.defaultCode);
+            walletSel.querySelectorAll('option').forEach((o) => {
+                o.style.background = '#061B52';
+                o.style.color = '#FFFFFF';
+            });
+        }
+    }
+    syncWalletSelect(W ? W.defaultCode : 'NGN');
 
     let formCc = 'NG';
     let formOp = '';
@@ -760,15 +779,43 @@ html[data-theme="dark"] .nv-sch-preset.is-active { background: #FF8A00; color: #
         amtWrap.hidden = isData;
         planWrap.hidden = !isData;
         const { usd, plan } = getCurrentAmountAndPlan();
-        document.getElementById('nv-sm-local').textContent = isConv && usd > 0 ? ('≈ ' + fmtLoc(usd)) : '';
+        const walCode = walletSel ? walletSel.value : (W ? W.defaultCode : 'NGN');
+        const wObj = W ? W.get(walCode) : null;
+        const debitNative = W ? W.nativeFromUsd(usd, walCode) : usd;
+        const debitFmt = W ? W.fmtNative(debitNative, walCode) : fmtLoc(usd);
+        const availFmt = (W && wObj) ? W.fmtNative(wObj.amount, walCode) : fmtLoc(0);
+        const affordable = W ? W.canAfford(usd, walCode) : true;
+
+        document.getElementById('nv-sm-local').textContent = usd > 0 ? ('≈ ' + debitFmt) : '';
         document.getElementById('nv-sm-sum-freq').textContent = freqIn.value;
-        document.getElementById('nv-sm-sum-cost').textContent = fmtLoc(usd);
+        document.getElementById('nv-sm-sum-cost').textContent = debitFmt;
         document.getElementById('nv-sm-sum-recip').textContent = nameIn.value.trim() || ((MARKETS[formCc]?.dial || '') + ' ' + (phoneIn.value.trim() || '...'));
         document.getElementById('nv-sm-sum-net').textContent = formOp || 'Mobile';
         document.getElementById('nv-sm-sum-svc').textContent = isData ? `${plan} Data` : 'Airtime top-up';
         document.getElementById('nv-sm-sum-next').textContent = fmtDate(nextIn.value);
-        document.getElementById('nv-sm-sum-mo').textContent = fmtLoc(usd * monthlyMult(freqIn.value));
+        document.getElementById('nv-sm-sum-mo').textContent = W ? W.fmtNative(W.nativeFromUsd(usd * monthlyMult(freqIn.value), walCode), walCode) : fmtLoc(usd * monthlyMult(freqIn.value));
+        document.getElementById('nv-sm-sum-debit').textContent = debitFmt;
+        document.getElementById('nv-sm-sum-bal').textContent = availFmt;
+
+        if (warnEl) {
+            if (!affordable) {
+                warnEl.textContent = `Insufficient ${walCode} wallet balance. Need ${debitFmt}, available ${availFmt}.`;
+                warnEl.hidden = false;
+            } else {
+                warnEl.hidden = true;
+            }
+        }
+        submitEl.disabled = !affordable;
+        sumGo.disabled = !affordable;
+        submitEl.style.opacity = affordable ? '1' : '0.55';
+        sumGo.style.opacity = affordable ? '1' : '0.55';
     }
+
+    if (walletSel) walletSel.addEventListener('change', updateSummary);
+    window.addEventListener('nv:customer:wallets', () => {
+        syncWalletSelect();
+        updateSummary();
+    });
 
     function defaultNextDate() {
         const d = new Date();
@@ -823,18 +870,27 @@ html[data-theme="dark"] .nv-sch-preset.is-active { background: #FF8A00; color: #
     document.getElementById('nv-sm-cancel').addEventListener('click', () => { resetBuilder(null); switchTab('list'); });
     sumGo.addEventListener('click', () => form.requestSubmit());
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const name = nameIn.value.trim();
         const digits = phoneIn.value.replace(/\D+/g, '');
         const { usd, plan } = getCurrentAmountAndPlan();
+        const walCode = walletSel ? walletSel.value : (W ? W.defaultCode : 'NGN');
 
         if (name.length < 2) { errEl.textContent = 'Enter a schedule label or recipient name.'; errEl.hidden = false; nameIn.focus(); return; }
         if (digits.length < 7) { errEl.textContent = 'Enter a valid phone number.'; errEl.hidden = false; phoneIn.focus(); return; }
-        if (usd < 0.8 || usd > 500) { errEl.textContent = 'Amount must be between $1.00 and $500.00.'; errEl.hidden = false; return; }
+        if (usd < 0.8 || usd > 500) { errEl.textContent = `Amount must be between ${fmtLoc(1)} and ${fmtLoc(500)}.`; errEl.hidden = false; return; }
         if (!nextIn.value) { errEl.textContent = 'Select a next run date.'; errEl.hidden = false; nextIn.focus(); return; }
+        if (W && !W.canAfford(usd, walCode)) {
+            errEl.textContent = `Insufficient ${walCode} wallet balance for this cycle.`;
+            errEl.hidden = false;
+            updateSummary();
+            return;
+        }
         errEl.hidden = true;
 
+        const debitNative = W ? W.nativeFromUsd(usd, walCode) : usd;
+        const debitFmt = W ? W.fmtNative(debitNative, walCode) : fmtLoc(usd);
         const payload = {
             name,
             cc: formCc,
@@ -845,8 +901,32 @@ html[data-theme="dark"] .nv-sch-preset.is-active { background: #FF8A00; color: #
             frequency: freqIn.value,
             next: nextIn.value,
             amount: usd,
+            wallet: walCode,
+            amount_native: debitNative,
             status: pauseIn.checked ? 'Paused' : 'Active',
         };
+
+        submitEl.disabled = true;
+        sumGo.disabled = true;
+        try {
+            if (API) {
+                await API.dispatch('recharge.schedule_create', payload);
+            }
+            if (!editingId && W && !W.debitUsd(usd, walCode)) {
+                errEl.textContent = `Insufficient ${walCode} wallet balance.`;
+                errEl.hidden = false;
+                updateSummary();
+                return;
+            }
+            if (!editingId) {
+                syncWalletSelect(walCode);
+            }
+        } catch (err) {
+            errEl.textContent = (err && err.message) || 'Could not save schedule.';
+            errEl.hidden = false;
+            updateSummary();
+            return;
+        }
 
         if (editingId) {
             const idx = schedules.findIndex((s) => s.id === editingId);
@@ -855,7 +935,7 @@ html[data-theme="dark"] .nv-sch-preset.is-active { background: #FF8A00; color: #
         } else {
             const id = 'SCH-' + Math.floor(310 + Math.random() * 680);
             schedules.unshift({ id, ...payload });
-            showToast(`Created schedule: ${name} (${payload.frequency})`);
+            showToast(`Created schedule: ${name} (${payload.frequency} · ${debitFmt} from ${walCode})`);
         }
         saveSchedules(schedules);
         resetBuilder(null);

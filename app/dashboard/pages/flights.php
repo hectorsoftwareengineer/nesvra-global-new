@@ -729,12 +729,22 @@ $initialFlights = [
                 <input type="email" id="nv-flt-email" class="nv-flt-input" placeholder="name@example.com" required>
             </div>
 
+            <div class="nv-qm-field">
+                <label for="nv-flt-wallet">Pay from wallet</label>
+                <select id="nv-flt-wallet" class="nv-flt-select" required></select>
+                <div style="display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--nv-muted);margin-top:2px;font-variant-numeric:tabular-nums">
+                    <span id="nv-flt-wallet-bal">Available: ...</span>
+                    <span id="nv-flt-wallet-debit">Debit: ...</span>
+                </div>
+                <div id="nv-flt-bal-warn" style="margin-top:4px;padding:8px 11px;border-radius:10px;background:var(--nv-bad-soft);color:var(--nv-bad);font-size:12px;font-weight:600" hidden></div>
+            </div>
+
             <div class="nv-qmodal__foot">
                 <div>
-                    <small id="nv-flt-modal-usd">$940.00 USD total</small>
-                    <b id="nv-flt-modal-local">$940.00</b>
+                    <small id="nv-flt-modal-usd"><?= htmlspecialchars(nv_fmt_local(940), ENT_QUOTES, 'UTF-8') ?></small>
+                    <b id="nv-flt-modal-local"><?= htmlspecialchars(nv_fmt_local(940), ENT_QUOTES, 'UTF-8') ?></b>
                 </div>
-                <button type="submit" class="nv-pbtn nv-pbtn--add" style="height:40px;padding:0 18px;">
+                <button type="submit" id="nv-flt-submit" class="nv-pbtn nv-pbtn--add" style="height:40px;padding:0 18px;">
                     Confirm &amp; book
                 </button>
             </div>
@@ -752,6 +762,9 @@ $initialFlights = [
     const BKG_SEED = <?= json_encode($nvBookingsSeed, JSON_UNESCAPED_UNICODE) ?>;
     const CUR_CODE = <?= json_encode($nvActiveCur) ?>;
     const CUR_META = <?= json_encode($nvCurMeta, JSON_UNESCAPED_UNICODE) ?>;
+    const DEFAULT_WALLET = <?= json_encode((string) ($nvCustomerDefaultWallet ?? 'NGN')) ?>;
+    const WALLETS = window.nvCustomerWallets;
+    const API = window.nvCustomerApi;
 
     const PAX_KEY = 'nv_passengers_v1';
     const BKG_KEY = 'nv_bookings_v1';
@@ -1034,7 +1047,56 @@ $initialFlights = [
     const emailInput = document.getElementById('nv-flt-email');
     const modalUsd = document.getElementById('nv-flt-modal-usd');
     const modalLocal = document.getElementById('nv-flt-modal-local');
+    const walletSel = document.getElementById('nv-flt-wallet');
+    const walletBalEl = document.getElementById('nv-flt-wallet-bal');
+    const walletDebEl = document.getElementById('nv-flt-wallet-debit');
+    const balWarnEl = document.getElementById('nv-flt-bal-warn');
+    const submitBtn = document.getElementById('nv-flt-submit');
     const bookForm = document.getElementById('nv-flt-book-form');
+
+    const getWalletCode = () => (walletSel && walletSel.value) ? walletSel.value.toUpperCase() : DEFAULT_WALLET;
+    const fmtNative = (amt, code) => WALLETS ? WALLETS.fmtNative(amt, code) : fmtLocal(amt);
+
+    function syncFlightWalletUi() {
+        if (!selectedFlight) return;
+        const code = getWalletCode();
+        const w = WALLETS ? WALLETS.get(code) : null;
+        const need = WALLETS ? WALLETS.nativeFromUsd(selectedFlight.totalUsd, code) : selectedFlight.totalUsd * Number(CUR_META.rate || 1);
+        const bal = w ? Number(w.amount || 0) : 0;
+        const ok = !WALLETS || WALLETS.canAfford(selectedFlight.totalUsd, code);
+
+        if (walletBalEl) walletBalEl.textContent = `Available: ${fmtNative(bal, code)}`;
+        if (walletDebEl) walletDebEl.textContent = `Debit: ${fmtNative(need, code)}`;
+        if (modalLocal) modalLocal.textContent = fmtNative(need, code);
+        if (modalUsd) {
+            const unitBreak = selectedFlight.seatsCount > 1
+                ? `${fmtLocal(selectedFlight.unitUsd)} x ${selectedFlight.seatsCount} seats · `
+                : '';
+            modalUsd.textContent = `${unitBreak}${code} wallet debit`;
+        }
+        if (balWarnEl) {
+            if (!ok) {
+                balWarnEl.hidden = false;
+                balWarnEl.textContent = `Insufficient ${code} balance. Need ${fmtNative(need, code)}, available ${fmtNative(bal, code)}. Switch wallet or fund your balance.`;
+            } else {
+                balWarnEl.hidden = true;
+                balWarnEl.textContent = '';
+            }
+        }
+        if (submitBtn) {
+            submitBtn.disabled = !ok;
+            submitBtn.style.opacity = ok ? '1' : '0.55';
+        }
+    }
+
+    if (WALLETS && walletSel) {
+        WALLETS.syncSelect(walletSel, DEFAULT_WALLET);
+    }
+    walletSel?.addEventListener('change', syncFlightWalletUi);
+    window.addEventListener('nv:customer:wallets', () => {
+        if (WALLETS && walletSel) WALLETS.syncSelect(walletSel, getWalletCode());
+        syncFlightWalletUi();
+    });
 
     const renderPassengerRows = (flight) => {
         const paxList = readStore(PAX_KEY, PAX_SEED);
@@ -1116,11 +1178,10 @@ $initialFlights = [
             </div>
         `;
 
-        modalLocal.textContent = fmtLocal(flight.totalUsd);
-        const unitBreak = flight.seatsCount > 1
-            ? `${fmtLocal(flight.unitUsd)} x ${flight.seatsCount} seats · `
-            : '';
-        modalUsd.textContent = `${unitBreak}${fmtUsd(flight.totalUsd)} USD total`;
+        if (WALLETS && walletSel) {
+            WALLETS.syncSelect(walletSel, getWalletCode());
+        }
+        syncFlightWalletUi();
         modal.classList.add('is-open');
     };
 
@@ -1154,6 +1215,19 @@ $initialFlights = [
     bookForm.addEventListener('submit', (e) => {
         e.preventDefault();
         if (!selectedFlight) return;
+        const walletCode = getWalletCode();
+        const nativeAmount = WALLETS ? WALLETS.nativeFromUsd(selectedFlight.totalUsd, walletCode) : selectedFlight.totalUsd * Number(CUR_META.rate || 1);
+        if (WALLETS && !WALLETS.canAfford(selectedFlight.totalUsd, walletCode)) {
+            syncFlightWalletUi();
+            showToast(`Insufficient ${walletCode} wallet balance.`);
+            return;
+        }
+        if (WALLETS && !WALLETS.debitUsd(selectedFlight.totalUsd, walletCode)) {
+            syncFlightWalletUi();
+            showToast(`Insufficient ${walletCode} wallet balance.`);
+            return;
+        }
+
         const paxList = readStore(PAX_KEY, PAX_SEED);
         const selects = Array.from(paxRowsEl.querySelectorAll('select[data-pax-slot]'));
         const passengers = selects.map((sel) => {
@@ -1199,6 +1273,8 @@ $initialFlights = [
             return_date: selectedFlight.ret,
             created: nowStr,
             usd: selectedFlight.totalUsd,
+            wallet_code: walletCode,
+            native_amount: nativeAmount,
             status: 'Confirmed',
             ref: txnRef,
             email: emailInput.value.trim()
@@ -1208,8 +1284,29 @@ $initialFlights = [
         bookings.unshift(newBooking);
         saveStore(BKG_KEY, bookings);
 
+        API?.dispatch('travel.book_flight', {
+            booking_id: bkgId,
+            pnr,
+            ref: txnRef,
+            from: selectedFlight.from,
+            to: selectedFlight.to,
+            trip_type: selectedFlight.tripType,
+            cabin: selectedFlight.cabin,
+            flight_no: selectedFlight.flightNo,
+            airline: selectedFlight.airline.name,
+            depart: selectedFlight.depart,
+            return_date: selectedFlight.ret,
+            seats: selectedFlight.seatsStr,
+            passengers,
+            usd: selectedFlight.totalUsd,
+            wallet_code: walletCode,
+            native_amount: nativeAmount,
+            email: emailInput.value.trim(),
+        });
+
+        const paidLbl = fmtNative(nativeAmount, walletCode);
         closeModal();
-        confirmMsg.textContent = `Flight booked for ${passengers.join(', ')} (${selectedFlight.seatsStr}). PNR ${pnr} confirmed (${fmtLocal(selectedFlight.totalUsd)}).`;
+        confirmMsg.textContent = `Flight booked for ${passengers.join(', ')} (${selectedFlight.seatsStr}). PNR ${pnr} confirmed (${paidLbl} from ${walletCode} Wallet).`;
         confirmBox.classList.add('is-show');
         showToast(`Booking confirmed (PNR ${pnr}) <a href="index.php?page=bookings">My bookings</a>`);
     });

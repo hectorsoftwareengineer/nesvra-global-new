@@ -7,12 +7,32 @@ declare(strict_types=1);
  */
 require_once dirname(__DIR__) . '/partials/wallets-data.php';
 
-$wdrWallets    = nv_get_wallets();
-$wdrInitCur    = strtoupper(trim((string) ($_GET['cur'] ?? 'USD')));
+$wdrWallets    = (isset($nvCustomerWallets) && is_array($nvCustomerWallets) && !empty($nvCustomerWallets))
+    ? $nvCustomerWallets
+    : nv_get_wallets();
+$wdrDefaultCur = (string) ($nvCustomerDefaultWallet ?? 'NGN');
+$wdrInitCur    = strtoupper(trim((string) ($_GET['cur'] ?? $wdrDefaultCur)));
 $wdrInitWallet = nv_find_wallet($wdrWallets, $wdrInitCur);
 $wdrInitCode   = (string) $wdrInitWallet['code'];
 $usdAvail      = (float) $wdrInitWallet['amount'];
-$wdrWalletMap  = [];
+$wdrPresetsByCode = static fn(string $c): array => match ($c) {
+    'NGN'   => [10000, 25000, 50000],
+    'KES'   => [1000, 2500, 5000],
+    'GHS'   => [50, 100, 250],
+    default => [25, 50, 100],
+};
+$wdrInitPresets = $wdrPresetsByCode($wdrInitCode);
+$wdrInitVal     = (float) min($usdAvail > 0 ? $usdAvail : $wdrInitPresets[1], $wdrInitPresets[1]);
+$wdrMinByCode   = static fn(string $c): float => match ($c) {
+    'NGN'   => 1000.0,
+    'KES'   => 200.0,
+    'GHS'   => 20.0,
+    default => 10.0,
+};
+$wdrInitMin     = $wdrMinByCode($wdrInitCode);
+$wdrInitFee     = max(1.00 * (float) $wdrInitWallet['rate'], $wdrInitVal * 0.01);
+$wdrInitNet     = max(0.0, $wdrInitVal - $wdrInitFee);
+$wdrWalletMap   = [];
 foreach ($wdrWallets as $ww) {
     $wdrWalletMap[$ww['code']] = [
         'code'     => $ww['code'],
@@ -20,6 +40,8 @@ foreach ($wdrWallets as $ww) {
         'decimals' => $ww['decimals'],
         'rate'     => $ww['rate'],
         'amount'   => $ww['amount'],
+        'presets'  => $wdrPresetsByCode($ww['code']),
+        'min'      => $wdrMinByCode($ww['code']),
     ];
 }
 $usdUsedMo   = 500.00;
@@ -326,7 +348,7 @@ $activeWdrTab = (($_GET['tab'] ?? '') === 'history') ? 'history' : 'withdraw';
                 <div class="nv-wdr-field">
                     <label class="nv-wdr-label" for="nv-wdr-amt">
                         <span id="nv-wdr-amt-lbl">Amount to withdraw (<?= htmlspecialchars($wdrInitCode, ENT_QUOTES, 'UTF-8') ?>)</span>
-                        <span style="font-weight:500;color:var(--nv-muted);font-size:12px">Min 10 units</span>
+                        <span id="nv-wdr-min-lbl" style="font-weight:500;color:var(--nv-muted);font-size:12px">Min <?= htmlspecialchars(nv_fmt_money($wdrInitMin, $wdrInitCode), ENT_QUOTES, 'UTF-8') ?></span>
                     </label>
                     <div class="nv-wdr-amtwrap">
                         <span class="nv-wdr-amtwrap__cur" id="nv-wdr-cur-tag"><?= htmlspecialchars($wdrInitCode, ENT_QUOTES, 'UTF-8') ?></span>
@@ -335,20 +357,19 @@ $activeWdrTab = (($_GET['tab'] ?? '') === 'history') ? 'history' : 'withdraw';
                             id="nv-wdr-amt"
                             name="amount"
                             type="number"
-                            min="10"
-                            max="<?= number_format($usdAvail, 2, '.', '') ?>"
+                            min="<?= htmlspecialchars((string) $wdrInitMin, ENT_QUOTES, 'UTF-8') ?>"
                             step="0.01"
-                            value="50.00"
+                            value="<?= htmlspecialchars((string) $wdrInitVal, ENT_QUOTES, 'UTF-8') ?>"
                             inputmode="decimal"
                             placeholder="0.00"
                         >
                         <span class="nv-wdr-amtwrap__local" id="nv-wdr-amt-local"></span>
                     </div>
-                    <div class="nv-wdr-presets">
-                        <button type="button" class="nv-wdr-chip" data-wdr-preset="25">$25</button>
-                        <button type="button" class="nv-wdr-chip" data-wdr-preset="50">$50</button>
-                        <button type="button" class="nv-wdr-chip" data-wdr-preset="100">$100</button>
-                        <button type="button" class="nv-wdr-chip" data-wdr-preset="max">Max (<?= nv_fmt_usd($usdAvail) ?>)</button>
+                    <div class="nv-wdr-presets" id="nv-wdr-presets">
+                        <?php foreach ($wdrInitPresets as $wp): ?>
+                            <button type="button" class="nv-wdr-chip" data-wdr-preset="<?= $wp ?>"><?= htmlspecialchars(nv_fmt_money((float) $wp, $wdrInitCode), ENT_QUOTES, 'UTF-8') ?></button>
+                        <?php endforeach; ?>
+                        <button type="button" class="nv-wdr-chip" data-wdr-preset="max">Max (<?= htmlspecialchars(nv_fmt_money($usdAvail, $wdrInitCode), ENT_QUOTES, 'UTF-8') ?>)</button>
                     </div>
                 </div>
 
@@ -356,15 +377,15 @@ $activeWdrTab = (($_GET['tab'] ?? '') === 'history') ? 'history' : 'withdraw';
 
                 <div class="nv-wdr-summary" aria-live="polite">
                     <dl class="nv-om-dl">
-                        <div><dt>Withdrawal amount</dt><dd id="nv-wdr-sum-amt">$50.00</dd></div>
-                        <div><dt>Processing fee</dt><dd id="nv-wdr-sum-fee">$1.00</dd></div>
+                        <div><dt>Withdrawal amount</dt><dd id="nv-wdr-sum-amt"><?= htmlspecialchars(nv_fmt_money($wdrInitVal, $wdrInitCode), ENT_QUOTES, 'UTF-8') ?></dd></div>
+                        <div><dt>Processing fee</dt><dd id="nv-wdr-sum-fee"><?= htmlspecialchars(nv_fmt_money($wdrInitFee, $wdrInitCode), ENT_QUOTES, 'UTF-8') ?></dd></div>
                         <div><dt>Estimated arrival</dt><dd id="nv-wdr-sum-eta">1 to 2 business days</dd></div>
                         <div style="border-top:1px dashed var(--nv-line-2);margin-top:4px;padding-top:9px">
                             <dt style="font-weight:700;color:var(--nv-ink)">Net payout</dt>
-                            <dd id="nv-wdr-sum-net" style="font-size:15px;font-weight:700;color:var(--nv-good)">$49.00</dd>
+                            <dd id="nv-wdr-sum-net" style="font-size:15px;font-weight:700;color:var(--nv-good)"><?= htmlspecialchars(nv_fmt_money($wdrInitNet, $wdrInitCode), ENT_QUOTES, 'UTF-8') ?></dd>
                         </div>
                         <?php if ($isConverted): ?>
-                            <div><dt>Local payout preview</dt><dd id="nv-wdr-sum-local" style="color:var(--nv-accent-text);font-weight:600"></dd></div>
+                            <div><dt>Display payout preview</dt><dd id="nv-wdr-sum-local" style="color:var(--nv-accent-text);font-weight:600"></dd></div>
                         <?php endif; ?>
                     </dl>
                 </div>
@@ -553,29 +574,71 @@ $activeWdrTab = (($_GET['tab'] ?? '') === 'history') ? 'history' : 'withdraw';
     let availUsd  = <?= json_encode($usdAvail) ?>;
 
     const RCP_ICO = '<span class="nv-rcp-btn__ico" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2H4z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="14" y2="12"/></svg></span>';
-    const wdrWallets = <?= json_encode($wdrWalletMap) ?>;
-    const wdrCurSel  = document.getElementById('nv-wdr-currency');
-    let wdrCode      = wdrCurSel ? wdrCurSel.value : 'USD';
-    const wdrW       = () => wdrWallets[wdrCode] || wdrWallets.USD;
+    const wdrWallets  = <?= json_encode($wdrWalletMap) ?>;
+    const wdrCurSel   = document.getElementById('nv-wdr-currency');
+    const wdrSubmit   = document.getElementById('nv-wdr-submit');
+    const presetsWrap = document.getElementById('nv-wdr-presets');
+    let wdrCode       = <?= json_encode($wdrInitCode) ?>;
+
+    if (window.nvCustomerWallets) {
+        window.nvCustomerWallets.list().forEach((sw) => {
+            if (wdrWallets[sw.code]) wdrWallets[sw.code].amount = Number(sw.amount || 0);
+        });
+        if (wdrCurSel) {
+            window.nvCustomerWallets.syncSelect(wdrCurSel, wdrCode);
+            wdrCode = wdrCurSel.value || wdrCode;
+        }
+    }
+
+    const wdrW        = () => wdrWallets[wdrCode] || wdrWallets.USD;
+    availUsd          = wdrW().amount;
     const fmtUsd = (n) => {
+        if (window.nvCustomerWallets) return window.nvCustomerWallets.fmtNative(n, wdrCode);
         const w = wdrW();
         return w.symbol + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: w.decimals, maximumFractionDigits: w.decimals });
     };
     const fmtLoc = fmtUsd;
+    const fmtDisplayFromUsd = (usd) => FX_SYM + (Number(usd || 0) * FX_RATE).toLocaleString('en-US', { minimumFractionDigits: FX_DEC, maximumFractionDigits: FX_DEC });
     const escHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    function rebuildWdrPresets() {
+        if (!presetsWrap) return;
+        const w = wdrW();
+        const presets = w.presets || [25, 50, 100];
+        presetsWrap.innerHTML = presets.map((p) =>
+            `<button type="button" class="nv-wdr-chip" data-wdr-preset="${p}">${fmtUsd(p)}</button>`
+        ).join('') + `<button type="button" class="nv-wdr-chip" data-wdr-preset="max">Max (${fmtUsd(availUsd)})</button>`;
+        presetsWrap.querySelectorAll('[data-wdr-preset]').forEach((b) => {
+            b.addEventListener('click', () => {
+                if (!amtEl) return;
+                const p = b.dataset.wdrPreset;
+                amtEl.value = p === 'max'
+                    ? (w.decimals === 0 ? String(Math.floor(availUsd)) : availUsd.toFixed(2))
+                    : (w.decimals === 0 ? String(Number(p)) : parseFloat(p).toFixed(2));
+                calc();
+            });
+        });
+    }
 
     wdrCurSel?.addEventListener('change', () => {
         wdrCode = wdrCurSel.value;
-        availUsd = wdrW().amount;
+        const w = wdrW();
+        availUsd = w.amount;
         const bl = document.getElementById('nv-wdr-bal-lbl');
         const al = document.getElementById('nv-wdr-amt-lbl');
+        const ml = document.getElementById('nv-wdr-min-lbl');
         const ct = document.getElementById('nv-wdr-cur-tag');
         if (bl) bl.textContent = 'Available ' + wdrCode + ' balance';
         if (al) al.textContent = 'Amount to withdraw (' + wdrCode + ')';
+        if (ml) ml.textContent = 'Min ' + fmtUsd(w.min || 10);
         if (ct) ct.textContent = wdrCode;
         if (availEl) availEl.textContent = fmtUsd(availUsd);
-        const maxBtn = document.querySelector('[data-wdr-preset="max"]');
-        if (maxBtn) maxBtn.textContent = 'Max (' + fmtUsd(availUsd) + ')';
+        if (amtEl) {
+            amtEl.min = String(w.min || 10);
+            const defPreset = (w.presets && w.presets[1]) || 50;
+            amtEl.value = String(availUsd > 0 ? Math.min(availUsd, defPreset) : defPreset);
+        }
+        rebuildWdrPresets();
         calc();
     });
 
@@ -625,9 +688,11 @@ $activeWdrTab = (($_GET['tab'] ?? '') === 'history') ? 'history' : 'withdraw';
 
     function calc() {
         if (!destEl || !amtEl) return null;
+        const w = wdrW();
         const opt = destEl.options[destEl.selectedIndex];
         const pct = parseFloat(opt.dataset.pct || '0.01');
-        const minFee = parseFloat(opt.dataset.min || '1');
+        const minFeeUsd = parseFloat(opt.dataset.min || '1');
+        const minFee = minFeeUsd * Number(w.rate || 1);
         const eta = opt.dataset.eta || '1 to 2 business days';
         const val = parseFloat(amtEl.value);
         const amt = Number.isFinite(val) && val > 0 ? val : 0;
@@ -638,23 +703,36 @@ $activeWdrTab = (($_GET['tab'] ?? '') === 'history') ? 'history' : 'withdraw';
         if (sumFee) sumFee.textContent = fmtUsd(fee);
         if (sumEta) sumEta.textContent = eta;
         if (sumNet) sumNet.textContent = fmtUsd(net);
-        if (amtLocal) amtLocal.textContent = IS_CONV && amt > 0 ? '≈ ' + fmtLoc(amt) : '';
-        if (sumLocal) sumLocal.textContent = fmtLoc(net);
+        const netDisp = fmtDisplayFromUsd(net / Number(w.rate || 1));
+        if (amtLocal) amtLocal.textContent = IS_CONV && amt > 0 ? '≈ ' + fmtDisplayFromUsd(amt / Number(w.rate || 1)) : '';
+        if (sumLocal) sumLocal.textContent = netDisp;
 
-        return { opt, amt, fee, net, eta };
+        const minReq = Number(w.min || 10);
+        const overBal = amt > availUsd;
+        const underMin = amt > 0 && amt < minReq;
+        if (errEl) {
+            if (overBal) {
+                errEl.textContent = 'Amount exceeds your available ' + wdrCode + ' balance of ' + fmtUsd(availUsd) + '.';
+                errEl.classList.add('is-show');
+            } else if (underMin) {
+                errEl.textContent = 'Minimum withdrawal amount is ' + fmtUsd(minReq) + '.';
+                errEl.classList.add('is-show');
+            } else {
+                errEl.classList.remove('is-show');
+            }
+        }
+        if (wdrSubmit) {
+            const blocked = overBal || availUsd < minReq;
+            wdrSubmit.disabled = blocked;
+            wdrSubmit.style.opacity = blocked ? '0.55' : '1';
+        }
+
+        return { opt, amt, fee, net, eta, minReq };
     }
 
-    destEl?.addEventListener('change', () => { errEl?.classList.remove('is-show'); calc(); });
-    amtEl?.addEventListener('input', () => { errEl?.classList.remove('is-show'); calc(); });
-    document.querySelectorAll('[data-wdr-preset]').forEach((b) => {
-        b.addEventListener('click', () => {
-            if (!amtEl) return;
-            const p = b.dataset.wdrPreset;
-            amtEl.value = p === 'max' ? availUsd.toFixed(2) : parseFloat(p).toFixed(2);
-            errEl?.classList.remove('is-show');
-            calc();
-        });
-    });
+    destEl?.addEventListener('change', () => { calc(); });
+    amtEl?.addEventListener('input', () => { calc(); });
+    rebuildWdrPresets();
     calc();
 
     /* PIN confirm modal */
@@ -704,9 +782,9 @@ $activeWdrTab = (($_GET['tab'] ?? '') === 'history') ? 'history' : 'withdraw';
         e.preventDefault();
         const data = calc();
         if (!data) return;
-        if (data.amt < 10) {
+        if (data.amt < data.minReq) {
             if (errEl) {
-                errEl.textContent = 'Minimum withdrawal amount is $10.00 USD.';
+                errEl.textContent = 'Minimum withdrawal amount is ' + fmtUsd(data.minReq) + '.';
                 errEl.classList.add('is-show');
             }
             amtEl?.focus();
@@ -714,7 +792,7 @@ $activeWdrTab = (($_GET['tab'] ?? '') === 'history') ? 'history' : 'withdraw';
         }
         if (data.amt > availUsd) {
             if (errEl) {
-                errEl.textContent = 'Amount exceeds your available balance of ' + fmtUsd(availUsd) + '.';
+                errEl.textContent = 'Amount exceeds your available ' + wdrCode + ' balance of ' + fmtUsd(availUsd) + '.';
                 errEl.classList.add('is-show');
             }
             amtEl?.focus();
@@ -815,14 +893,42 @@ $activeWdrTab = (($_GET['tab'] ?? '') === 'history') ? 'history' : 'withdraw';
             localTotal: fmtLoc(pending.net),
         };
 
-        availUsd = Math.max(0, availUsd - pending.amt);
+        if (window.nvCustomerWallets) {
+            if (!window.nvCustomerWallets.debitNative(pending.amt, wdrCode)) {
+                if (wmErr) {
+                    wmErr.textContent = 'Insufficient ' + wdrCode + ' balance.';
+                    wmErr.classList.add('is-show');
+                }
+                return;
+            }
+            const uw = window.nvCustomerWallets.get(wdrCode);
+            availUsd = Number(uw ? uw.amount : Math.max(0, availUsd - pending.amt));
+            wdrW().amount = availUsd;
+            if (wdrCurSel) window.nvCustomerWallets.syncSelect(wdrCurSel, wdrCode);
+        } else {
+            availUsd = Math.max(0, availUsd - pending.amt);
+            wdrW().amount = availUsd;
+        }
+        if (window.nvCustomerApi) {
+            window.nvCustomerApi.dispatch('wallet.withdraw', {
+                id,
+                ref,
+                wallet: wdrCode,
+                destination: pending.opt.value,
+                destination_label: label,
+                amount: pending.amt,
+                fee: pending.fee,
+                net: pending.net,
+            });
+        }
         if (availEl) availEl.textContent = fmtUsd(availUsd);
+        rebuildWdrPresets();
 
         if (tbody) {
             const tr = document.createElement('tr');
             tr.setAttribute('data-wdr-row', '');
             tr.dataset.status = 'completed';
-            tr.dataset.q = (id + ' ' + ref + ' ' + label + ' completed').toLowerCase();
+            tr.dataset.q = (id + ' ' + ref + ' ' + label + ' ' + wdrCode + ' completed').toLowerCase();
             tr.innerHTML = `
                 <td>
                     <div class="nv-ord-cell">
@@ -836,11 +942,10 @@ $activeWdrTab = (($_GET['tab'] ?? '') === 'history') ? 'history' : 'withdraw';
                     </div>
                 </td>
                 <td data-hide-phone>Just now</td>
-                <td data-hide-phone>${escHtml(FX_CODE)}</td>
+                <td data-hide-phone><span class="nv-mono" style="font-weight:700">${escHtml(wdrCode)}</span></td>
                 <td><span class="nv-pill is-good">Completed</span></td>
                 <td class="is-right">
-                    <b>${fmtLoc(pending.amt)}</b>
-                    ${IS_CONV ? `<small>${fmtUsd(pending.amt)}</small>` : ''}
+                    <b>${fmtUsd(pending.amt)}</b>
                 </td>
                 <td class="is-right">
                     <button type="button" class="nv-rcp-btn" data-rcp-open='${JSON.stringify(rcp).replace(/'/g, '&#39;')}'>

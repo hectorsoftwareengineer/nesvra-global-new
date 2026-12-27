@@ -10,25 +10,47 @@ declare(strict_types=1);
  */
 require_once dirname(__DIR__) . '/partials/wallets-data.php';
 
-$wallets = nv_get_wallets();
-$totalPortfolioUsd = nv_wallets_usd_total($wallets);
-$reqCur = strtoupper(trim((string) ($_GET['cur'] ?? 'USD')));
+$wallets = (isset($nvCustomerWallets) && is_array($nvCustomerWallets) && !empty($nvCustomerWallets))
+    ? $nvCustomerWallets
+    : nv_get_wallets();
+$totalPortfolioUsd = isset($nvCustomerTotalUsd)
+    ? (float) $nvCustomerTotalUsd
+    : nv_wallets_usd_total($wallets);
+$defaultWalCode = (string) ($nvCustomerDefaultWallet ?? 'NGN');
+$reqCur = strtoupper(trim((string) ($_GET['cur'] ?? $defaultWalCode)));
 $activeWallet = nv_find_wallet($wallets, $reqCur);
 $activeCode = (string) $activeWallet['code'];
 
-$nvWalletTx = [
-    ['id' => 'TXN-991042', 'order' => 'ORD-8421', 'cur' => 'USD', 'type' => 'Purchase',      'dir' => 'out', 'desc' => 'Amazon Gift Card $50',         'date' => 'Nov 24, 2:14 PM',  'method' => 'USD Wallet',       'status' => 'Completed', 'amt' => 50.00],
-    ['id' => 'TXN-990910', 'order' => 'DEP-4402', 'cur' => 'NGN', 'type' => 'Deposit',       'dir' => 'in',  'desc' => 'Bank transfer funding',        'date' => 'Nov 24, 1:02 PM',  'method' => 'NGN Bank transfer','status' => 'Completed', 'amt' => 45000.00],
-    ['id' => 'TXN-990884', 'order' => 'FX-3012',  'cur' => 'EUR', 'type' => 'Exchange',      'dir' => 'in',  'desc' => 'Converted $35.00 USD to EUR',  'date' => 'Nov 23, 8:11 PM',  'method' => 'FX conversion',    'status' => 'Completed', 'amt' => 32.10],
-    ['id' => 'TXN-990817', 'order' => 'ORD-8418', 'cur' => 'NGN', 'type' => 'Purchase',      'dir' => 'out', 'desc' => 'MTN 5GB Data Bundle',          'date' => 'Nov 23, 6:40 PM',  'method' => 'NGN Wallet',       'status' => 'Completed', 'amt' => 12920.00],
-    ['id' => 'TXN-989904', 'order' => 'ORD-8389', 'cur' => 'USD', 'type' => 'Refund',        'dir' => 'in',  'desc' => 'Cancelled PlayStation credit', 'date' => 'Nov 21, 9:15 AM',  'method' => 'USD Wallet',       'status' => 'Completed', 'amt' => 15.00],
-    ['id' => 'TXN-989744', 'order' => 'ORD-8407', 'cur' => 'USD', 'type' => 'Purchase',      'dir' => 'out', 'desc' => 'Steam PC Wallet Code $25',     'date' => 'Nov 20, 9:32 PM',  'method' => 'USD Wallet',       'status' => 'Completed', 'amt' => 25.00],
-    ['id' => 'TXN-989320', 'order' => 'TRF-1184', 'cur' => 'GHS', 'type' => 'Transfer',      'dir' => 'out', 'desc' => 'Sent to Kofi Mensah',          'date' => 'Nov 19, 3:20 PM',  'method' => 'GHS MoMo rail',    'status' => 'Completed', 'amt' => 120.00],
-    ['id' => 'TXN-989112', 'order' => 'RWD-0092', 'cur' => 'USD', 'type' => 'Reward credit', 'dir' => 'in',  'desc' => 'Referral bonus credited',      'date' => 'Nov 18, 5:45 PM',  'method' => 'Rewards',          'status' => 'Completed', 'amt' => 5.00],
-    ['id' => 'TXN-988740', 'order' => 'WDR-2104', 'cur' => 'NGN', 'type' => 'Withdrawal',    'dir' => 'out', 'desc' => 'Bank payout ending 4417',      'date' => 'Nov 15, 11:10 AM', 'method' => 'Bank ending 4417', 'status' => 'Pending',   'amt' => 5000.00],
-    ['id' => 'TXN-988190', 'order' => 'DEP-4388', 'cur' => 'GHS', 'type' => 'Deposit',       'dir' => 'in',  'desc' => 'MTN MoMo wallet top-up',       'date' => 'Nov 14, 7:55 PM',  'method' => 'MTN MoMo',         'status' => 'Completed', 'amt' => 260.00],
-    ['id' => 'TXN-987501', 'order' => 'DEP-4381', 'cur' => 'USD', 'type' => 'Deposit',       'dir' => 'in',  'desc' => 'Card funding · Visa 4417',     'date' => 'Nov 12, 8:28 AM',  'method' => 'Card ending 4417', 'status' => 'Completed', 'amt' => 200.00],
-];
+$nvWalletTx = [];
+if (isset($nvCustomerLedger) && is_array($nvCustomerLedger) && !empty($nvCustomerLedger)) {
+    foreach ($nvCustomerLedger as $row) {
+        $nvWalletTx[] = [
+            'id'     => (string) ($row['id'] ?? ''),
+            'order'  => (string) ($row['order'] ?? ''),
+            'cur'    => (string) ($row['cur'] ?? 'USD'),
+            'type'   => (string) ($row['type'] ?? ''),
+            'dir'    => (string) ($row['dir'] ?? 'out'),
+            'desc'   => (string) ($row['desc'] ?? ''),
+            'date'   => (string) ($row['date'] ?? ''),
+            'method' => (string) ($row['method'] ?? ''),
+            'status' => (string) ($row['status'] ?? 'Completed'),
+            'amt'    => (float) ($row['usd'] ?? 0.0),
+        ];
+    }
+}
+
+$wlMonthlyUsedUsd = (float) ($nvCustomerNovSpendUsd ?? 294.80);
+$wlMonthlyCapUsd  = (float) ($nvCustomerProfile['monthly_limit_usd'] ?? 1000.00);
+if (isset($nvCustomerLimits) && is_array($nvCustomerLimits)) {
+    foreach ($nvCustomerLimits as $limRow) {
+        if (($limRow['label'] ?? '') === 'Monthly spend') {
+            $wlMonthlyUsedUsd = (float) ($limRow['used'] ?? $wlMonthlyUsedUsd);
+            $wlMonthlyCapUsd  = (float) ($limRow['cap'] ?? $wlMonthlyCapUsd);
+            break;
+        }
+    }
+}
+$wlMonthlyPct = (int) min(100, round(($wlMonthlyUsedUsd / max(1.0, $wlMonthlyCapUsd)) * 100));
 
 $curFilters = ['All', 'USD', 'NGN', 'EUR', 'GBP', 'GHS', 'KES'];
 $typeFilters = ['All', 'Deposit', 'Purchase', 'Exchange', 'Refund', 'Transfer', 'Withdrawal'];
@@ -283,7 +305,7 @@ $activeWlTab = (($_GET['tab'] ?? '') === 'activity') ? 'activity' : 'overview';
                         <div class="nv-wl-port-top">
                             <div>
                                 <small style="display:block;font-size:12px;color:var(--nv-muted);margin-bottom:3px">Total portfolio value</small>
-                                <b style="font-size:26px;font-weight:700;letter-spacing:-0.025em;color:var(--nv-ink)" id="nv-wl-total-usd"><?= nv_fmt_usd($totalPortfolioUsd) ?></b>
+                                <b style="font-size:26px;font-weight:700;letter-spacing:-0.025em;color:var(--nv-ink)" id="nv-wl-total-usd"><?= nv_fmt_local($totalPortfolioUsd) ?></b>
                                 <small style="display:block;font-size:12px;color:var(--nv-muted);margin-top:2px" id="nv-wl-active-line">
                                     Active: <b style="color:var(--nv-ink)"><?= htmlspecialchars($activeCode, ENT_QUOTES, 'UTF-8') ?></b> &middot; <?= nv_fmt_money((float) $activeWallet['amount'], $activeCode) ?>
                                 </small>
@@ -334,14 +356,14 @@ $activeWlTab = (($_GET['tab'] ?? '') === 'activity') ? 'activity' : 'overview';
                         <span class="nv-pill is-good">Level 1</span>
                     </div>
                     <b style="font-size:20px;font-weight:700;letter-spacing:-0.02em;color:var(--nv-ink)">
-                        <?= nv_fmt_usd(500) ?> <span style="font-size:13.5px;font-weight:500;color:var(--nv-muted)">/ <?= nv_fmt_usd(1000) ?> equiv.</span>
+                        <?= nv_fmt_local($wlMonthlyUsedUsd) ?> <span style="font-size:13.5px;font-weight:500;color:var(--nv-muted)">/ <?= nv_fmt_local($wlMonthlyCapUsd) ?> equiv.</span>
                     </b>
                 </div>
-                <div class="nv-meter" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100">
-                    <i style="width:50%"></i>
+                <div class="nv-meter" role="progressbar" aria-valuenow="<?= $wlMonthlyPct ?>" aria-valuemin="0" aria-valuemax="100">
+                    <i style="width:<?= $wlMonthlyPct ?>%"></i>
                 </div>
                 <p style="margin:6px 0 0;font-size:12.5px;color:var(--nv-muted);line-height:1.45">
-                    50% used across all currency wallets combined. Upgrade KYC to unlock higher global limits and FX quotas.
+                    <?= $wlMonthlyPct ?>% used across all currency wallets combined. Upgrade KYC to unlock higher global limits and FX quotas.
                 </p>
             </div>
             <div class="nv-wl-limit__acts">
@@ -684,7 +706,7 @@ $activeWlTab = (($_GET['tab'] ?? '') === 'activity') ? 'activity' : 'overview';
         const hasFunds = (Number(d.avail) > 0 || Number(d.pending) > 0 || Number(d.reserved) > 0);
         if (hasFunds) {
             delTitle.textContent = d.code + ' wallet still has funds';
-            delMsg.textContent = 'Your ' + d.code + ' wallet holds ' + fmtNative(d.avail, d.symbol, d.decimals) + ' (plus any pending/reserved funds). Convert or withdraw the balance to $0.00 before closing this wallet.';
+            delMsg.textContent = 'Your ' + d.code + ' wallet holds ' + fmtNative(d.avail, d.symbol, d.decimals) + ' (plus any pending/reserved funds). Convert or withdraw the balance to ' + fmtNative(0, d.symbol, d.decimals) + ' before closing this wallet.';
             delActions.innerHTML = '<a href="index.php?page=exchange&from=' + encodeURIComponent(d.code) + '" class="nv-pbtn nv-pbtn--add" style="flex:1;height:40px">Convert balance</a>'
                 + '<a href="index.php?page=withdraw&cur=' + encodeURIComponent(d.code) + '" class="nv-pbtn nv-pbtn--ghost" style="flex:1;height:40px">Withdraw</a>';
         } else {
@@ -744,6 +766,44 @@ $activeWlTab = (($_GET['tab'] ?? '') === 'activity') ? 'activity' : 'overview';
         render();
     });
 
+    const displayRate = <?= json_encode((float) ($nvCurMeta['rate'] ?? 1.0)) ?>;
+    const displaySym  = <?= json_encode((string) ($nvCurMeta['symbol'] ?? '$')) ?>;
+    const displayDec  = <?= json_encode((int) ($nvCurMeta['decimals'] ?? 2)) ?>;
+    const fmtLocal = (usd) => displaySym + (Number(usd || 0) * displayRate).toLocaleString('en-US', { minimumFractionDigits: displayDec, maximumFractionDigits: displayDec });
+
+    function syncLiveWallets() {
+        if (!window.nvCustomerWallets || !wbEl) return;
+        const list = window.nvCustomerWallets.list();
+        let totalUsd = 0;
+        const rowsWb = Array.from(wbEl.querySelectorAll('[data-wb-row]'));
+        list.forEach((w) => {
+            const rate = Number(w.rate || 1);
+            if (rate > 0) totalUsd += Number(w.amount || 0) / rate;
+            const btn = rowsWb.find((x) => x.dataset.code === w.code);
+            if (!btn) return;
+            const formatted = window.nvCustomerWallets.fmtNative(w.amount, w.code);
+            btn.dataset.amt = formatted;
+            btn.dataset.rawAvail = String(w.amount);
+            const valSpan = btn.querySelector('.wb-pill__copy span');
+            if (valSpan) valSpan.textContent = formatted;
+            if (btn.classList.contains('is-active')) {
+                const heroAmt = wbEl.querySelector('[data-wb-amt]');
+                if (heroAmt) heroAmt.textContent = formatted;
+                syncActiveUI(Object.assign({}, activeWallet, {
+                    code: w.code,
+                    name: w.name,
+                    avail: Number(w.amount || 0),
+                    symbol: w.symbol,
+                    decimals: Number(w.decimals != null ? w.decimals : 2),
+                }));
+            }
+        });
+        const totalEl = document.getElementById('nv-wl-total-usd');
+        if (totalEl) totalEl.textContent = fmtLocal(totalUsd);
+    }
+
+    window.addEventListener('nv:customer:wallets', syncLiveWallets);
+    syncLiveWallets();
     render();
 })();
 </script>

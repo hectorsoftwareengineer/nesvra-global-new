@@ -10,7 +10,7 @@ $nvReorders = [
     ['id' => 'ORD-8421', 'item' => 'Amazon Gift Card $50',      'group' => 'Gift cards',   'recipient' => 'ada.okafor@nesvra.example', 'last' => 'Nov 24, 2026', 'times' => 4, 'usd' => 50.00, 'bg' => '#FF9900', 'logo' => '../assets/images/brands/amazon.svg',      'tone' => 'orange'],
     ['id' => 'ORD-8418', 'item' => 'MTN 5GB Data Bundle',       'group' => 'Connectivity', 'recipient' => '+234 803 551 0912',         'last' => 'Nov 23, 2026', 'times' => 6, 'usd' => 8.50,  'bg' => '',        'logo' => '',                                        'tone' => 'sky'],
     ['id' => 'ORD-8407', 'item' => 'Steam PC Wallet Code $25',  'group' => 'Gaming',       'recipient' => 'ada.okafor@nesvra.example', 'last' => 'Nov 20, 2026', 'times' => 3, 'usd' => 25.00, 'bg' => '#1B2838', 'logo' => '../assets/images/brands/steam.svg',       'tone' => 'blue'],
-    ['id' => 'ORD-8401', 'item' => 'Metro Power Prepaid',       'group' => 'Bills',        'recipient' => 'Meter 0419-8820-11',        'last' => 'Nov 18, 2026', 'times' => 5, 'usd' => 30.00, 'bg' => '',        'logo' => '',                                        'tone' => 'teal'],
+    ['id' => 'ORD-8401', 'item' => 'IKEDC Prepaid Power',       'group' => 'Bills',        'recipient' => 'Meter 0419-8820-11',        'last' => 'Nov 18, 2026', 'times' => 5, 'usd' => 30.00, 'bg' => '',        'logo' => '',                                        'tone' => 'teal'],
     ['id' => 'ORD-8392', 'item' => 'Netflix Gift Card $30',     'group' => 'Gift cards',   'recipient' => 'kofi.m@example.com',        'last' => 'Nov 14, 2026', 'times' => 2, 'usd' => 30.00, 'bg' => '#E50914', 'logo' => '../assets/images/brands/netflix.svg',     'tone' => 'orange'],
     ['id' => 'ORD-8384', 'item' => 'Airtel Airtime Top-up',     'group' => 'Connectivity', 'recipient' => '+234 802 908 4412',         'last' => 'Nov 10, 2026', 'times' => 7, 'usd' => 10.00, 'bg' => '',        'logo' => '',                                        'tone' => 'emerald'],
     ['id' => 'ORD-8354', 'item' => 'PlayStation Credit $50',    'group' => 'Gaming',       'recipient' => 'ada.okafor@nesvra.example', 'last' => 'Oct 29, 2026', 'times' => 2, 'usd' => 50.00, 'bg' => '#00439C', 'logo' => '../assets/images/brands/playstation.svg', 'tone' => 'blue'],
@@ -35,7 +35,8 @@ $fallbackSvg = static fn(string $g): string => match ($g) {
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 <input type="search" id="nv-ro-q" placeholder="Search previous purchases or recipients..." autocomplete="off">
             </div>
-            <div class="nv-tablehead__right">
+            <div class="nv-tablehead__right" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <select id="nv-ro-wallet" class="nv-mkt-sort" style="height:38px" aria-label="Pay from wallet"></select>
                 <a href="index.php?page=marketplace" class="nv-link-pill"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Browse marketplace</a>
             </div>
         </div>
@@ -103,6 +104,8 @@ $fallbackSvg = static fn(string $g): string => match ($g) {
                                 <button
                                     type="button"
                                     class="nv-pbtn nv-pbtn--add"
+                                    data-ro-id="<?= htmlspecialchars($r['id'], ENT_QUOTES, 'UTF-8') ?>"
+                                    data-ro-usd="<?= htmlspecialchars(number_format((float) $r['usd'], 2, '.', ''), ENT_QUOTES, 'UTF-8') ?>"
                                     data-ro-buy="<?= htmlspecialchars($r['item'], ENT_QUOTES, 'UTF-8') ?>"
                                     data-ro-price="<?= htmlspecialchars(nv_fmt_local((float) $r['usd']), ENT_QUOTES, 'UTF-8') ?>"
                                     style="height:32px;padding:0 14px;font-size:12px"
@@ -186,8 +189,33 @@ $fallbackSvg = static fn(string $g): string => match ($g) {
         grpBtns.forEach((x, i) => { x.classList.toggle('is-active', i === 0); x.setAttribute('aria-selected', i === 0 ? 'true' : 'false'); });
         render();
     });
+    const roWalletSel = document.getElementById('nv-ro-wallet');
+    if (roWalletSel && window.nvCustomerWallets) {
+        window.nvCustomerWallets.syncSelect(roWalletSel, window.nvCustomerWallets.defaultCode);
+    }
     document.querySelectorAll('[data-ro-buy]').forEach((b) => {
-        b.addEventListener('click', () => showToast(`Added ${b.dataset.roBuy} (${b.dataset.roPrice}) to cart`));
+        b.addEventListener('click', () => {
+            const usd = Number(b.dataset.roUsd || 0);
+            const code = roWalletSel ? roWalletSel.value : (window.nvCustomerWallets?.defaultCode || 'NGN');
+            const ws = window.nvCustomerWallets;
+            if (ws && !ws.canAfford(usd, code)) {
+                showToast(`Insufficient balance in ${code} wallet`);
+                return;
+            }
+            if (ws) {
+                ws.debitUsd(usd, code);
+                if (roWalletSel) ws.syncSelect(roWalletSel, code);
+            }
+            const nativeAmt = ws ? ws.nativeFromUsd(usd, code) : usd;
+            window.nvCustomerApi?.dispatch('orders.reorder', {
+                order_id: b.dataset.roId,
+                item: b.dataset.roBuy,
+                usd,
+                wallet: code,
+                native_amount: nativeAmt,
+            });
+            showToast(`Reordered ${b.dataset.roBuy} from ${code} wallet (${ws ? ws.fmtNative(nativeAmt, code) : b.dataset.roPrice})`);
+        });
     });
     render();
 })();

@@ -20,7 +20,7 @@ require dirname(__DIR__) . '/partials/country-modal.php';
 require dirname(__DIR__) . '/partials/recharge-target.php';
 
 require_once dirname(__DIR__) . '/partials/wallets-data.php';
-$usdAvail = 248.50;
+$defaultWallet = strtoupper((string) ($nvCustomerDefaultWallet ?? 'NGN'));
 $activeTab = (($_GET['tab'] ?? '') === 'history') ? 'history' : 'buy';
 $initCc = strtoupper(trim((string) ($_GET['country'] ?? 'NG')));
 $initPhone = preg_replace('/[^\d\s+-]/', '', (string) ($_GET['phone'] ?? '')) ?: '8035510912';
@@ -178,7 +178,7 @@ html[data-theme="dark"] .nv-md-b__pop { color: #FDBA74; background: rgba(255, 13
                 <div>
                     <div class="nv-rt-lbl">
                         <span>Choose data bundle</span>
-                        <?php nv_render_wallet_select('nv-md-wallet', 'USD'); ?>
+                        <?php nv_render_wallet_select('nv-md-wallet', $defaultWallet); ?>
                     </div>
                     <div class="nv-md-bundles" id="nv-md-bundles">
                         <?php if (empty($initPlans)): ?>
@@ -253,8 +253,11 @@ html[data-theme="dark"] .nv-md-b__pop { color: #FDBA74; background: rgba(255, 13
                                 echo '-';
                             }
                         ?></b></div>
-                        <div><span>Fee</span><b>$0.00</b></div>
+                        <div><span>Fee</span><b><?= nv_fmt_local(0) ?></b></div>
+                        <div><span>Wallet debit</span><b id="nv-md-sum-debit">-</b></div>
+                        <div><span>Available balance</span><b id="nv-md-sum-bal">-</b></div>
                     </div>
+                    <div id="nv-md-warn" hidden style="margin-bottom:10px;padding:9px 11px;border-radius:10px;background:rgba(220,38,38,0.18);border:1px solid rgba(248,113,113,0.45);color:#FECACA;font-size:12px;line-height:1.35"></div>
                     <button type="button" class="nv-pbtn nv-pbtn--add" id="nv-md-pay" style="width:100%;height:44px;font-size:14px">
                         Buy data bundle
                     </button>
@@ -399,21 +402,58 @@ html[data-theme="dark"] .nv-md-b__pop { color: #FDBA74; background: rgba(255, 13
         return m.ops.find((o) => o.name === opName) || m.ops[0];
     }
 
+    const walletSel = document.getElementById('nv-md-wallet');
+    const warnEl = document.getElementById('nv-md-warn');
+    const W = window.nvCustomerWallets;
+    const API = window.nvCustomerApi;
+
+    function syncWalletSelect(preferred) {
+        if (walletSel && W) W.syncSelect(walletSel, preferred || walletSel.value || W.defaultCode);
+    }
+    syncWalletSelect(W ? W.defaultCode : 'NGN');
+
     function syncSummary() {
         document.getElementById('nv-md-sum-phone').textContent = targetState.fullPhone || '-';
         document.getElementById('nv-md-sum-op').textContent = targetState.operator || '-';
+        const walCode = walletSel ? walletSel.value : (W ? W.defaultCode : 'NGN');
+        const wObj = W ? W.get(walCode) : null;
+        const availFmt = (W && wObj) ? W.fmtNative(wObj.amount, walCode) : fmtLocal(0);
+        document.getElementById('nv-md-sum-bal').textContent = availFmt;
         if (!curPlan) {
             document.getElementById('nv-md-sum-total').textContent = fmtLocal(0);
+            document.getElementById('nv-md-sum-debit').textContent = '-';
             document.getElementById('nv-md-sum-plan').textContent = '-';
-            if (payBtn) payBtn.disabled = true;
+            if (warnEl) warnEl.hidden = true;
+            if (payBtn) { payBtn.disabled = true; payBtn.style.opacity = '0.55'; }
             return;
         }
-        if (payBtn) payBtn.disabled = false;
-        document.getElementById('nv-md-sum-total').textContent = fmtLocal(curPlan.usd);
+        const debitNative = W ? W.nativeFromUsd(curPlan.usd, walCode) : curPlan.usd;
+        const debitFmt = W ? W.fmtNative(debitNative, walCode) : fmtLocal(curPlan.usd);
+        const affordable = W ? W.canAfford(curPlan.usd, walCode) : true;
+        document.getElementById('nv-md-sum-total').textContent = debitFmt;
+        document.getElementById('nv-md-sum-debit').textContent = debitFmt;
         const prefix = curPlan.tier ? `${curPlan.tier} · ` : '';
         const valTxt = curPlan.validity ? ` (${curPlan.validity})` : '';
         document.getElementById('nv-md-sum-plan').textContent = `${prefix}${curPlan.label}${valTxt}`;
+        if (warnEl) {
+            if (!affordable) {
+                warnEl.textContent = `Insufficient ${walCode} wallet balance. Need ${debitFmt}, available ${availFmt}.`;
+                warnEl.hidden = false;
+            } else {
+                warnEl.hidden = true;
+            }
+        }
+        if (payBtn) {
+            payBtn.disabled = !affordable;
+            payBtn.style.opacity = affordable ? '1' : '0.55';
+        }
     }
+
+    if (walletSel) walletSel.addEventListener('change', syncSummary);
+    window.addEventListener('nv:customer:wallets', () => {
+        syncWalletSelect();
+        syncSummary();
+    });
 
     function renderBundles(cc, opName) {
         if (!bundlesWrap) return;
@@ -543,18 +583,49 @@ html[data-theme="dark"] .nv-md-b__pop { color: #FDBA74; background: rgba(255, 13
     }
     syncSummary();
 
-    let bal = <?= json_encode($usdAvail) ?>;
-    document.getElementById('nv-md-pay').addEventListener('click', () => {
-        if (!targetState.phone) { showToast('Enter a phone number first'); return; }
-        if (!curPlan) { showToast('Choose a data bundle first'); return; }
-        if (curPlan.usd > bal) { showToast('Insufficient USD wallet balance'); return; }
-        bal -= curPlan.usd;
-        const balEl = document.getElementById('nv-md-bal');
-        if (balEl) balEl.textContent = '$' + bal.toFixed(2);
-        const saved = rt.saveIfChecked();
-        const savedMsg = saved ? ` & saved as "${saved.name}"` : '';
-        showToast(`Activated ${curPlan.label} for ${targetState.fullPhone}${savedMsg}`);
-    });
+    if (payBtn) {
+        payBtn.addEventListener('click', async () => {
+            if (!targetState.phone) { showToast('Enter a phone number first'); return; }
+            if (!curPlan) { showToast('Choose a data bundle first'); return; }
+            const walCode = walletSel ? walletSel.value : (W ? W.defaultCode : 'NGN');
+            if (W && !W.canAfford(curPlan.usd, walCode)) {
+                showToast(`Insufficient ${walCode} wallet balance`);
+                syncSummary();
+                return;
+            }
+            const debitNative = W ? W.nativeFromUsd(curPlan.usd, walCode) : curPlan.usd;
+            const debitFmt = W ? W.fmtNative(debitNative, walCode) : fmtLocal(curPlan.usd);
+            payBtn.disabled = true;
+            try {
+                if (API) {
+                    await API.dispatch('recharge.data', {
+                        country: targetState.cc,
+                        phone: targetState.fullPhone,
+                        operator: targetState.operator,
+                        sku: curPlan.sku,
+                        plan: curPlan.label,
+                        validity: curPlan.validity,
+                        amount_usd: curPlan.usd,
+                        wallet: walCode,
+                        amount_native: debitNative,
+                    });
+                }
+                if (W && !W.debitUsd(curPlan.usd, walCode)) {
+                    showToast(`Insufficient ${walCode} wallet balance`);
+                    syncSummary();
+                    return;
+                }
+                syncWalletSelect(walCode);
+                syncSummary();
+                const saved = rt.saveIfChecked();
+                const savedMsg = saved ? ` & saved as "${saved.name}"` : '';
+                showToast(`Activated ${curPlan.label} (${debitFmt} from ${walCode}) for ${targetState.fullPhone}${savedMsg}`);
+            } catch (err) {
+                showToast((err && err.message) || 'Data bundle purchase failed');
+                syncSummary();
+            }
+        });
+    }
 
     const hRows = Array.from(document.querySelectorAll('[data-md-hrow]'));
     const hQ = document.getElementById('nv-md-hq');

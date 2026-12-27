@@ -8,9 +8,10 @@ declare(strict_types=1);
  */
 
 $tabParam = $_GET['tab'] ?? 'wholesale';
-if ($activeSlug === 'pricing-rules') {
+$reqSlug = $requestedSlug ?? '';
+if ($reqSlug === 'pricing-rules') {
     $tabParam = 'rules';
-} elseif ($activeSlug === 'fees') {
+} elseif ($reqSlug === 'fees') {
     $tabParam = 'fees';
 }
 $activeTab = in_array($tabParam, ['wholesale', 'rules', 'fees'], true) ? $tabParam : 'wholesale';
@@ -22,7 +23,7 @@ $activeTab = in_array($tabParam, ['wholesale', 'rules', 'fees'], true) ? $tabPar
             Wholesale price list <span class="nv-tabs__badge"><?= count($nvMerchantCatalogue) ?></span>
         </button>
         <button type="button" class="nv-tabs__item<?= $activeTab === 'rules' ? ' is-active' : '' ?>" data-mpr-tab="rules" role="tab" aria-selected="<?= $activeTab === 'rules' ? 'true' : 'false' ?>">
-            Customer markup rules <span class="nv-tabs__badge"><?= count($nvMerchantPricingRules) ?></span>
+            Customer markup rules <span class="nv-tabs__badge" id="nv-mpr-rules-badge"><?= count($nvMerchantPricingRules) ?></span>
         </button>
         <button type="button" class="nv-tabs__item<?= $activeTab === 'fees' ? ' is-active' : '' ?>" data-mpr-tab="fees" role="tab" aria-selected="<?= $activeTab === 'fees' ? 'true' : 'false' ?>">
             Plan &amp; fee schedule
@@ -96,7 +97,7 @@ $activeTab = in_array($tabParam, ['wholesale', 'rules', 'fees'], true) ? $tabPar
         </div>
 
         <div class="nv-table-wrap">
-            <table class="nv-table nv-table--cards">
+            <table class="nv-table nv-table--cards" id="nv-mpr-rtable">
                 <thead>
                     <tr>
                         <th>Rule name</th>
@@ -106,13 +107,17 @@ $activeTab = in_array($tabParam, ['wholesale', 'rules', 'fees'], true) ? $tabPar
                         <th class="is-num">Markup</th>
                         <th class="is-num">Min order</th>
                         <th>Status</th>
+                        <th class="is-num">Action</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody id="nv-mpr-rules-body">
                     <?php foreach ($nvMerchantPricingRules as $r):
-                        $rCls = $r['status'] === 'Active' ? 'is-good' : 'is-warn';
+                        $isActive = $r['status'] === 'Active';
+                        $rCls = $isActive ? 'is-good' : 'is-warn';
                     ?>
-                        <tr>
+                        <tr data-rule-id="<?= htmlspecialchars($r['id'], ENT_QUOTES, 'UTF-8') ?>"
+                            data-rule-name="<?= htmlspecialchars($r['name'], ENT_QUOTES, 'UTF-8') ?>"
+                            data-rule-status="<?= htmlspecialchars($r['status'], ENT_QUOTES, 'UTF-8') ?>">
                             <td data-label="Rule">
                                 <strong><?= htmlspecialchars($r['name'], ENT_QUOTES, 'UTF-8') ?></strong>
                                 <div class="nv-muted" style="font-size:12px"><?= htmlspecialchars($r['id'], ENT_QUOTES, 'UTF-8') ?></div>
@@ -122,7 +127,10 @@ $activeTab = in_array($tabParam, ['wholesale', 'rules', 'fees'], true) ? $tabPar
                             <td data-label="Type"><?= htmlspecialchars($r['type'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td data-label="Markup" class="is-num"><strong style="color:#0A8F5E"><?= htmlspecialchars($r['value'], ENT_QUOTES, 'UTF-8') ?></strong></td>
                             <td data-label="Min order" class="is-num"><?= htmlspecialchars($r['min_order'], ENT_QUOTES, 'UTF-8') ?></td>
-                            <td data-label="Status"><span class="nv-pill <?= $rCls ?>"><?= htmlspecialchars($r['status'], ENT_QUOTES, 'UTF-8') ?></span></td>
+                            <td data-label="Status"><span class="nv-pill nv-mpr-spill <?= $rCls ?>"><?= htmlspecialchars($r['status'], ENT_QUOTES, 'UTF-8') ?></span></td>
+                            <td data-label="Action" class="is-num">
+                                <button type="button" class="nv-btn-ghost nv-mpr-toggle" style="height:30px;padding:0 12px;font-size:12px"><?= $isActive ? 'Pause' : 'Activate' ?></button>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
@@ -163,6 +171,69 @@ $activeTab = in_array($tabParam, ['wholesale', 'rules', 'fees'], true) ? $tabPar
             </table>
         </div>
     </section>
+</div>
+
+<!-- New Markup Rule Modal -->
+<div class="nv-modal" id="nv-mpr-rule-modal" hidden>
+    <div class="nv-modal__backdrop" data-mpr-rclose></div>
+    <div class="nv-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="nv-mpr-rtitle" style="max-width:500px">
+        <button type="button" class="nv-modal__close" aria-label="Close markup rule modal" data-mpr-rclose>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+
+        <span class="nv-modal__cat">Pricing rules</span>
+        <h3 class="nv-modal__title" id="nv-mpr-rtitle">New customer markup rule</h3>
+
+        <form id="nv-mpr-rule-form" style="margin-top:14px;display:flex;flex-direction:column;gap:12px">
+            <div>
+                <label class="nv-field__label" for="nv-mpr-rname">Rule name</label>
+                <input type="text" id="nv-mpr-rname" class="nv-input" placeholder="e.g. Reseller Weekend Gift Card Tier" required>
+            </div>
+            <div class="nv-fgrid-2">
+                <div>
+                    <label class="nv-field__label" for="nv-mpr-rcat">Category</label>
+                    <select id="nv-mpr-rcat" class="nv-input">
+                        <option value="Gift cards">Gift cards</option>
+                        <option value="Airtime &amp; Data">Airtime &amp; Data</option>
+                        <option value="Travel eSIMs">Travel eSIMs</option>
+                        <option value="Gaming">Gaming</option>
+                        <option value="Software &amp; cloud">Software &amp; cloud</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="nv-field__label" for="nv-mpr-rchan">Channel</label>
+                    <select id="nv-mpr-rchan" class="nv-input">
+                        <option value="All channels">All channels</option>
+                        <option value="API">API</option>
+                        <option value="Portal">Portal</option>
+                        <option value="Payment Link">Payment Link</option>
+                    </select>
+                </div>
+            </div>
+            <div class="nv-fgrid-2">
+                <div>
+                    <label class="nv-field__label" for="nv-mpr-rpct">Markup (%)</label>
+                    <input type="number" id="nv-mpr-rpct" class="nv-input" min="0" max="100" step="0.1" value="5.0" required>
+                </div>
+                <div>
+                    <label class="nv-field__label" for="nv-mpr-rmin">Min order (USD)</label>
+                    <input type="number" id="nv-mpr-rmin" class="nv-input" min="0" step="0.01" value="25.00" required>
+                </div>
+            </div>
+            <div>
+                <label class="nv-field__label" for="nv-mpr-rstatus">Initial status</label>
+                <select id="nv-mpr-rstatus" class="nv-input">
+                    <option value="Active">Active</option>
+                    <option value="Paused">Paused</option>
+                </select>
+            </div>
+            <div id="nv-mpr-rerr" hidden style="font-size:12px;font-weight:600;color:#DC2626"></div>
+            <div class="nv-modal__foot" style="justify-content:flex-end;gap:8px;margin-top:4px">
+                <button type="button" class="nv-btn-ghost" data-mpr-rclose>Cancel</button>
+                <button type="submit" class="nv-pbtn nv-pbtn--add" style="height:40px;padding:0 18px">Save rule</button>
+            </div>
+        </form>
+    </div>
 </div>
 
 <script>
@@ -211,11 +282,135 @@ $activeTab = in_array($tabParam, ['wholesale', 'rules', 'fees'], true) ? $tabPar
     }
 
     const addRuleBtn = document.getElementById('nv-mpr-addrule');
+    const ruleModal  = document.getElementById('nv-mpr-rule-modal');
+    const ruleForm   = document.getElementById('nv-mpr-rule-form');
+    const ruleErr    = document.getElementById('nv-mpr-rerr');
+    const rulesBody  = document.getElementById('nv-mpr-rules-body');
+    const rulesBadge = document.getElementById('nv-mpr-rules-badge');
+
+    let seqRule = 100 + (rulesBody ? rulesBody.querySelectorAll('tr').length : 0) + 1;
+
+    function esc(str) {
+        return String(str ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function openRuleModal() {
+        if (!ruleModal) return;
+        ruleErr.hidden = true;
+        ruleErr.textContent = '';
+        ruleModal.hidden = false;
+        setTimeout(() => document.getElementById('nv-mpr-rname')?.focus(), 40);
+    }
+    function closeRuleModal() {
+        if (ruleModal) ruleModal.hidden = true;
+    }
+
     if (addRuleBtn) {
-        addRuleBtn.addEventListener('click', () => {
-            if (typeof window.nvToast === 'function') {
-                window.nvToast('Markup rule draft opened. Save rules in Production Settings.');
+        addRuleBtn.addEventListener('click', openRuleModal);
+    }
+    document.querySelectorAll('[data-mpr-rclose]').forEach((el) => {
+        el.addEventListener('click', closeRuleModal);
+    });
+
+    if (ruleForm && rulesBody) {
+        ruleForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = (document.getElementById('nv-mpr-rname').value || '').trim();
+            const category = document.getElementById('nv-mpr-rcat').value;
+            const channel = document.getElementById('nv-mpr-rchan').value;
+            const pct = parseFloat(document.getElementById('nv-mpr-rpct').value);
+            const minUsd = parseFloat(document.getElementById('nv-mpr-rmin').value);
+            const status = document.getElementById('nv-mpr-rstatus').value === 'Paused' ? 'Paused' : 'Active';
+
+            if (!name) {
+                ruleErr.textContent = 'Please enter a descriptive rule name.';
+                ruleErr.hidden = false;
+                return;
             }
+            if (Number.isNaN(pct) || pct < 0 || pct > 100) {
+                ruleErr.textContent = 'Markup percentage must be between 0 and 100.';
+                ruleErr.hidden = false;
+                return;
+            }
+            if (Number.isNaN(minUsd) || minUsd < 0) {
+                ruleErr.textContent = 'Minimum order USD must be 0 or greater.';
+                ruleErr.hidden = false;
+                return;
+            }
+
+            const id = 'RUL-' + (seqRule++);
+            const valueStr = '+' + pct.toFixed(1) + '%';
+            const minOrderStr = '$' + minUsd.toFixed(2);
+            const isActive = status === 'Active';
+
+            const tr = document.createElement('tr');
+            tr.dataset.ruleId = id;
+            tr.dataset.ruleName = name;
+            tr.dataset.ruleStatus = status;
+            tr.innerHTML = `
+                <td data-label="Rule">
+                    <strong>${esc(name)}</strong>
+                    <div class="nv-muted" style="font-size:12px">${esc(id)}</div>
+                </td>
+                <td data-label="Category">${esc(category)}</td>
+                <td data-label="Channel"><span class="nv-muted">${esc(channel)}</span></td>
+                <td data-label="Type">Percentage markup</td>
+                <td data-label="Markup" class="is-num"><strong style="color:#0A8F5E">${esc(valueStr)}</strong></td>
+                <td data-label="Min order" class="is-num">${esc(minOrderStr)}</td>
+                <td data-label="Status"><span class="nv-pill nv-mpr-spill ${isActive ? 'is-good' : 'is-warn'}">${esc(status)}</span></td>
+                <td data-label="Action" class="is-num">
+                    <button type="button" class="nv-btn-ghost nv-mpr-toggle" style="height:30px;padding:0 12px;font-size:12px">${isActive ? 'Pause' : 'Activate'}</button>
+                </td>`;
+            rulesBody.prepend(tr);
+            if (rulesBadge) {
+                rulesBadge.textContent = String(rulesBody.querySelectorAll('tr').length);
+            }
+
+            window.nvMerchantApi?.dispatch('pricing.save_rule', {
+                id,
+                name,
+                category,
+                channel,
+                type: 'Percentage markup',
+                markup_pct: Number(pct.toFixed(1)),
+                min_order_usd: Number(minUsd.toFixed(2)),
+                status,
+            });
+
+            ruleForm.reset();
+            document.getElementById('nv-mpr-rpct').value = '5.0';
+            document.getElementById('nv-mpr-rmin').value = '25.00';
+            closeRuleModal();
+            window.nvToast?.(`Markup rule ${id} (${name}) saved.`, 'good');
+        });
+    }
+
+    if (rulesBody) {
+        rulesBody.addEventListener('click', (e) => {
+            const btn = e.target.closest('.nv-mpr-toggle');
+            if (!btn) return;
+            const tr = btn.closest('tr');
+            if (!tr) return;
+            const id = tr.dataset.ruleId || '';
+            const name = tr.dataset.ruleName || id;
+            const curStatus = tr.dataset.ruleStatus || 'Active';
+            const nextStatus = curStatus === 'Active' ? 'Paused' : 'Active';
+            const isActive = nextStatus === 'Active';
+
+            tr.dataset.ruleStatus = nextStatus;
+            const pill = tr.querySelector('.nv-mpr-spill');
+            if (pill) {
+                pill.textContent = nextStatus;
+                pill.className = 'nv-pill nv-mpr-spill ' + (isActive ? 'is-good' : 'is-warn');
+            }
+            btn.textContent = isActive ? 'Pause' : 'Activate';
+
+            window.nvMerchantApi?.dispatch('pricing.toggle_rule', {
+                id,
+                name,
+                status: nextStatus,
+            });
+            window.nvToast?.(`Rule ${id} is now ${nextStatus}.`, isActive ? 'good' : 'warn');
         });
     }
 })();

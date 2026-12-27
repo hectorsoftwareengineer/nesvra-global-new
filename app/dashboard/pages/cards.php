@@ -518,7 +518,7 @@ html[data-theme="dark"] .nv-vc-card.is-selected {
             <div class="nv-vc-slider-wrap">
                 <div class="nv-vc-slider-head">
                     <span>Monthly spending limit</span>
-                    <b id="nv-vc-limit-out">$500.00</b>
+                    <b id="nv-vc-limit-out"><?= nv_fmt_usd(500.0) ?></b>
                 </div>
                 <input
                     type="range"
@@ -531,9 +531,9 @@ html[data-theme="dark"] .nv-vc-card.is-selected {
                     aria-label="Monthly spending limit in USD"
                 >
                 <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--nv-muted);margin-top:4px">
-                    <span>$100</span>
+                    <span><?= nv_fmt_usd(100.0) ?></span>
                     <span id="nv-vc-limit-local"><?= $isConverted ? '≈ ' . nv_fmt_local(500) : 'USD base limit' ?></span>
-                    <span>$2,000</span>
+                    <span><?= nv_fmt_usd(2000.0) ?></span>
                 </div>
             </div>
 
@@ -767,6 +767,7 @@ html[data-theme="dark"] .nv-vc-card.is-selected {
             revealed[cur.id] = !revealed[cur.id];
             clearTimeout(hideTimers[cur.id]);
             if (revealed[cur.id]) {
+                window.nvCustomerApi?.dispatch('wallet.card_action', { action: 'reveal', card_id: cur.id });
                 showToast('Card details revealed. Auto-hiding in 20 seconds.');
                 hideTimers[cur.id] = setTimeout(() => {
                     revealed[cur.id] = false;
@@ -783,6 +784,7 @@ html[data-theme="dark"] .nv-vc-card.is-selected {
             if (!cur) return;
             cur.frozen = !cur.frozen;
             renderCards();
+            window.nvCustomerApi?.dispatch('wallet.card_action', { action: cur.frozen ? 'freeze' : 'unfreeze', card_id: cur.id });
             showToast(cur.frozen
                 ? `${cur.name} is now frozen. New payments will be declined.`
                 : `${cur.name} has been unfrozen and is active again.`);
@@ -826,6 +828,14 @@ html[data-theme="dark"] .nv-vc-card.is-selected {
             if (contactEl) cur.contactless = contactEl.checked;
             if (sliderEl) cur.limit = Number(sliderEl.value);
             renderCards();
+            window.nvCustomerApi?.dispatch('wallet.card_action', {
+                action: 'update_controls',
+                card_id: cur.id,
+                online: cur.online,
+                intl: cur.intl,
+                contactless: cur.contactless,
+                limit_usd: cur.limit,
+            });
             showToast(`Controls saved for ${cur.name}.`);
         });
     }

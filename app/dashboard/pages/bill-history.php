@@ -9,7 +9,34 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/partials/bills-data.php';
 require dirname(__DIR__) . '/partials/receipt-modal.php';
 
-$sampleSeedTotal = array_sum(array_map(static fn($r) => (float) $r['usd'] + (float) $r['fee'], $nvBillHistorySeed));
+// Align canonical ORD-8401 / IKEDC bill record with customer-data.php
+$canonicalBillOrd = [
+    'id'           => 'ORD-8401',
+    'ref'          => 'TXN-989210',
+    'date'         => 'Nov 18, 2026',
+    'cc'           => 'NG',
+    'cat'          => 'electricity',
+    'providerName' => 'IKEDC Prepaid (Ikeja Electric)',
+    'account'      => '0419-8820-11',
+    'detail'       => 'Prepaid Power Top-up',
+    'token'        => '',
+    'usd'          => 30.00,
+    'fee'          => 0.00,
+    'method'       => 'NGN Wallet',
+    'status'       => 'Pending',
+];
+$nvBillHistoryAligned = $nvBillHistorySeed;
+$hasOrd8401 = false;
+foreach ($nvBillHistoryAligned as $bhRow) {
+    if (($bhRow['id'] ?? '') === 'ORD-8401') {
+        $hasOrd8401 = true;
+        break;
+    }
+}
+if (!$hasOrd8401) {
+    array_splice($nvBillHistoryAligned, 1, 0, [$canonicalBillOrd]);
+}
+$sampleSeedTotal = array_sum(array_map(static fn($r) => (float) $r['usd'] + (float) $r['fee'], $nvBillHistoryAligned));
 ?>
 <style>
 .nv-bh-prov {
@@ -116,7 +143,7 @@ $sampleSeedTotal = array_sum(array_map(static fn($r) => (float) $r['usd'] + (flo
 		</div>
 
 		<div class="nv-tablefoot" id="nv-bh-foot">
-			<span id="nv-bh-info">Total: <?= nv_fmt_local($sampleSeedTotal) ?> (<?= nv_fmt_usd($sampleSeedTotal) ?>)</span>
+			<span id="nv-bh-info">Total: <?= nv_fmt_local($sampleSeedTotal) ?></span>
 		</div>
 	</section>
 </div>
@@ -129,23 +156,28 @@ $sampleSeedTotal = array_sum(array_map(static fn($r) => (float) $r['usd'] + (flo
 	const COUNTRIES  = <?= json_encode($nvBillCountries) ?>;
 	const CATEGORIES = <?= json_encode($nvBillCategories) ?>;
 	const PROVIDERS  = <?= json_encode($nvBillProviders) ?>;
-	const SEED       = <?= json_encode($nvBillHistorySeed) ?>;
+	const SEED       = <?= json_encode($nvBillHistoryAligned) ?>;
 	const STORE_KEY  = 'nv_bill_history_v1';
 
 	const rate = <?= json_encode((float) ($nvCurMeta['rate'] ?? 1)) ?>;
 	const sym  = <?= json_encode((string) ($nvCurMeta['symbol'] ?? '$')) ?>;
 	const dec  = <?= json_encode((int) ($nvCurMeta['decimals'] ?? 2)) ?>;
-	const activeCur = <?= json_encode((string) $nvActiveCur) ?>;
 
-	const fmtLocal = (usd) => sym + (usd * rate).toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec });
-	const fmtUsd   = (usd) => '$' + Number(usd || 0).toFixed(2);
+	const fmtLocal = (usd) => sym + (Number(usd || 0) * rate).toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec });
 
 	function loadHistory() {
 		try {
 			const raw = localStorage.getItem(STORE_KEY);
 			if (raw) {
 				const parsed = JSON.parse(raw);
-				if (Array.isArray(parsed) && parsed.length) return parsed;
+				if (Array.isArray(parsed) && parsed.length) {
+					const hasCanonical = parsed.some((r) => r && r.id === 'ORD-8401');
+					if (!hasCanonical) {
+						const seedCanonical = SEED.find((r) => r.id === 'ORD-8401');
+						if (seedCanonical) return [seedCanonical, ...parsed];
+					}
+					return parsed;
+				}
 			}
 		} catch (e) {}
 		return SEED.slice();
@@ -221,7 +253,7 @@ $sampleSeedTotal = array_sum(array_map(static fn($r) => (float) $r['usd'] + (flo
 				ref: r.ref,
 				item: `${r.providerName} · ${r.detail || 'Bill Payment'} (${r.account})`,
 				date: r.date,
-				method: activeCur === 'USD' ? 'USD Wallet' : `USD Wallet (${activeCur})`,
+				method: r.method || (r.wallet ? `${r.wallet} Wallet` : 'NGN Wallet'),
 				localSub: fmtLocal(amt),
 				localFee: fmtLocal(fee),
 				localTotal: fmtLocal(total)
@@ -247,7 +279,6 @@ $sampleSeedTotal = array_sum(array_map(static fn($r) => (float) $r['usd'] + (flo
 				<td><span class="nv-pill ${statusCls(r.status)}">${r.status}</span></td>
 				<td class="is-right">
 					<b>${fmtLocal(total)}</b>
-					<div style="font-size:11.5px;color:var(--nv-muted);font-family:var(--nv-mono)">${fmtUsd(total)}</div>
 				</td>
 				<td class="is-right">
 					<div class="nv-sn-actions">
@@ -280,7 +311,7 @@ $sampleSeedTotal = array_sum(array_map(static fn($r) => (float) $r['usd'] + (flo
 		emptyEl.hidden = has;
 		footEl.style.display = has ? '' : 'none';
 		const shownTotal = filtered.reduce((sum, r) => sum + (Number(r.usd) || 0) + (Number(r.fee) || 0), 0);
-		infoEl.innerHTML = `Showing <b>${filtered.length}</b> of <b>${list.length}</b> bill payments &middot; Total <b>${fmtLocal(shownTotal)}</b> (${fmtUsd(shownTotal)})`;
+		infoEl.innerHTML = `Showing <b>${filtered.length}</b> of <b>${list.length}</b> bill payments &middot; Total <b>${fmtLocal(shownTotal)}</b>`;
 	}
 
 	qInput.addEventListener('input', renderTable);

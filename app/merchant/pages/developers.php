@@ -31,13 +31,13 @@ $initEnv = (isset($_GET['env']) && strtolower((string) $_GET['env']) === 'sandbo
             Overview
         </button>
         <button type="button" class="nv-tabs__item<?= $activeTab === 'apps' ? ' is-active' : '' ?>" data-mdev-tab="apps" role="tab" aria-selected="<?= $activeTab === 'apps' ? 'true' : 'false' ?>">
-            Applications <span class="nv-tabs__badge"><?= count($nvMerchantApiApps) ?></span>
+            Applications <span class="nv-tabs__badge" id="nv-mdev-appcnt"><?= count($nvMerchantApiApps) ?></span>
         </button>
         <button type="button" class="nv-tabs__item<?= $activeTab === 'keys' ? ' is-active' : '' ?>" data-mdev-tab="keys" role="tab" aria-selected="<?= $activeTab === 'keys' ? 'true' : 'false' ?>">
-            API keys <span class="nv-tabs__badge"><?= count($nvMerchantApiKeys) ?></span>
+            API keys <span class="nv-tabs__badge" id="nv-mdev-keycnt"><?= count($nvMerchantApiKeys) ?></span>
         </button>
         <button type="button" class="nv-tabs__item<?= $activeTab === 'allowlist' ? ' is-active' : '' ?>" data-mdev-tab="allowlist" role="tab" aria-selected="<?= $activeTab === 'allowlist' ? 'true' : 'false' ?>">
-            IP allowlist <span class="nv-tabs__badge"><?= count($nvMerchantIpAllowlist) ?></span>
+            IP allowlist <span class="nv-tabs__badge" id="nv-mdev-ipcnt"><?= count($nvMerchantIpAllowlist) ?></span>
         </button>
         <span class="nv-tabs__line" aria-hidden="true"></span>
     </nav>
@@ -216,12 +216,12 @@ $initEnv = (isset($_GET['env']) && strtolower((string) $_GET['env']) === 'sandbo
                 </thead>
                 <tbody>
                     <?php foreach ($nvMerchantIpAllowlist as $ip): ?>
-                        <tr data-env="<?= htmlspecialchars($ip['env'], ENT_QUOTES, 'UTF-8') ?>">
+                        <tr data-env="<?= htmlspecialchars($ip['env'], ENT_QUOTES, 'UTF-8') ?>" data-id="<?= htmlspecialchars($ip['id'], ENT_QUOTES, 'UTF-8') ?>">
                             <td data-label="CIDR"><code><strong><?= htmlspecialchars($ip['cidr'], ENT_QUOTES, 'UTF-8') ?></strong></code></td>
                             <td data-label="Label"><?= htmlspecialchars($ip['label'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td data-label="Environment"><span class="nv-pill <?= $ip['env'] === 'Live' ? 'is-good' : 'is-info' ?>"><?= htmlspecialchars($ip['env'], ENT_QUOTES, 'UTF-8') ?></span></td>
                             <td data-label="Added"><span class="nv-muted"><?= htmlspecialchars($ip['added'], ENT_QUOTES, 'UTF-8') ?></span></td>
-                            <td data-label="Action" class="is-num"><button type="button" class="nv-btn-ghost nv-mdev-rmip" style="height:30px;padding:0 10px;font-size:12px">Remove</button></td>
+                            <td data-label="Action" class="is-num"><button type="button" class="nv-btn-ghost nv-mdev-rmip" data-id="<?= htmlspecialchars($ip['id'], ENT_QUOTES, 'UTF-8') ?>" data-cidr="<?= htmlspecialchars($ip['cidr'], ENT_QUOTES, 'UTF-8') ?>" style="height:30px;padding:0 10px;font-size:12px">Remove</button></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
@@ -265,8 +265,8 @@ $initEnv = (isset($_GET['env']) && strtolower((string) $_GET['env']) === 'sandbo
         <span class="nv-modal__cat">New integration</span>
         <h3 class="nv-modal__title">Create API application</h3>
         <form id="nv-mdev-aform" style="margin-top:14px;display:flex;flex-direction:column;gap:12px">
-            <div><label class="nv-field__label">Application name</label><input type="text" class="nv-input" placeholder="e.g. Mobile Reseller App" required></div>
-            <div><label class="nv-field__label">Scopes</label><input type="text" class="nv-input" value="orders:write, wallets:read" required></div>
+            <div><label class="nv-field__label" for="nv-mdev-aname">Application name</label><input type="text" id="nv-mdev-aname" class="nv-input" placeholder="e.g. Mobile Reseller App" required></div>
+            <div><label class="nv-field__label" for="nv-mdev-ascopes">Scopes</label><input type="text" id="nv-mdev-ascopes" class="nv-input" value="orders:write, wallets:read" required></div>
             <div style="display:flex;justify-content:flex-end;gap:10px"><button type="button" class="nv-btn-ghost" data-mdev-close>Cancel</button><button type="submit" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Create app</button></div>
         </form>
     </div>
@@ -279,8 +279,8 @@ $initEnv = (isset($_GET['env']) && strtolower((string) $_GET['env']) === 'sandbo
         <span class="nv-modal__cat">Access control</span>
         <h3 class="nv-modal__title">Add IP / CIDR rule</h3>
         <form id="nv-mdev-ipform" style="margin-top:14px;display:flex;flex-direction:column;gap:12px">
-            <div><label class="nv-field__label">IP or CIDR block</label><input type="text" class="nv-input" placeholder="203.0.113.10/32" required></div>
-            <div><label class="nv-field__label">Description</label><input type="text" class="nv-input" placeholder="Production VPC NAT" required></div>
+            <div><label class="nv-field__label" for="nv-mdev-ipcidr">IP or CIDR block</label><input type="text" id="nv-mdev-ipcidr" class="nv-input" placeholder="203.0.113.10/32" required></div>
+            <div><label class="nv-field__label" for="nv-mdev-iplabel">Description</label><input type="text" id="nv-mdev-iplabel" class="nv-input" placeholder="Production VPC NAT" required></div>
             <div style="display:flex;justify-content:flex-end;gap:10px"><button type="button" class="nv-btn-ghost" data-mdev-close>Cancel</button><button type="submit" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Add rule</button></div>
         </form>
     </div>
@@ -334,37 +334,107 @@ $initEnv = (isset($_GET['env']) && strtolower((string) $_GET['env']) === 'sandbo
     });
     applyEnv();
 
+    const appBody = document.querySelector('#nv-mdev-apptable tbody');
+    const keyBody = document.querySelector('#nv-mdev-keytable tbody');
+    const ipBody = document.querySelector('#nv-mdev-iptable tbody');
+    const appCnt = document.getElementById('nv-mdev-appcnt');
+    const keyCnt = document.getElementById('nv-mdev-keycnt');
+    const ipCnt = document.getElementById('nv-mdev-ipcnt');
+
+    function esc(v) {
+        return String(v == null ? '' : v)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function syncCounts() {
+        if (appCnt && appBody) appCnt.textContent = String(appBody.querySelectorAll('tr').length);
+        if (keyCnt && keyBody) keyCnt.textContent = String(keyBody.querySelectorAll('tr').length);
+        if (ipCnt && ipBody) ipCnt.textContent = String(ipBody.querySelectorAll('tr').length);
+    }
+
     document.getElementById('nv-mdev-copycurl').addEventListener('click', () => {
         navigator.clipboard?.writeText(document.getElementById('nv-mdev-curl').textContent).catch(() => {});
         window.nvToast?.('cURL snippet copied.');
     });
 
-    document.querySelectorAll('.nv-mdev-rotate').forEach((b) => b.addEventListener('click', () => window.nvToast?.(`Key ${b.dataset.id} queued for zero-downtime rotation.`)));
-    document.querySelectorAll('.nv-mdev-revoke').forEach((b) => b.addEventListener('click', () => {
-        const tr = b.closest('tr');
-        const pill = tr.querySelector('.nv-mdev-kpill');
-        pill.textContent = 'Revoked'; pill.className = 'nv-pill is-bad nv-mdev-kpill';
-        b.parentElement.innerHTML = '<span class="nv-muted" style="font-size:12px">Revoked</span>';
-        window.nvToast?.(`Key ${b.dataset.id} revoked.`);
-    }));
-    document.querySelectorAll('.nv-mdev-rmip').forEach((b) => b.addEventListener('click', () => {
-        b.closest('tr').remove(); window.nvToast?.('IP rule removed.');
-    }));
+    keyBody?.addEventListener('click', (e) => {
+        const rotBtn = e.target.closest('.nv-mdev-rotate');
+        if (rotBtn) {
+            const id = rotBtn.dataset.id || '';
+            window.nvMerchantApi?.dispatch('developers.rotate_key', { id, env: curEnv });
+            window.nvToast?.(`Key ${id} queued for zero-downtime rotation.`);
+            return;
+        }
+        const revBtn = e.target.closest('.nv-mdev-revoke');
+        if (revBtn) {
+            const id = revBtn.dataset.id || '';
+            const tr = revBtn.closest('tr');
+            const pill = tr.querySelector('.nv-mdev-kpill');
+            pill.textContent = 'Revoked'; pill.className = 'nv-pill is-bad nv-mdev-kpill';
+            revBtn.parentElement.innerHTML = '<span class="nv-muted" style="font-size:12px">Revoked</span>';
+            window.nvMerchantApi?.dispatch('developers.revoke_key', { id, env: curEnv });
+            window.nvToast?.(`Key ${id} revoked.`);
+        }
+    });
+
+    ipBody?.addEventListener('click', (e) => {
+        const rmBtn = e.target.closest('.nv-mdev-rmip');
+        if (!rmBtn) return;
+        const tr = rmBtn.closest('tr');
+        const id = rmBtn.dataset.id || (tr && tr.dataset.id) || '';
+        const cidr = rmBtn.dataset.cidr || '';
+        tr?.remove();
+        syncCounts();
+        window.nvMerchantApi?.dispatch('developers.remove_ip', { id, cidr, env: curEnv });
+        window.nvToast?.('IP rule removed.');
+    });
 
     // Modals
     document.querySelectorAll('[data-mdev-close]').forEach((el) => el.addEventListener('click', () => {
         document.querySelectorAll('#nv-mdev-kmodal, #nv-mdev-amodal, #nv-mdev-ipmodal').forEach((m) => { m.hidden = true; });
     }));
     document.getElementById('nv-mdev-addkey').addEventListener('click', () => {
+        document.getElementById('nv-mdev-klabel').value = '';
         document.getElementById('nv-mdev-kresult').hidden = true;
         document.getElementById('nv-mdev-kmodal').hidden = false;
     });
     document.getElementById('nv-mdev-kform').addEventListener('submit', (e) => {
         e.preventDefault();
+        const label = document.getElementById('nv-mdev-klabel').value.trim();
+        if (!label) return;
         const pref = curEnv === 'Live' ? 'nv_live_' : 'nv_test_';
         const secret = pref + Math.random().toString(16).slice(2, 10) + Math.random().toString(16).slice(2, 10);
+        const masked = pref + secret.slice(pref.length, pref.length + 4) + '...' + secret.slice(-4);
+        const id = 'KEY-' + (800 + (keyBody ? keyBody.querySelectorAll('tr').length : 0) + 1);
+        const envApp = Array.from(appBody ? appBody.querySelectorAll('tr') : []).find((r) => r.dataset.env === curEnv);
+        const appName = envApp ? (envApp.querySelector('strong')?.textContent || 'Workspace App') : 'Workspace App';
+        const envCls = curEnv === 'Live' ? 'is-good' : 'is-info';
+
+        if (keyBody) {
+            const tr = document.createElement('tr');
+            tr.dataset.env = curEnv;
+            tr.innerHTML = `<td data-label="Key"><strong>${esc(label)}</strong><div><code style="font-size:11.5px">${esc(masked)}</code></div></td>`
+                + `<td data-label="Environment"><span class="nv-pill ${envCls}">${esc(curEnv)}</span></td>`
+                + `<td data-label="Application"><span class="nv-muted">${esc(appName)}</span></td>`
+                + `<td data-label="Last used"><span class="nv-muted">Just now</span></td>`
+                + `<td data-label="Rotation"><span class="nv-muted">${curEnv === 'Live' ? '90 days' : 'Never'}</span></td>`
+                + `<td data-label="Status"><span class="nv-pill is-good nv-mdev-kpill">Active</span></td>`
+                + `<td data-label="Actions" class="is-num"><div style="display:inline-flex;gap:6px;justify-content:flex-end">`
+                + `<button type="button" class="nv-btn-ghost nv-mdev-rotate" data-id="${esc(id)}" style="height:30px;padding:0 10px;font-size:12px">Rotate</button>`
+                + `<button type="button" class="nv-btn-ghost nv-mdev-revoke" data-id="${esc(id)}" style="height:30px;padding:0 10px;font-size:12px">Revoke</button>`
+                + `</div></td>`;
+            keyBody.prepend(tr);
+            syncCounts();
+            applyEnv();
+        }
+
         document.getElementById('nv-mdev-kval').textContent = secret;
         document.getElementById('nv-mdev-kresult').hidden = false;
+        window.nvMerchantApi?.dispatch('developers.generate_key', { id, label, env: curEnv, app: appName, prefix: masked });
         window.nvToast?.('API key generated. Copy it before closing.');
     });
     document.getElementById('nv-mdev-kcopy').addEventListener('click', () => {
@@ -372,8 +442,56 @@ $initEnv = (isset($_GET['env']) && strtolower((string) $_GET['env']) === 'sandbo
         window.nvToast?.('Secret key copied.');
     });
     document.getElementById('nv-mdev-addapp').addEventListener('click', () => { document.getElementById('nv-mdev-amodal').hidden = false; });
-    document.getElementById('nv-mdev-aform').addEventListener('submit', (e) => { e.preventDefault(); document.getElementById('nv-mdev-amodal').hidden = true; window.nvToast?.('Application created.'); });
+    document.getElementById('nv-mdev-aform').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('nv-mdev-aname').value.trim();
+        const scopes = document.getElementById('nv-mdev-ascopes').value.trim();
+        if (!name || !scopes) return;
+        const id = 'APP-' + (300 + (appBody ? appBody.querySelectorAll('tr').length : 0) + 1);
+        const envCls = curEnv === 'Live' ? 'is-good' : 'is-info';
+        if (appBody) {
+            const tr = document.createElement('tr');
+            tr.dataset.env = curEnv;
+            tr.innerHTML = `<td data-label="Application"><strong>${esc(name)}</strong><div class="nv-muted" style="font-size:12px">${esc(id)}</div></td>`
+                + `<td data-label="Environment"><span class="nv-pill ${envCls}">${esc(curEnv)}</span></td>`
+                + `<td data-label="Scopes"><code style="font-size:11.5px">${esc(scopes)}</code></td>`
+                + `<td data-label="Requests" class="is-num">0</td>`
+                + `<td data-label="Status"><span class="nv-pill is-good">Active</span></td>`;
+            appBody.prepend(tr);
+            syncCounts();
+            applyEnv();
+        }
+        e.target.reset();
+        document.getElementById('nv-mdev-ascopes').value = 'orders:write, wallets:read';
+        document.getElementById('nv-mdev-amodal').hidden = true;
+        window.nvMerchantApi?.dispatch('developers.create_app', { id, name, env: curEnv, scopes });
+        window.nvToast?.('Application created.');
+    });
     document.getElementById('nv-mdev-addip').addEventListener('click', () => { document.getElementById('nv-mdev-ipmodal').hidden = false; });
-    document.getElementById('nv-mdev-ipform').addEventListener('submit', (e) => { e.preventDefault(); document.getElementById('nv-mdev-ipmodal').hidden = true; window.nvToast?.('IP allowlist rule added.'); });
+    document.getElementById('nv-mdev-ipform').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const cidr = document.getElementById('nv-mdev-ipcidr').value.trim();
+        const label = document.getElementById('nv-mdev-iplabel').value.trim();
+        if (!cidr || !label) return;
+        const id = 'IPR-' + (10 + (ipBody ? ipBody.querySelectorAll('tr').length : 0) + 1);
+        const envCls = curEnv === 'Live' ? 'is-good' : 'is-info';
+        if (ipBody) {
+            const tr = document.createElement('tr');
+            tr.dataset.env = curEnv;
+            tr.dataset.id = id;
+            tr.innerHTML = `<td data-label="CIDR"><code><strong>${esc(cidr)}</strong></code></td>`
+                + `<td data-label="Label">${esc(label)}</td>`
+                + `<td data-label="Environment"><span class="nv-pill ${envCls}">${esc(curEnv)}</span></td>`
+                + `<td data-label="Added"><span class="nv-muted">Just now</span></td>`
+                + `<td data-label="Action" class="is-num"><button type="button" class="nv-btn-ghost nv-mdev-rmip" data-id="${esc(id)}" data-cidr="${esc(cidr)}" style="height:30px;padding:0 10px;font-size:12px">Remove</button></td>`;
+            ipBody.prepend(tr);
+            syncCounts();
+            applyEnv();
+        }
+        e.target.reset();
+        document.getElementById('nv-mdev-ipmodal').hidden = true;
+        window.nvMerchantApi?.dispatch('developers.add_ip', { id, cidr, label, env: curEnv });
+        window.nvToast?.('IP allowlist rule added.');
+    });
 })();
 </script>

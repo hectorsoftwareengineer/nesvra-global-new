@@ -35,7 +35,7 @@ $cats = ['All', 'Unread', 'Order', 'Security', 'Wallet', 'Support', 'Promotion',
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                 Mark all read
             </button>
-            <a href="index.php?page=notifications-pref" class="nv-link-pill" style="background:transparent;color:var(--nv-muted)">
+            <a href="index.php?page=account&tab=notifications" class="nv-link-pill" style="background:transparent;color:var(--nv-muted)">
                 Preferences
             </a>
         </div>
@@ -122,3 +122,148 @@ $cats = ['All', 'Unread', 'Order', 'Security', 'Wallet', 'Support', 'Promotion',
         </div>
     </div>
 </div>
+
+<script>
+(function () {
+    'use strict';
+
+    const NTF_KEY = 'nv_notifs_state_v1';
+    const ntfPage = document.getElementById('nv-ntf-page');
+    if (!ntfPage) return;
+
+    const pageRows = Array.from(ntfPage.querySelectorAll('[data-ntf-id]'));
+    const popItems = Array.from(document.querySelectorAll('[data-ntf-pop-id]'));
+    const seedMap = {};
+    popItems.forEach((el) => { seedMap[el.dataset.ntfPopId] = el.classList.contains('is-unread'); });
+    pageRows.forEach((el) => { seedMap[el.dataset.ntfId] = el.classList.contains('is-unread'); });
+
+    let currentOpenId = null;
+
+    function loadState() {
+        try {
+            const s = JSON.parse(localStorage.getItem(NTF_KEY) || '{}');
+            return {
+                read: Array.isArray(s.read) ? s.read : [],
+                unread: Array.isArray(s.unread) ? s.unread : [],
+                deleted: Array.isArray(s.deleted) ? s.deleted : [],
+            };
+        } catch (e) {
+            return { read: [], unread: [], deleted: [] };
+        }
+    }
+
+    function countUnread() {
+        const state = loadState();
+        let total = 0;
+        Object.keys(seedMap).forEach((id) => {
+            if (state.deleted.includes(id)) return;
+            if (state.read.includes(id)) return;
+            if (state.unread.includes(id) || seedMap[id]) total++;
+        });
+        return total;
+    }
+
+    function syncBadges() {
+        const unread = countUnread();
+        document.querySelectorAll('[data-nv-unread-badge], [data-notif-badge]').forEach((el) => {
+            el.textContent = String(unread);
+            if (el.classList.contains('nv-nav-count') || el.hasAttribute('data-notif-badge')) {
+                el.style.display = unread > 0 ? '' : 'none';
+                el.hidden = unread <= 0;
+            }
+        });
+        document.querySelectorAll('[data-nv-unread-dot]').forEach((el) => {
+            el.style.display = unread > 0 ? '' : 'none';
+        });
+    }
+
+    function dispatchApi(routeKey, payload) {
+        if (!window.nvCustomerApi || typeof window.nvCustomerApi.dispatch !== 'function') return;
+        Promise.resolve(window.nvCustomerApi.dispatch(routeKey, payload)).catch((err) => {
+            if (typeof window.nvToast === 'function') {
+                window.nvToast((err && err.message) || 'Could not sync notification status.', 'bad');
+            }
+        });
+    }
+
+    function scheduleSync() {
+        requestAnimationFrame(() => syncBadges());
+        setTimeout(syncBadges, 0);
+    }
+
+    // Capture phase runs before dashboard.js mutates DOM classes & localStorage
+    ntfPage.addEventListener('click', (e) => {
+        const openBtn = e.target.closest('[data-ntf-open]');
+        if (openBtn) {
+            const row = openBtn.closest('[data-ntf-id]');
+            if (row) {
+                const id = row.dataset.ntfId;
+                currentOpenId = id;
+                if (row.classList.contains('is-unread')) {
+                    dispatchApi('notifications.mark_read', { id, read: true });
+                }
+                scheduleSync();
+            }
+            return;
+        }
+
+        const toggleBtn = e.target.closest('[data-ntf-toggle-read]');
+        if (toggleBtn) {
+            const row = toggleBtn.closest('[data-ntf-id]');
+            if (row) {
+                const id = row.dataset.ntfId;
+                const willRead = row.classList.contains('is-unread');
+                dispatchApi('notifications.mark_read', { id, read: willRead });
+                scheduleSync();
+            }
+            return;
+        }
+
+        const delBtn = e.target.closest('[data-ntf-delete]');
+        if (delBtn) {
+            const row = delBtn.closest('[data-ntf-id]');
+            if (row) {
+                const id = row.dataset.ntfId;
+                dispatchApi('notifications.mark_read', { id, read: true, deleted: true });
+                scheduleSync();
+            }
+        }
+    }, true);
+
+    const nmUnread = document.getElementById('nv-nm-unread');
+    nmUnread?.addEventListener('click', () => {
+        if (!currentOpenId) return;
+        dispatchApi('notifications.mark_read', { id: currentOpenId, read: false });
+        scheduleSync();
+    }, true);
+
+    document.querySelectorAll('[data-nv-mark-all]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            dispatchApi('notifications.mark_all', { ids: Object.keys(seedMap), read: true });
+            scheduleSync();
+        }, true);
+    });
+
+    popItems.forEach((el) => {
+        el.addEventListener('click', () => {
+            const id = el.dataset.ntfPopId;
+            if (id && el.classList.contains('is-unread')) {
+                dispatchApi('notifications.mark_read', { id, read: true });
+            }
+            scheduleSync();
+        }, true);
+    });
+
+    window.addEventListener('storage', (e) => {
+        if (e.key === NTF_KEY) syncBadges();
+    });
+
+    // Keep badge synced after dashboard.js runs on defer
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', scheduleSync);
+    } else {
+        scheduleSync();
+    }
+    window.addEventListener('load', syncBadges);
+})();
+</script>

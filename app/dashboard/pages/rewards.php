@@ -406,12 +406,24 @@ $initialTab  = (strtolower((string) ($_GET['tab'] ?? '')) === 'history') ? 'hist
             const today = new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
             const entryId = 'RWD-' + Math.floor(910 + Math.random() * 89);
 
+            if (window.nvCustomerWallets && typeof window.nvCustomerWallets.creditNative === 'function') {
+                window.nvCustomerWallets.creditNative(usdCredit, 'USD');
+            }
+            if (window.nvCustomerApi && typeof window.nvCustomerApi.dispatch === 'function') {
+                window.nvCustomerApi.dispatch('rewards.redeem', {
+                    entry_id: entryId,
+                    points: pts,
+                    usd: usdCredit,
+                    wallet_code: 'USD',
+                });
+            }
+
             state.points = 0;
             state.expiring = 0;
             state.ledger.unshift({
                 id: entryId,
                 date: today,
-                source: 'Redeemed to USD Wallet (' + fmtUsd(usdCredit) + ')',
+                source: 'Redeemed to USD Wallet (' + fmtLocal(usdCredit) + ')',
                 pts: -pts,
                 status: 'Completed'
             });

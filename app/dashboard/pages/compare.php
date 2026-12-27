@@ -316,7 +316,7 @@ html[data-theme="dark"] .nv-sn-act {
                 <div class="nv-cmp-bar__sub">
                     Prices shown in <strong><?= htmlspecialchars($curCode, ENT_QUOTES, 'UTF-8') ?></strong>
                     <?php if ($isConverted): ?>
-                        (<?= htmlspecialchars($curSymbol . number_format($curRate, $curDecimals), ENT_QUOTES, 'UTF-8') ?> / $1.00 USD)
+                        (<?= htmlspecialchars($curSymbol . number_format($curRate, $curDecimals), ENT_QUOTES, 'UTF-8') ?> per <?= htmlspecialchars(nv_fmt_usd(1.00), ENT_QUOTES, 'UTF-8') ?>)
                     <?php endif; ?>
                     &middot; <span id="nv-cmp-count">3</span> of 3 selected
                 </div>
@@ -525,6 +525,22 @@ html[data-theme="dark"] .nv-sn-act {
             localStorage.setItem(CART_KEY, JSON.stringify(cart));
         } catch (e) {
             // Ignore storage quota errors
+        }
+
+        if (window.nvCustomerWallets && typeof window.nvCustomerWallets.syncCartBadge === 'function') {
+            window.nvCustomerWallets.syncCartBadge();
+        }
+        if (window.nvCustomerApi && typeof window.nvCustomerApi.dispatch === 'function') {
+            window.nvCustomerApi.dispatch('catalog.add_cart', {
+                id: plan.id,
+                slug: plan.slug || '',
+                name: plan.name + ' Travel eSIM',
+                cat: 'eSIM',
+                region: plan.region,
+                usd: Number(plan.usd),
+                qty: 1,
+                source: 'compare',
+            });
         }
 
         showToast('Added ' + plan.name + ' (' + plan.total_local + ') to cart');

@@ -8,6 +8,17 @@ declare(strict_types=1);
 require __DIR__ . '/partials/nav.php';
 require __DIR__ . '/partials/agent-data.php';
 
+// Hydrate unread alerts badge dynamically from $nvAgentNotifs
+$nvAgentUnreadCount = count(array_filter($nvAgentNotifs, static fn(array $n): bool => !empty($n['unread'])));
+foreach ($dashNav as &$__grp) {
+    foreach ($__grp['items'] as &$__it) {
+        if (($__it['slug'] ?? '') === 'notifications') {
+            $__it['badge'] = $nvAgentUnreadCount > 0 ? (string) $nvAgentUnreadCount : '';
+        }
+    }
+}
+unset($__grp, $__it);
+
 $nvAgentAliases = [
     ''                         => 'overview',
     'home'                     => 'overview',
@@ -94,6 +105,7 @@ $nvWorkspace = [
 ];
 
 require dirname(__DIR__) . '/dashboard/partials/layout-start.php';
+require __DIR__ . '/partials/api-client.php';
 
 $pageFile = __DIR__ . '/pages/' . $activeSlug . '.php';
 if (preg_match('/^[a-z0-9-]+$/', $activeSlug) && is_file($pageFile)) {

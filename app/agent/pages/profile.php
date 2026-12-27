@@ -3,7 +3,8 @@
 declare(strict_types=1);
 /**
  * Agent Profile, Selling Settings, Terms & API Credentials (app/agent/pages/profile.php)
- * Consolidates 4 demo pages into tabs with Upload Document & Rotate Key modals.
+ * Consolidates 4 agent account views into tabs with Upload Document & Rotate Key modals.
+ * Hydrated from agent-data.php ($nvAgentProfile, $nvAgentKybDocs) and wired to window.nvAgentApi.
  */
 $defaultTab = 'profile';
 if ($requestedSlug === 'settings') $defaultTab = 'settings';
@@ -13,12 +14,26 @@ $rawTab = strtolower(trim((string) ($_GET['tab'] ?? $defaultTab)));
 $activeTab = in_array($rawTab, ['profile', 'settings', 'terms', 'api'], true) ? $rawTab : $defaultTab;
 
 $a = $nvAgentProfile;
-$kybDocs = [
-    ['doc' => 'Government-issued ID (Passport / NIN)', 'ref' => 'DOC-ID-882',  'updated' => 'Jan 12, 2026', 'status' => 'Verified'],
-    ['doc' => 'Business registration certificate',     'ref' => 'DOC-CAC-419', 'updated' => 'Jan 12, 2026', 'status' => 'Verified'],
-    ['doc' => 'Proof of outlet address (Ikeja Main)',  'ref' => 'DOC-ADR-104', 'updated' => 'Feb 03, 2026', 'status' => 'Verified'],
-    ['doc' => 'Signed Agent Programme Agreement',      'ref' => 'DOC-AGT-092', 'updated' => 'Feb 05, 2026', 'status' => 'Verified'],
-];
+$kybDocs = is_array($nvAgentKybDocs ?? null) ? $nvAgentKybDocs : [];
+
+$apiLiveKey = (string) ($a['api_live_key'] ?? '');
+$apiTestKey = (string) ($a['api_test_key'] ?? '');
+$apiWebhookUrl = (string) ($a['api_webhook_url'] ?? '');
+
+$maskApiKey = static function (string $key): string {
+    if (strlen($key) <= 8) {
+        return '••••••••';
+    }
+    $idx = strrpos($key, '_');
+    $prefix = ($idx !== false && $idx > 0) ? substr($key, 0, $idx + 1) : substr($key, 0, 6);
+    return $prefix . '••••••••••••' . substr($key, -4);
+};
+
+$profileBootJson = json_encode([
+    'api_live_key'    => $apiLiveKey,
+    'api_test_key'    => $apiTestKey,
+    'api_webhook_url' => $apiWebhookUrl,
+], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES) ?: '{}';
 ?>
 
 <style>
@@ -33,10 +48,10 @@ $kybDocs = [
 
 <div class="nv-ov" id="nv-apro-page">
     <nav class="nv-tabs" role="tablist" aria-label="Agent account sections">
-        <button type="button" class="nv-tabs__item<?= $activeTab === 'profile' ? ' is-active' : '' ?>" data-apro-tab="profile" role="tab">Profile &amp; KYB</button>
-        <button type="button" class="nv-tabs__item<?= $activeTab === 'settings' ? ' is-active' : '' ?>" data-apro-tab="settings" role="tab">Selling &amp; receipt settings</button>
-        <button type="button" class="nv-tabs__item<?= $activeTab === 'terms' ? ' is-active' : '' ?>" data-apro-tab="terms" role="tab">Agent terms</button>
-        <button type="button" class="nv-tabs__item<?= $activeTab === 'api' ? ' is-active' : '' ?>" data-apro-tab="api" role="tab">API credentials</button>
+        <button type="button" class="nv-tabs__item<?= $activeTab === 'profile' ? ' is-active' : '' ?>" data-apro-tab="profile" role="tab" aria-selected="<?= $activeTab === 'profile' ? 'true' : 'false' ?>">Profile &amp; KYB</button>
+        <button type="button" class="nv-tabs__item<?= $activeTab === 'settings' ? ' is-active' : '' ?>" data-apro-tab="settings" role="tab" aria-selected="<?= $activeTab === 'settings' ? 'true' : 'false' ?>">Selling &amp; receipt settings</button>
+        <button type="button" class="nv-tabs__item<?= $activeTab === 'terms' ? ' is-active' : '' ?>" data-apro-tab="terms" role="tab" aria-selected="<?= $activeTab === 'terms' ? 'true' : 'false' ?>">Agent terms</button>
+        <button type="button" class="nv-tabs__item<?= $activeTab === 'api' ? ' is-active' : '' ?>" data-apro-tab="api" role="tab" aria-selected="<?= $activeTab === 'api' ? 'true' : 'false' ?>">API credentials</button>
         <span class="nv-tabs__line" aria-hidden="true"></span>
     </nav>
 
@@ -49,14 +64,14 @@ $kybDocs = [
                         <h2 class="nv-card__title" style="margin:0">Agent &amp; outlet details</h2>
                         <p class="nv-muted" style="margin:2px 0 0;font-size:13px"><?= htmlspecialchars($a['agent_code'] . ' · ' . $a['tier'], ENT_QUOTES, 'UTF-8') ?></p>
                     </div>
-                    <span class="nv-pill is-good">KYB Verified (4/4)</span>
+                    <span class="nv-pill is-good">KYB Verified (<?= count($kybDocs) ?>/<?= count($kybDocs) ?>)</span>
                 </div>
                 <form id="nv-apro-pform" style="display:flex;flex-direction:column;gap:14px">
                     <div class="nv-fgrid-2">
-                        <div><label class="nv-field__label">Agent full name</label><input type="text" class="nv-input" value="<?= htmlspecialchars($a['name'], ENT_QUOTES, 'UTF-8') ?>"></div>
-                        <div><label class="nv-field__label">Outlet / Business name</label><input type="text" class="nv-input" value="<?= htmlspecialchars($a['business'], ENT_QUOTES, 'UTF-8') ?>"></div>
-                        <div><label class="nv-field__label">Business email</label><input type="email" class="nv-input" value="<?= htmlspecialchars($a['email'], ENT_QUOTES, 'UTF-8') ?>"></div>
-                        <div><label class="nv-field__label">Phone number</label><input type="tel" class="nv-input" value="<?= htmlspecialchars($a['phone'], ENT_QUOTES, 'UTF-8') ?>"></div>
+                        <div><label class="nv-field__label" for="nv-apro-name">Agent full name</label><input type="text" id="nv-apro-name" name="name" class="nv-input" value="<?= htmlspecialchars($a['name'], ENT_QUOTES, 'UTF-8') ?>" required></div>
+                        <div><label class="nv-field__label" for="nv-apro-business">Outlet / Business name</label><input type="text" id="nv-apro-business" name="business" class="nv-input" value="<?= htmlspecialchars($a['business'], ENT_QUOTES, 'UTF-8') ?>" required></div>
+                        <div><label class="nv-field__label" for="nv-apro-email">Business email</label><input type="email" id="nv-apro-email" name="email" class="nv-input" value="<?= htmlspecialchars($a['email'], ENT_QUOTES, 'UTF-8') ?>" required></div>
+                        <div><label class="nv-field__label" for="nv-apro-phone">Phone number</label><input type="tel" id="nv-apro-phone" name="phone" class="nv-input" value="<?= htmlspecialchars($a['phone'], ENT_QUOTES, 'UTF-8') ?>" required></div>
                     </div>
                     <div><button type="submit" class="nv-pbtn nv-pbtn--add" style="height:40px;padding:0 18px">Save profile details</button></div>
                 </form>
@@ -73,10 +88,10 @@ $kybDocs = [
                         <tbody id="nv-apro-dbody">
                             <?php foreach ($kybDocs as $kd): ?>
                                 <tr>
-                                    <td data-label="Document"><strong><?= htmlspecialchars($kd['doc'], ENT_QUOTES, 'UTF-8') ?></strong></td>
-                                    <td data-label="Reference"><code><?= htmlspecialchars($kd['ref'], ENT_QUOTES, 'UTF-8') ?></code></td>
-                                    <td data-label="Updated"><span class="nv-muted"><?= htmlspecialchars($kd['updated'], ENT_QUOTES, 'UTF-8') ?></span></td>
-                                    <td data-label="Status"><span class="nv-pill is-good"><?= htmlspecialchars($kd['status'], ENT_QUOTES, 'UTF-8') ?></span></td>
+                                    <td data-label="Document"><strong><?= htmlspecialchars((string) ($kd['doc'] ?? ''), ENT_QUOTES, 'UTF-8') ?></strong></td>
+                                    <td data-label="Reference"><code><?= htmlspecialchars((string) ($kd['ref'] ?? ''), ENT_QUOTES, 'UTF-8') ?></code></td>
+                                    <td data-label="Updated"><span class="nv-muted"><?= htmlspecialchars((string) ($kd['updated'] ?? ''), ENT_QUOTES, 'UTF-8') ?></span></td>
+                                    <td data-label="Status"><span class="nv-pill is-good"><?= htmlspecialchars((string) ($kd['status'] ?? ''), ENT_QUOTES, 'UTF-8') ?></span></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
@@ -92,12 +107,12 @@ $kybDocs = [
             <h2 class="nv-card__title" style="margin:0 0 4px">Selling &amp; receipt preferences</h2>
             <p class="nv-muted" style="margin:0 0 12px;font-size:13px">Configure receipt delivery, float alerts, and counter safety checks.</p>
             <form id="nv-apro-sform">
-                <div class="nv-apro-trow"><div><strong>Print receipt after every sale</strong><small>Automatically open the printable receipt dialog after counter checkout.</small></div><input type="checkbox" checked aria-label="Print receipt after every sale"></div>
-                <div class="nv-apro-trow"><div><strong>Text receipt to customer</strong><small>Send an SMS confirmation with reference code after airtime or bill sales.</small></div><input type="checkbox" aria-label="Text receipt to customer"></div>
-                <div class="nv-apro-trow"><div><strong>Ask staff to confirm phone number twice</strong><small>Prevents wrong-number recharges at busy counter branches.</small></div><input type="checkbox" checked aria-label="Confirm phone number twice"></div>
+                <div class="nv-apro-trow"><div><strong>Print receipt after every sale</strong><small>Automatically open the printable receipt dialog after counter checkout.</small></div><input type="checkbox" id="nv-apro-print" name="print_receipt" checked aria-label="Print receipt after every sale"></div>
+                <div class="nv-apro-trow"><div><strong>Text receipt to customer</strong><small>Send an SMS confirmation with reference code after airtime or bill sales.</small></div><input type="checkbox" id="nv-apro-sms" name="sms_receipt" aria-label="Text receipt to customer"></div>
+                <div class="nv-apro-trow"><div><strong>Ask staff to confirm phone number twice</strong><small>Prevents wrong-number recharges at busy counter branches.</small></div><input type="checkbox" id="nv-apro-confirm2" name="confirm_phone_twice" checked aria-label="Confirm phone number twice"></div>
                 <div class="nv-fgrid-2" style="margin:16px 0">
-                    <div><label class="nv-field__label">Daily selling limit (USD base)</label><input type="number" class="nv-input" value="<?= (int) $a['daily_limit_usd'] ?>" min="100"></div>
-                    <div><label class="nv-field__label">Low-float alert threshold (USD base)</label><input type="number" class="nv-input" value="<?= (int) $a['low_float_threshold'] ?>" min="50"></div>
+                    <div><label class="nv-field__label" for="nv-apro-limit">Daily selling limit (USD base)</label><input type="number" id="nv-apro-limit" name="daily_limit_usd" class="nv-input" value="<?= (int) $a['daily_limit_usd'] ?>" min="100"></div>
+                    <div><label class="nv-field__label" for="nv-apro-threshold">Low-float alert threshold (USD base)</label><input type="number" id="nv-apro-threshold" name="low_float_threshold" class="nv-input" value="<?= (int) $a['low_float_threshold'] ?>" min="50"></div>
                 </div>
                 <button type="submit" class="nv-pbtn nv-pbtn--add" style="height:40px;padding:0 18px">Save settings</button>
             </form>
@@ -139,13 +154,20 @@ $kybDocs = [
             <div style="padding:14px;border-radius:12px;background:var(--nv-card-2);border:1px solid var(--nv-line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
                 <div>
                     <small class="nv-muted" style="display:block;font-size:11.5px" id="nv-apro-keylbl">Live Secret Key</small>
-                    <code id="nv-apro-keyval" style="font-size:13.5px;font-weight:700">nv_agt_live_••••••••••••••••8a4f</code>
+                    <code id="nv-apro-keyval" style="font-size:13.5px;font-weight:700"><?= htmlspecialchars($maskApiKey($apiLiveKey), ENT_QUOTES, 'UTF-8') ?></code>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap">
                     <button type="button" class="nv-btn-ghost" id="nv-apro-reveal" style="height:34px;padding:0 12px;font-size:12px">Reveal</button>
                     <button type="button" class="nv-btn-ghost" id="nv-apro-copykey" style="height:34px;padding:0 12px;font-size:12px">Copy</button>
                     <button type="button" class="nv-pbtn nv-pbtn--add" id="nv-apro-rotopen" style="height:34px;padding:0 12px;font-size:12px">Rotate key</button>
                 </div>
+            </div>
+            <div style="padding:14px;border-radius:12px;background:var(--nv-card-2);border:1px solid var(--nv-line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+                <div style="min-width:0">
+                    <small class="nv-muted" style="display:block;font-size:11.5px">Webhook endpoint</small>
+                    <code id="nv-apro-webhook" style="font-size:13px;font-weight:600;word-break:break-all"><?= htmlspecialchars($apiWebhookUrl, ENT_QUOTES, 'UTF-8') ?></code>
+                </div>
+                <button type="button" class="nv-btn-ghost" id="nv-apro-copywh" style="height:34px;padding:0 12px;font-size:12px">Copy URL</button>
             </div>
         </section>
     </div>
@@ -158,8 +180,8 @@ $kybDocs = [
         <button type="button" class="nv-modal__close" aria-label="Close" data-apro-close>&times;</button>
         <h3 class="nv-modal__title" style="margin:0 0 12px">Upload verification document</h3>
         <form id="nv-apro-docform" style="display:flex;flex-direction:column;gap:12px">
-            <div><label class="nv-field__label">Document type</label><select id="nv-apro-dtype" class="nv-input"><option>Utility bill (Proof of address)</option><option>Renewed ID document</option><option>Branch lease agreement</option></select></div>
-            <div><label class="nv-field__label">Select PDF / Image</label><input type="file" class="nv-input" required style="padding:8px"></div>
+            <div><label class="nv-field__label" for="nv-apro-dtype">Document type</label><select id="nv-apro-dtype" class="nv-input"><option>Utility bill (Proof of address)</option><option>Renewed ID document</option><option>Branch lease agreement</option></select></div>
+            <div><label class="nv-field__label" for="nv-apro-dfile">Select PDF / Image</label><input type="file" id="nv-apro-dfile" class="nv-input" required style="padding:8px"></div>
             <button type="submit" class="nv-pbtn nv-pbtn--add" style="height:40px;justify-content:center">Submit for review</button>
         </form>
     </div>
@@ -181,6 +203,14 @@ $kybDocs = [
 
 <script>
 (() => {
+    const boot = <?= $profileBootJson ?>;
+    const esc = (v) => String(v == null ? '' : v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
     const tabs = Array.from(document.querySelectorAll('[data-apro-tab]'));
     const panels = Array.from(document.querySelectorAll('[data-apro-panel]'));
     const line = document.querySelector('#nv-apro-page .nv-tabs__line');
@@ -189,33 +219,92 @@ $kybDocs = [
     if (act) requestAnimationFrame(() => moveLine(act));
     tabs.forEach((t) => t.addEventListener('click', () => {
         const k = t.dataset.aproTab;
-        tabs.forEach((x) => { const on = x === t; x.classList.toggle('is-active', on); if (on) moveLine(x); });
+        tabs.forEach((x) => {
+            const on = x === t;
+            x.classList.toggle('is-active', on);
+            x.setAttribute('aria-selected', on ? 'true' : 'false');
+            if (on) moveLine(x);
+        });
         panels.forEach((p) => { p.hidden = p.dataset.aproPanel !== k; });
     }));
 
-    document.getElementById('nv-apro-pform').addEventListener('submit', (e) => { e.preventDefault(); if (window.nvToast) window.nvToast('Agent profile saved.'); });
-    document.getElementById('nv-apro-sform').addEventListener('submit', (e) => { e.preventDefault(); if (window.nvToast) window.nvToast('Selling and receipt preferences saved.'); });
+    document.getElementById('nv-apro-pform').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+            name: document.getElementById('nv-apro-name').value.trim(),
+            business: document.getElementById('nv-apro-business').value.trim(),
+            email: document.getElementById('nv-apro-email').value.trim(),
+            phone: document.getElementById('nv-apro-phone').value.trim(),
+        };
+        try {
+            if (window.nvAgentApi) await window.nvAgentApi.dispatch('profile.save', payload);
+            if (window.nvToast) window.nvToast('Agent profile saved.');
+        } catch (err) {
+            if (window.nvToast) window.nvToast((err && err.message) || 'Could not save profile.', 'bad');
+        }
+    });
+
+    document.getElementById('nv-apro-sform').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+            print_receipt: document.getElementById('nv-apro-print').checked,
+            sms_receipt: document.getElementById('nv-apro-sms').checked,
+            confirm_phone_twice: document.getElementById('nv-apro-confirm2').checked,
+            daily_limit_usd: Number(document.getElementById('nv-apro-limit').value || 0),
+            low_float_threshold: Number(document.getElementById('nv-apro-threshold').value || 0),
+        };
+        try {
+            if (window.nvAgentApi) await window.nvAgentApi.dispatch('profile.save_settings', payload);
+            if (window.nvToast) window.nvToast('Selling and receipt preferences saved.');
+        } catch (err) {
+            if (window.nvToast) window.nvToast((err && err.message) || 'Could not save settings.', 'bad');
+        }
+    });
 
     const docM = document.getElementById('nv-apro-doc-modal'), rotM = document.getElementById('nv-apro-rot-modal');
     document.querySelectorAll('[data-apro-close]').forEach((el) => el.addEventListener('click', () => { docM.hidden = true; rotM.hidden = true; }));
     document.getElementById('nv-apro-docopen').addEventListener('click', () => { docM.hidden = false; });
-    document.getElementById('nv-apro-docform').addEventListener('submit', (e) => {
+    document.getElementById('nv-apro-docform').addEventListener('submit', async (e) => {
         e.preventDefault();
         const type = document.getElementById('nv-apro-dtype').value;
-        const tr = document.createElement('tr');
-        tr.innerHTML = `<td data-label="Document"><strong>${type}</strong></td><td data-label="Reference"><code>DOC-NEW</code></td><td data-label="Updated"><span class="nv-muted">Just now</span></td><td data-label="Status"><span class="nv-pill is-warn">In review</span></td>`;
-        document.getElementById('nv-apro-dbody').prepend(tr);
-        docM.hidden = true; if (window.nvToast) window.nvToast('Document uploaded for KYB review.');
+        const fileInput = document.getElementById('nv-apro-dfile');
+        const filename = (fileInput && fileInput.files && fileInput.files[0]) ? fileInput.files[0].name : '';
+        const ref = 'DOC-NEW';
+        try {
+            if (window.nvAgentApi) await window.nvAgentApi.dispatch('profile.upload_kyb', { doc_type: type, filename, ref });
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td data-label="Document"><strong>${esc(type)}</strong></td><td data-label="Reference"><code>${esc(ref)}</code></td><td data-label="Updated"><span class="nv-muted">Just now</span></td><td data-label="Status"><span class="nv-pill is-warn">In review</span></td>`;
+            document.getElementById('nv-apro-dbody').prepend(tr);
+            docM.hidden = true;
+            e.target.reset();
+            if (window.nvToast) window.nvToast('Document uploaded for KYB review.');
+        } catch (err) {
+            if (window.nvToast) window.nvToast((err && err.message) || 'Could not upload document.', 'bad');
+        }
     });
 
-    // Live / Sandbox API key toggle
-    const keys = { live: 'nv_agt_live_9c4e71b2d80a8a4f', test: 'nv_agt_test_3f2a19d0c41e5b2c' };
+    // Live / Sandbox API keys hydrated from PHP ($nvAgentProfile)
+    const keys = {
+        live: String(boot.api_live_key || ''),
+        test: String(boot.api_test_key || ''),
+    };
+    const webhookUrl = String(boot.api_webhook_url || '');
     let env = 'live', revealed = false;
+
+    function maskKey(val) {
+        const s = String(val || '');
+        if (s.length <= 8) return '••••••••';
+        const idx = s.lastIndexOf('_');
+        const prefix = idx > 0 ? s.slice(0, idx + 1) : s.slice(0, 6);
+        return prefix + '••••••••••••' + s.slice(-4);
+    }
+
     function renderKey() {
         document.getElementById('nv-apro-keylbl').textContent = env === 'live' ? 'Live Secret Key' : 'Sandbox Secret Key';
-        document.getElementById('nv-apro-keyval').textContent = revealed ? keys[env] : (`nv_agt_${env}_••••••••••••••••` + keys[env].slice(-4));
+        document.getElementById('nv-apro-keyval').textContent = revealed ? keys[env] : maskKey(keys[env]);
         document.getElementById('nv-apro-reveal').textContent = revealed ? 'Hide' : 'Reveal';
     }
+
     document.querySelectorAll('[data-apro-env]').forEach((b) => b.addEventListener('click', () => {
         env = b.dataset.aproEnv; revealed = false;
         document.querySelectorAll('[data-apro-env]').forEach((x) => x.classList.toggle('is-active', x === b));
@@ -226,11 +315,28 @@ $kybDocs = [
         if (navigator.clipboard) navigator.clipboard.writeText(keys[env]).catch(() => {});
         if (window.nvToast) window.nvToast(`Copied ${env} API key.`);
     });
+    document.getElementById('nv-apro-copywh').addEventListener('click', () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(webhookUrl).catch(() => {});
+        if (window.nvToast) window.nvToast('Copied webhook URL.');
+    });
     document.getElementById('nv-apro-rotopen').addEventListener('click', () => { rotM.hidden = false; });
-    document.getElementById('nv-apro-rotconfirm').addEventListener('click', () => {
-        keys[env] = `nv_agt_${env}_` + Math.random().toString(16).slice(2, 18);
-        revealed = true; renderKey(); rotM.hidden = true;
-        if (window.nvToast) window.nvToast(`Rotated ${env} API key.`);
+    document.getElementById('nv-apro-rotconfirm').addEventListener('click', async () => {
+        const prevKey = keys[env];
+        const nextPrefix = env === 'live' ? 'nv_live_agt_' : 'nv_test_agt_';
+        const fallbackKey = nextPrefix + Math.random().toString(16).slice(2, 16);
+        try {
+            const res = window.nvAgentApi
+                ? await window.nvAgentApi.dispatch('profile.rotate_key', { env, previous_key: prevKey })
+                : null;
+            const returnedKey = res && res.data && (res.data.key || (res.data.data && res.data.data.key));
+            keys[env] = returnedKey ? String(returnedKey) : fallbackKey;
+            revealed = true;
+            renderKey();
+            rotM.hidden = true;
+            if (window.nvToast) window.nvToast(`Rotated ${env} API key.`);
+        } catch (err) {
+            if (window.nvToast) window.nvToast((err && err.message) || 'Could not rotate API key.', 'bad');
+        }
     });
 })();
 </script>

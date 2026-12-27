@@ -136,6 +136,7 @@ declare(strict_types=1);
 (function () {
     'use strict';
     let channel = 'email';
+    let verifiedOtp = '';
     const sendWrap = document.getElementById('nv-rpw-sendwrap');
     const otpForm  = document.getElementById('nv-rpw-otpform');
     const sentMsg  = document.getElementById('nv-rpw-sentmsg');
@@ -166,6 +167,7 @@ declare(strict_types=1);
         e.preventDefault();
         const code = document.getElementById('nv-rpw-otp').value.trim();
         if (!/^\d{6}$/.test(code)) { sentMsg.textContent = 'Enter a valid 6-digit code.'; return; }
+        verifiedOtp = code;
         step1.hidden = true;
         step2.hidden = false;
         pill.textContent = 'Step 2 of 2';
@@ -180,16 +182,33 @@ declare(strict_types=1);
         document.querySelector('[data-rule="num"]').classList.toggle('is-ok', /\d/.test(v));
     });
 
-    step2.addEventListener('submit', (e) => {
+    step2.addEventListener('submit', async (e) => {
         e.preventDefault();
         const v = newIn.value, c = document.getElementById('nv-rpw-confirm').value, err = document.getElementById('nv-rpw-err');
         if (v.length < 10 || !/[A-Z]/.test(v) || !/\d/.test(v)) { err.textContent = 'Password must be 10+ chars with an uppercase letter and number.'; err.hidden = false; return; }
         if (v !== c) { err.textContent = 'Passwords do not match.'; err.hidden = false; return; }
         err.hidden = true;
-        step2.hidden = true;
-        done.hidden = false;
-        pill.textContent = 'Completed';
-        pill.className = 'nv-pill is-good';
+        const submitBtn = step2.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+        try {
+            if (window.nvCustomerApi && typeof window.nvCustomerApi.dispatch === 'function') {
+                await window.nvCustomerApi.dispatch('security.reset_password', {
+                    channel: channel,
+                    otp: verifiedOtp,
+                    new_password: v,
+                    confirm_password: c,
+                });
+            }
+            step2.hidden = true;
+            done.hidden = false;
+            pill.textContent = 'Completed';
+            pill.className = 'nv-pill is-good';
+        } catch (ex) {
+            err.textContent = (ex && ex.message) || 'Could not reset password. Please try again.';
+            err.hidden = false;
+        } finally {
+            if (submitBtn) submitBtn.disabled = false;
+        }
     });
 })();
 </script>

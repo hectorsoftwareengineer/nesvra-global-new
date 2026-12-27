@@ -462,9 +462,12 @@ $isConverted = ($nvActiveCur !== 'USD');
                 <div><dt>Amount</dt><dd><b id="nv-gcm-amt"></b></dd></div>
             </dl>
 
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px;padding-top:14px;border-top:1px solid var(--nv-line)">
-                <a href="index.php?page=redemption-help" class="nv-pbtn nv-pbtn--ghost" style="padding:0 16px">Redemption help</a>
-                <a href="index.php?page=marketplace&cat=gift-cards" class="nv-pbtn nv-pbtn--add" style="padding:0 18px">Buy another</a>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px;padding-top:14px;border-top:1px solid var(--nv-line);flex-wrap:wrap">
+                <a href="index.php?page=redemption-help" class="nv-pbtn nv-pbtn--ghost" style="padding:0 14px;height:36px">Redemption help</a>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                    <select id="nv-gcm-wallet" class="nv-mkt-sort" style="height:36px;font-size:12px" aria-label="Pay from wallet"></select>
+                    <button type="button" class="nv-pbtn nv-pbtn--add" id="nv-gcm-rebuy" style="padding:0 16px;height:36px">Buy another</button>
+                </div>
             </div>
         </div>
     </div>
@@ -588,9 +591,53 @@ $isConverted = ($nvActiveCur !== 'USD');
         toggleBtn.textContent = isRevealed ? 'Hide' : 'Reveal';
     }
 
+    const gcmWalletSel = document.getElementById('nv-gcm-wallet');
+    const gcmRebuyBtn  = document.getElementById('nv-gcm-rebuy');
+    if (gcmWalletSel && window.nvCustomerWallets) {
+        window.nvCustomerWallets.syncSelect(gcmWalletSel, window.nvCustomerWallets.defaultCode);
+    }
+
+    if (gcmRebuyBtn) {
+        gcmRebuyBtn.addEventListener('click', async () => {
+            if (!activeCard) return;
+            const ws = window.nvCustomerWallets;
+            const walCode = gcmWalletSel ? gcmWalletSel.value : (ws ? ws.defaultCode : 'NGN');
+            const usd = Number(activeCard.usd || 0);
+            if (ws && !ws.canAfford(usd, walCode)) {
+                showToast(`Insufficient balance in ${walCode} wallet`);
+                return;
+            }
+            const nativeAmt = ws ? ws.nativeFromUsd(usd, walCode) : usd;
+            gcmRebuyBtn.disabled = true;
+            try {
+                await window.nvCustomerApi?.dispatch('catalog.buy', {
+                    division: 'gift-cards',
+                    product: activeCard.card,
+                    brand: activeCard.brand,
+                    amount_usd: usd,
+                    wallet: walCode,
+                    amount_native: nativeAmt,
+                });
+                if (ws) {
+                    ws.debitUsd(usd, walCode);
+                    if (gcmWalletSel) ws.syncSelect(gcmWalletSel, walCode);
+                }
+                showToast(`Purchased ${activeCard.card} from ${walCode} wallet`);
+                closeModal();
+            } catch (err) {
+                showToast((err && err.message) || 'Purchase failed');
+            } finally {
+                gcmRebuyBtn.disabled = false;
+            }
+        });
+    }
+
     toggleBtn.addEventListener('click', () => {
         isRevealed = !isRevealed;
         syncCodeView();
+        if (isRevealed && activeCard) {
+            window.nvCustomerApi?.dispatch('codes.reveal', { id: activeCard.id, order: activeCard.id });
+        }
     });
 
     copyBtn.addEventListener('click', () => {
