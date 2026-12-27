@@ -1,35 +1,12 @@
 <?php
 
 declare(strict_types=1);
+require_once __DIR__ . '/data/platform-api.php';
 $pageTitle = 'Travel eSIM Plans | NESVRA Global';
 require __DIR__ . '/partials/head.php';
 
-// Real catalogue eSIM plans mirroring core/data/catalogue.php (21 plans: 12 Local, 7 Regional, 2 Global)
-$allEsimPlans = [
-    ['slug' => 'usa-5gb-15-days',          'name' => 'United States 5 GB',         'destination' => 'United States',        'scope' => 'country',  'target' => 'US',            'data_gb' => 5,  'days' => 15, 'price' => 13, 'networks' => ['Liberty Wireless', 'Prairie Mobile'], 'five_g' => true,  'hotspot' => true, 'pop' => 100],
-    ['slug' => 'usa-20gb-30-days',         'name' => 'United States 20 GB',        'destination' => 'United States',        'scope' => 'country',  'target' => 'US',            'data_gb' => 20, 'days' => 30, 'price' => 34, 'networks' => ['Liberty Wireless', 'Prairie Mobile'], 'five_g' => true,  'hotspot' => true, 'pop' => 97],
-    ['slug' => 'uk-3gb-7-days',            'name' => 'United Kingdom 3 GB',        'destination' => 'United Kingdom',       'scope' => 'country',  'target' => 'GB',            'data_gb' => 3,  'days' => 7,  'price' => 7,  'networks' => ['Albion Mobile', 'Thames Telecom'],    'five_g' => true,  'hotspot' => true, 'pop' => 94],
-    ['slug' => 'uk-10gb-30-days',          'name' => 'United Kingdom 10 GB',       'destination' => 'United Kingdom',       'scope' => 'country',  'target' => 'GB',            'data_gb' => 10, 'days' => 30, 'price' => 18, 'networks' => ['Albion Mobile', 'Thames Telecom'],    'five_g' => true,  'hotspot' => true, 'pop' => 91],
-    ['slug' => 'france-5gb-15-days',       'name' => 'France 5 GB',                'destination' => 'France',               'scope' => 'country',  'target' => 'FR',            'data_gb' => 5,  'days' => 15, 'price' => 11, 'networks' => ['Seine Mobile'],                       'five_g' => true,  'hotspot' => true, 'pop' => 88],
-    ['slug' => 'uae-3gb-7-days',           'name' => 'United Arab Emirates 3 GB',  'destination' => 'United Arab Emirates', 'scope' => 'country',  'target' => 'AE',            'data_gb' => 3,  'days' => 7,  'price' => 14, 'networks' => ['Falcon Mobile'],                      'five_g' => true,  'hotspot' => true, 'pop' => 85],
-    ['slug' => 'nigeria-5gb-30-days',      'name' => 'Nigeria 5 GB',               'destination' => 'Nigeria',              'scope' => 'country',  'target' => 'NG',            'data_gb' => 5,  'days' => 30, 'price' => 16, 'networks' => ['NovaTel Nigeria', 'Kora Mobile'],     'five_g' => false, 'hotspot' => true, 'pop' => 82],
-    ['slug' => 'kenya-3gb-15-days',        'name' => 'Kenya 3 GB',                 'destination' => 'Kenya',                'scope' => 'country',  'target' => 'KE',            'data_gb' => 3,  'days' => 15, 'price' => 12, 'networks' => ['Savanna Mobile'],                     'five_g' => false, 'hotspot' => true, 'pop' => 79],
-    ['slug' => 'japan-10gb-15-days',       'name' => 'Japan 10 GB',                'destination' => 'Japan',                'scope' => 'country',  'target' => 'JP',            'data_gb' => 10, 'days' => 15, 'price' => 22, 'networks' => ['Partner network'],                    'five_g' => true,  'hotspot' => true, 'pop' => 76],
-    ['slug' => 'turkiye-5gb-15-days',      'name' => 'Türkiye 5 GB',               'destination' => 'Türkiye',              'scope' => 'country',  'target' => 'TR',            'data_gb' => 5,  'days' => 15, 'price' => 12, 'networks' => ['Bosphorus Cell'],                     'five_g' => true,  'hotspot' => true, 'pop' => 73],
-    ['slug' => 'south-africa-5gb-30-days', 'name' => 'South Africa 5 GB',          'destination' => 'South Africa',         'scope' => 'country',  'target' => 'ZA',            'data_gb' => 5,  'days' => 30, 'price' => 15, 'networks' => ['Protea Mobile', 'Cape Connect'],      'five_g' => true,  'hotspot' => true, 'pop' => 70],
-    ['slug' => 'ghana-3gb-15-days',        'name' => 'Ghana 3 GB',                 'destination' => 'Ghana',                'scope' => 'country',  'target' => 'GH',            'data_gb' => 3,  'days' => 15, 'price' => 11, 'networks' => ['NovaTel Ghana'],                      'five_g' => false, 'hotspot' => true, 'pop' => 67],
-
-    ['slug' => 'europe-10gb-30-days',      'name' => 'Europe 10 GB',               'destination' => 'Europe',               'scope' => 'regional', 'target' => 'europe',        'data_gb' => 10, 'days' => 30, 'price' => 24, 'networks' => ['35 European countries'],              'five_g' => true,  'hotspot' => true, 'pop' => 99],
-    ['slug' => 'europe-unlimited-15-days', 'name' => 'Europe Unlimited (fair use)','destination' => 'Europe',               'scope' => 'regional', 'target' => 'europe',        'data_gb' => 0,  'days' => 15, 'price' => 49, 'networks' => ['35 European countries'],              'five_g' => true,  'hotspot' => true, 'pop' => 92],
-    ['slug' => 'africa-5gb-30-days',       'name' => 'Africa 5 GB',                'destination' => 'Africa',               'scope' => 'regional', 'target' => 'africa',        'data_gb' => 5,  'days' => 30, 'price' => 39, 'networks' => ['18 African markets'],                 'five_g' => false, 'hotspot' => true, 'pop' => 84],
-    ['slug' => 'asia-8gb-30-days',         'name' => 'Asia 8 GB',                  'destination' => 'Asia',                 'scope' => 'regional', 'target' => 'asia',          'data_gb' => 8,  'days' => 30, 'price' => 29, 'networks' => ['14 Asian destinations'],              'five_g' => true,  'hotspot' => true, 'pop' => 81],
-    ['slug' => 'middle-east-5gb-15-days',  'name' => 'Middle East 5 GB',           'destination' => 'Middle East',          'scope' => 'regional', 'target' => 'middle-east',   'data_gb' => 5,  'days' => 15, 'price' => 27, 'networks' => ['9 Middle East markets'],              'five_g' => true,  'hotspot' => true, 'pop' => 78],
-    ['slug' => 'latin-america-6gb-30-days','name' => 'Latin America 6 GB',         'destination' => 'Latin America',        'scope' => 'regional', 'target' => 'latin-america', 'data_gb' => 6,  'days' => 30, 'price' => 31, 'networks' => ['12 Latin American markets'],          'five_g' => false, 'hotspot' => true, 'pop' => 75],
-    ['slug' => 'north-america-10gb-30-days','name' => 'North America 10 GB',       'destination' => 'North America',        'scope' => 'regional', 'target' => 'north-america', 'data_gb' => 10, 'days' => 30, 'price' => 32, 'networks' => ['US, Canada & Mexico'],                'five_g' => true,  'hotspot' => true, 'pop' => 72],
-
-    ['slug' => 'global-3gb-15-days',       'name' => 'Global 3 GB',                'destination' => 'Global',               'scope' => 'global',   'target' => 'global',        'data_gb' => 3,  'days' => 15, 'price' => 25, 'networks' => ['120+ destinations'],                  'five_g' => false, 'hotspot' => true, 'pop' => 86],
-    ['slug' => 'global-10gb-60-days',      'name' => 'Global 10 GB',               'destination' => 'Global',               'scope' => 'global',   'target' => 'global',        'data_gb' => 10, 'days' => 60, 'price' => 69, 'networks' => ['120+ destinations'],                  'five_g' => true,  'hotspot' => true, 'pop' => 95],
-];
+// Real catalogue eSIM plans hydrated from unified platform API facade (21 plans: 12 Local, 7 Regional, 2 Global)
+$allEsimPlans = nv_platform_esims(null, '');
 
 // Build unique Local Country directory cards (Airalo-style flag pills)
 $esimCountries = [];
@@ -50,15 +27,9 @@ foreach ($allEsimPlans as $pl) {
     }
 }
 
-// Regional directory cards (mirroring core/data/geo.php)
-$esimRegions = [
-    'europe'        => ['name' => 'Europe',        'countries' => 35, 'from' => 24, 'blurb' => 'France, Germany, Spain, Italy, UK & 30 more'],
-    'asia'          => ['name' => 'Asia',          'countries' => 14, 'from' => 29, 'blurb' => 'Japan, Singapore, Thailand, South Korea & more'],
-    'africa'        => ['name' => 'Africa',        'countries' => 18, 'from' => 39, 'blurb' => 'Nigeria, Ghana, Kenya, South Africa & more'],
-    'middle-east'   => ['name' => 'Middle East',   'countries' => 9,  'from' => 27, 'blurb' => 'UAE, Saudi Arabia, Qatar, Oman & nearby'],
-    'north-america' => ['name' => 'North America', 'countries' => 3,  'from' => 32, 'blurb' => 'United States, Canada and Mexico on one plan'],
-    'latin-america' => ['name' => 'Latin America', 'countries' => 12, 'from' => 31, 'blurb' => 'Mexico, Brazil, Colombia, Chile, Peru & more'],
-];
+// Regional directory cards (6 regional markets, excluding global)
+$esimRegions = nv_data_esim_regions();
+unset($esimRegions['global']);
 
 // Initial scope / target from URL query (?scope=regional, ?country=US, ?region=europe)
 $initialScope = in_array($_GET['scope'] ?? '', ['country', 'regional', 'global', 'all'], true)

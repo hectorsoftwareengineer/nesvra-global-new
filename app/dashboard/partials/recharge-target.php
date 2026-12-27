@@ -9,85 +9,27 @@
  *
  * Requires $nvGeoData / core/data/geo.php data & country-modal.php.
  */
-$nvRtGeo = (static function (string $path): array {
-    $countries = [];
-    $operators = [];
-    if (is_file($path)) {
-        @include $path;
-    }
-    return ['countries' => $countries, 'operators' => $operators];
-})(dirname(__DIR__, 3) . '/core/data/geo.php');
+require_once dirname(__DIR__, 2) . '/data/platform-api.php';
 
-$nvRtResolveLogo = static function (string $name): string {
-    $low = strtolower($name);
-    $map = [
-        'mtn'      => 'mtn.svg',
-        'airtel'   => 'airtel.svg',
-        'glo'      => 'glo.svg',
-        '9mobile'  => '9mobile.svg',
-        'vodafone' => 'vodafone.svg',
-        'vodacom'  => 'vodafone.svg',
-        'telecel'  => 'vodafone.svg',
-        'orange'   => 'orange.svg',
-        'o2'       => 'o2.svg',
-        'verizon'  => 'verizon.svg',
-        't-mobile' => 'tmobile.svg',
-        'tmobile'  => 'tmobile.svg',
-        'at&t'     => 'att.svg',
-    ];
-    foreach ($map as $k => $file) {
-        if (str_contains($low, $k)) {
-            $rel = '../assets/images/networks/' . $file;
-            $abs = dirname(__DIR__, 2) . '/assets/images/networks/' . $file;
-            if (is_file($abs)) {
-                return $rel;
-            }
-        }
-    }
-    return '';
-};
-
-// Real carrier registry per country (names & prefixes match authentic local networks)
-$nvRealCarriers = [
-    'NG' => [['MTN Nigeria', ['803','806','813','816','903','906'], '#FFCC00'], ['Airtel Nigeria', ['802','808','812','902','907'], '#E40000'], ['Glo', ['805','807','815','905'], '#13C98B'], ['9mobile', ['809','817','818','909'], '#006E51']],
-    'GH' => [['MTN Ghana', ['24','54','55','59'], '#FFCC00'], ['Telecel Ghana', ['20','50'], '#E60000'], ['AirtelTigo', ['26','56','27','57'], '#20BCEB']],
-    'KE' => [['Safaricom', ['70','71','72','79'], '#13C98B'], ['Airtel Kenya', ['73','75','78'], '#E40000'], ['Telkom Kenya', ['77'], '#2B5BFF']],
-    'ZA' => [['Vodacom', ['82','72','76'], '#E60000'], ['MTN South Africa', ['83','73','78'], '#FFCC00'], ['Cell C', ['81','74'], '#0072CE']],
-    'US' => [['AT&T', ['212','310','415'], '#00A8E0'], ['T-Mobile', ['312','512','713'], '#E20074'], ['Verizon', ['646','917'], '#CD040B']],
-    'GB' => [['Vodafone UK', ['74','75'], '#E60000'], ['O2', ['77','78','79'], '#0050FF'], ['EE', ['73'], '#007B85']],
-    'CA' => [['Rogers', ['416','647'], '#DA291C'], ['Bell', ['604','514'], '#00549A'], ['Telus', ['778'], '#4B286D']],
-    'MX' => [['Telcel', ['55','33','81'], '#002F87'], ['AT&T Mexico', ['56','34'], '#00A8E0']],
-    'BR' => [['Vivo', ['21','11'], '#660099'], ['Claro', ['31','41'], '#DA291C']],
-    'FR' => [['Orange France', ['6'], '#FF7900'], ['SFR', ['7'], '#E2001A']],
-    'ES' => [['Movistar', ['6'], '#019DF4'], ['Orange España', ['7'], '#FF7900']],
-    'TR' => [['Turkcell', ['53','54'], '#FFD100'], ['Vodafone TR', ['50','55'], '#E60000']],
-    'SN' => [['Orange Senegal', ['77','78'], '#FF7900'], ['Free Senegal', ['76','70'], '#E2001A']],
-    'CI' => [['Orange Côte d\'Ivoire', ['07','05'], '#FF7900'], ['MTN Côte d\'Ivoire', ['05','04'], '#FFCC00']],
-    'EG' => [['Vodafone Egypt', ['10'], '#E60000'], ['Orange Egypt', ['12'], '#FF7900'], ['Etisalat Egypt', ['11'], '#6AB023']],
-    'AE' => [['Etisalat (e&)', ['50','56'], '#E00800'], ['du', ['52','55','58'], '#00A9CE']],
-    'SA' => [['STC', ['50','53','55'], '#4F008C'], ['Mobily', ['54','56'], '#009BDB']],
-    'IN' => [['Jio', ['70','80','90'], '#0A2885'], ['Airtel India', ['98','99','97'], '#E40000']],
-    'PH' => [['Globe', ['917','918'], '#0056A3'], ['Smart', ['919','920','921'], '#00843D']],
-];
-
+$nvRtTelecom = nv_platform_telecom(null, '../');
 $nvRtMarkets = [];
-foreach ($nvRtGeo['countries'] as $cc => $meta) {
-    $rawOps = $nvRealCarriers[$cc] ?? ($nvRtGeo['operators'][$cc] ?? []);
-    if (empty($rawOps)) {
-        continue;
-    }
+foreach ($nvRtTelecom as $cc => $meta) {
     $ops = [];
-    foreach ($rawOps as $op) {
-        $opName = (string) ($op[0] ?? '');
-        $words = preg_split('/\s+/', trim($opName)) ?: [$opName];
-        $mono = strtoupper(substr($words[0], 0, 1) . (isset($words[1]) ? substr($words[1], 0, 1) : substr($words[0], 1, 1)));
+    foreach (($meta['operators'] ?? []) as $op) {
         $ops[] = [
-            'name'     => $opName,
-            'prefixes' => $op[1] ?? [],
-            'color'    => (string) ($op[2] ?? '#2B5BFF'),
-            'logo'     => $nvRtResolveLogo($opName),
-            'mono'     => $mono,
+            'id'         => (string) ($op['id'] ?? ''),
+            'brand_id'   => (string) ($op['brand_id'] ?? ''),
+            'name'       => (string) ($op['name'] ?? ''),
+            'prefixes'   => $op['prefixes'] ?? [],
+            'color'      => (string) ($op['color'] ?? '#2B5BFF'),
+            'logo'       => (string) ($op['logo'] ?? ''),
+            'mono'       => (string) ($op['mono'] ?? 'NV'),
+            'airtime'    => $op['airtime'] ?? [],
+            'data_plans' => $op['data_plans'] ?? [],
         ];
+    }
+    if (empty($ops)) {
+        continue;
     }
     $low = strtolower((string) $cc);
     $nvRtMarkets[$cc] = [
@@ -95,8 +37,12 @@ foreach ($nvRtGeo['countries'] as $cc => $meta) {
         'name'     => (string) ($meta['name'] ?? $cc),
         'dial'     => (string) ($meta['dial'] ?? ''),
         'currency' => (string) ($meta['currency'] ?? 'USD'),
+        'symbol'   => (string) ($meta['symbol'] ?? '$'),
+        'rate'     => (float) ($meta['rate'] ?? 1),
+        'dec'      => (int) ($meta['dec'] ?? 2),
         'len'      => (int) ($meta['len'] ?? 10),
-        'services' => $meta['services'] ?? [],
+        'example'  => (string) ($meta['example'] ?? ''),
+        'services' => ['airtime', 'data'],
         'flag'     => '../../assets/img/flags/' . $low . '.svg',
         'ops'      => $ops,
     ];

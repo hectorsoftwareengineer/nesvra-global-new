@@ -7,6 +7,7 @@ declare(strict_types=1);
  * notifications mathematically consistent across all 23 Merchant pages.
  */
 require_once dirname(__DIR__, 2) . '/dashboard/partials/wallets-data.php';
+require_once dirname(__DIR__, 2) . '/data/platform-api.php';
 
 $nvMerchantProfile = [
     'legal'          => 'Brightpath Retail Ltd',
@@ -29,6 +30,9 @@ $nvMerchantProfile = [
     'webhook_rate'   => 99.2,
     'key_rotate_days'=> 21,
 ];
+
+$nvMerchantDefaultCountry = nv_platform_country_code((string) ($nvMerchantProfile['country'] ?? 'Nigeria'), 'NG');
+$nvMerchantTelecom = nv_platform_telecom(null, '../');
 
 // Multi-currency merchant wallets (40x scale matching core/views/workspace/views/wallet.php)
 $nvMerchantWallets = nv_get_wallets(40.0);

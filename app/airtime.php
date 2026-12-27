@@ -3,92 +3,32 @@
 declare(strict_types=1);
 $pageTitle = 'International Airtime Recharge | NESVRA Global';
 
-// Real countries, dial codes, lengths, indicative FX rates, operators & prefixes mirroring core/data/geo.php
-$rechargeCountries = [
-    'NG' => [
-        'name' => 'Nigeria', 'dial' => '+234', 'len' => 10, 'currency' => 'NGN', 'symbol' => '₦', 'rate' => 1520, 'dec' => 0,
-        'example' => '803 123 4567',
-        'operators' => [
-            ['name' => 'MTN',     'logo' => 'assets/images/networks/mtn.svg',     'prefixes' => ['803','806','813','816','903','906']],
-            ['name' => 'Airtel',  'logo' => 'assets/images/networks/airtel.svg',  'prefixes' => ['802','808','812','902','907']],
-            ['name' => 'Glo',     'logo' => 'assets/images/networks/glo.svg',     'prefixes' => ['805','807','815','905']],
-            ['name' => '9mobile', 'logo' => 'assets/images/networks/9mobile.svg', 'prefixes' => ['809','817','818','909']],
-        ],
-    ],
-    'GH' => [
-        'name' => 'Ghana', 'dial' => '+233', 'len' => 9, 'currency' => 'GHS', 'symbol' => 'GH₵', 'rate' => 15.4, 'dec' => 2,
-        'example' => '24 123 4567',
-        'operators' => [
-            ['name' => 'MTN Ghana',  'logo' => 'assets/images/networks/mtn.svg',      'prefixes' => ['24','54','55','59']],
-            ['name' => 'Vodafone',   'logo' => 'assets/images/networks/vodafone.svg', 'prefixes' => ['20','50']],
-            ['name' => 'AirtelTigo', 'logo' => 'assets/images/networks/airtel.svg',   'prefixes' => ['26','56','27','57']],
-        ],
-    ],
-    'KE' => [
-        'name' => 'Kenya', 'dial' => '+254', 'len' => 9, 'currency' => 'KES', 'symbol' => 'KSh ', 'rate' => 129, 'dec' => 0,
-        'example' => '712 345 678',
-        'operators' => [
-            ['name' => 'Safaricom', 'logo' => '',                                  'prefixes' => ['70','71','72','79']],
-            ['name' => 'Airtel KE', 'logo' => 'assets/images/networks/airtel.svg', 'prefixes' => ['73','75','78']],
-        ],
-    ],
-    'ZA' => [
-        'name' => 'South Africa', 'dial' => '+27', 'len' => 9, 'currency' => 'ZAR', 'symbol' => 'R', 'rate' => 18.2, 'dec' => 2,
-        'example' => '82 123 4567',
-        'operators' => [
-            ['name' => 'Vodacom', 'logo' => 'assets/images/networks/vodafone.svg', 'prefixes' => ['82','72','76']],
-            ['name' => 'MTN SA',  'logo' => 'assets/images/networks/mtn.svg',      'prefixes' => ['83','73','78']],
-        ],
-    ],
-    'GB' => [
-        'name' => 'United Kingdom', 'dial' => '+44', 'len' => 10, 'currency' => 'GBP', 'symbol' => '£', 'rate' => 0.79, 'dec' => 2,
-        'example' => '7400 123456',
-        'operators' => [
-            ['name' => 'Vodafone UK', 'logo' => 'assets/images/networks/vodafone.svg', 'prefixes' => ['74','75']],
-            ['name' => 'O2 UK',       'logo' => 'assets/images/networks/o2.svg',       'prefixes' => ['77','78','79']],
-        ],
-    ],
-    'US' => [
-        'name' => 'United States', 'dial' => '+1', 'len' => 10, 'currency' => 'USD', 'symbol' => '$', 'rate' => 1, 'dec' => 2,
-        'example' => '212 555 0198',
-        'operators' => [
-            ['name' => 'T-Mobile', 'logo' => 'assets/images/networks/tmobile.svg', 'prefixes' => ['212','310','415']],
-            ['name' => 'AT&T',     'logo' => 'assets/images/networks/att.svg',     'prefixes' => ['312','512','713']],
-            ['name' => 'Verizon',  'logo' => 'assets/images/networks/verizon.svg', 'prefixes' => ['201','617','305']],
-        ],
-    ],
-    'FR' => [
-        'name' => 'France', 'dial' => '+33', 'len' => 9, 'currency' => 'EUR', 'symbol' => '€', 'rate' => 0.92, 'dec' => 2,
-        'example' => '6 12 34 56 78',
-        'operators' => [
-            ['name' => 'Orange FR', 'logo' => 'assets/images/networks/orange.svg', 'prefixes' => ['6','7']],
-        ],
-    ],
-    'IN' => [
-        'name' => 'India', 'dial' => '+91', 'len' => 10, 'currency' => 'INR', 'symbol' => '₹', 'rate' => 84.1, 'dec' => 0,
-        'example' => '98765 43210',
-        'operators' => [
-            ['name' => 'Airtel IN',   'logo' => 'assets/images/networks/airtel.svg',   'prefixes' => ['98','99','97']],
-            ['name' => 'Vodafone IN', 'logo' => 'assets/images/networks/vodafone.svg', 'prefixes' => ['70','80','90']],
-        ],
-    ],
-];
+require_once __DIR__ . '/data/platform-api.php';
 
-$heroNetworks = [
-    ['name' => 'MTN',      'logo' => 'assets/images/networks/mtn.svg'],
-    ['name' => 'Airtel',   'logo' => 'assets/images/networks/airtel.svg'],
-    ['name' => 'Glo',      'logo' => 'assets/images/networks/glo.svg'],
-    ['name' => 'Vodafone', 'logo' => 'assets/images/networks/vodafone.svg'],
-    ['name' => 'Orange',   'logo' => 'assets/images/networks/orange.svg'],
-    ['name' => 'T-Mobile', 'logo' => 'assets/images/networks/tmobile.svg'],
-    ['name' => 'AT&T',     'logo' => 'assets/images/networks/att.svg'],
-    ['name' => 'Verizon',  'logo' => 'assets/images/networks/verizon.svg'],
-    ['name' => 'O2',       'logo' => 'assets/images/networks/o2.svg'],
-];
+// Canonical countries, dial codes, FX rates, operators & prefixes from platform-api.php
+$rechargeCountries = nv_platform_telecom(null, '');
+
+$canonicalBrands = nv_platform_brands('');
+$heroNetworkIds  = ['mtn', 'airtel', 'glo', '9mobile', 'safaricom', 'vodafone', 'orange', 'tmobile', 'att', 'verizon', 'o2'];
+$heroNetworks    = [];
+foreach ($heroNetworkIds as $brandId) {
+    if (isset($canonicalBrands[$brandId]) && $canonicalBrands[$brandId]['logo'] !== '') {
+        $heroNetworks[] = [
+            'name' => $canonicalBrands[$brandId]['name'],
+            'logo' => $canonicalBrands[$brandId]['logo'],
+        ];
+    }
+}
 
 $initialCountry = isset($rechargeCountries[strtoupper((string) ($_GET['country'] ?? ''))])
     ? strtoupper((string) $_GET['country'])
     : 'NG';
+
+$initialCountryMeta = $rechargeCountries[$initialCountry] ?? reset($rechargeCountries);
+$initialOperator    = $initialCountryMeta['operators'][0] ?? [];
+$initialLocalAmt    = 10 * (float) ($initialCountryMeta['rate'] ?? 1);
+$initialDec         = (int) ($initialCountryMeta['dec'] ?? 0);
+$initialReceiveVal  = (string) ($initialCountryMeta['symbol'] ?? '') . number_format($initialLocalAmt, $initialDec);
 
 $airtimeSteps = [
     ['num' => '01', 'icon' => 'ri-global-line',            'title' => 'Enter the number',   'desc' => 'Pick the country and type the local number. Leading zeros are stripped automatically.'],
@@ -248,14 +188,14 @@ require __DIR__ . '/partials/head.php';
                                 <div class="sm:col-span-7">
                                     <label for="rc-phone" class="block text-xs font-semibold text-[#374151]">Phone number</label>
                                     <div class="mt-1.5 flex items-center overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#FAFBFB] transition focus-within:border-[#2F5BFF] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#2F5BFF]/10">
-                                        <span data-rc-dial class="border-r border-[#E5E7EB] bg-white px-4 py-3 text-sm font-bold text-[#111827]">+234</span>
+                                        <span data-rc-dial class="border-r border-[#E5E7EB] bg-white px-4 py-3 text-sm font-bold text-[#111827]"><?= htmlspecialchars((string) ($initialCountryMeta['dial'] ?? '+234'), ENT_QUOTES, 'UTF-8') ?></span>
                                         <input
                                             id="rc-phone"
                                             data-rc-phone
                                             type="tel"
                                             inputmode="numeric"
                                             autocomplete="off"
-                                            placeholder="803 123 4567"
+                                            placeholder="<?= htmlspecialchars((string) ($initialCountryMeta['example'] ?? '803 123 4567'), ENT_QUOTES, 'UTF-8') ?>"
                                             class="w-full bg-transparent px-4 py-3 text-base font-semibold text-[#111827] placeholder:font-normal placeholder:text-slate-400 focus:outline-none"
                                         >
                                     </div>
@@ -342,11 +282,11 @@ require __DIR__ . '/partials/head.php';
                         <div class="space-y-2.5 border-y border-[#EAECEF] py-4 text-sm">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-[#6B7280]">Recipient</span>
-                                <span data-rc-summary-recipient class="font-mono text-xs font-semibold text-[#111827]">Nigeria (+234)</span>
+                                <span data-rc-summary-recipient class="font-mono text-xs font-semibold text-[#111827]"><?= htmlspecialchars((string) ($initialCountryMeta['name'] ?? 'Nigeria') . ' (' . (string) ($initialCountryMeta['dial'] ?? '+234') . ')', ENT_QUOTES, 'UTF-8') ?></span>
                             </div>
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-[#6B7280]">Network</span>
-                                <span data-rc-summary-network class="font-semibold text-[#111827]">MTN</span>
+                                <span data-rc-summary-network class="font-semibold text-[#111827]"><?= htmlspecialchars((string) ($initialOperator['name'] ?? 'MTN Nigeria'), ENT_QUOTES, 'UTF-8') ?></span>
                             </div>
                             <div class="flex items-baseline justify-between pt-2">
                                 <span class="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">You pay</span>
@@ -354,7 +294,7 @@ require __DIR__ . '/partials/head.php';
                             </div>
                             <div class="flex items-baseline justify-between">
                                 <span data-rc-receive-label class="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">Receives ~</span>
-                                <span data-rc-receive-val class="font-heading text-xl font-semibold text-emerald-700">₦15,200</span>
+                                <span data-rc-receive-val class="font-heading text-xl font-semibold text-emerald-700"><?= htmlspecialchars($initialReceiveVal, ENT_QUOTES, 'UTF-8') ?></span>
                             </div>
                             <p data-rc-rate-note class="pt-1 text-[11px] text-[#6B7280]">
                                 Indicative rate &middot; Fee: <strong class="text-emerald-600">$0.00</strong>

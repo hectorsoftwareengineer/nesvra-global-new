@@ -105,7 +105,7 @@ $statusCls = static fn(string $s): string => match ($s) {
                             <td data-label="Amount" class="is-num">
                                 <strong><?= htmlspecialchars($amtStr, ENT_QUOTES, 'UTF-8') ?></strong>
                                 <?php if ($inv['cur'] !== 'USD'): ?>
-                                    <div class="nv-muted" style="font-size:11px"><?= nv_fmt_usd((float) $inv['usd']) ?></div>
+                                    <div class="nv-muted" style="font-size:11px"><?= nv_fmt_local((float) $inv['usd']) ?></div>
                                 <?php endif; ?>
                             </td>
                             <td data-label="Status"><span class="nv-pill <?= $statusCls($inv['status']) ?>"><?= htmlspecialchars($inv['status'], ENT_QUOTES, 'UTF-8') ?></span></td>
@@ -260,7 +260,7 @@ $statusCls = static fn(string $s): string => match ($s) {
                 </thead>
                 <tbody>
                     <?php foreach ($nvMerchantPlatformBills as $pb):
-                        $pbStr = nv_fmt_usd((float) $pb['amount']);
+                        $pbStr = nv_fmt_local((float) $pb['amount']);
                     ?>
                         <tr>
                             <td data-label="Statement">

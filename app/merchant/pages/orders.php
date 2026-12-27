@@ -109,7 +109,7 @@ $channels = array_values(array_unique(array_column($nvMerchantOrders, 'channel')
                             <td data-label="Gross" class="is-num">
                                 <strong><?= htmlspecialchars($grossStr, ENT_QUOTES, 'UTF-8') ?></strong>
                                 <?php if ($o['cur'] !== 'USD'): ?>
-                                    <div class="nv-muted" style="font-size:11px"><?= nv_fmt_usd((float) $o['usd']) ?></div>
+                                    <div class="nv-muted" style="font-size:11px"><?= nv_fmt_local((float) $o['usd']) ?></div>
                                 <?php endif; ?>
                             </td>
                             <td data-label="Net margin" class="is-num" style="color:#0A8F5E"><strong>+<?= htmlspecialchars($marginStr, ENT_QUOTES, 'UTF-8') ?></strong></td>

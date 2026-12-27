@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+require_once __DIR__ . '/data/platform-api.php';
 $pageTitle = 'Whole Marketplace | NESVRA Global';
 
 $categories = [
@@ -14,26 +15,42 @@ $categories = [
     ['label' => 'Deals',         'href' => 'deals.php',       'icon' => 'ri-price-tag-3-line','bg' => '#DDE3F4', 'ink' => '#0B1B3F'],
 ];
 
-$mkGiftCards = [
-    ['slug' => 'amazon-gift-card',      'brand' => 'Amazon',      'name' => 'Amazon Gift Card',      'category' => 'Shopping',       'region' => 'Global', 'available' => true, 'price_from' => 10.00, 'discount' => 0, 'logo' => 'assets/images/brands/amazon.svg',      'colors' => ['#FF9900', '#E47911'], 'href' => 'gift-card.php?slug=amazon-gift-card'],
-    ['slug' => 'netflix-gift-card',     'brand' => 'Netflix',     'name' => 'Netflix Gift Card',     'category' => 'Streaming',      'region' => 'Global', 'available' => true, 'price_from' => 15.00, 'discount' => 0, 'logo' => 'assets/images/brands/netflix.svg',     'colors' => ['#E50914', '#831010'], 'href' => 'gift-card.php?slug=netflix-gift-card'],
-    ['slug' => 'apple-store-card',      'brand' => 'Apple',       'name' => 'Apple Store Card',      'category' => 'Digital stores', 'region' => 'Global', 'available' => true, 'price_from' => 10.00, 'discount' => 0, 'logo' => 'assets/images/brands/apple.svg',       'colors' => ['#2C2C30', '#111113'], 'href' => 'gift-card.php?slug=apple-store-card'],
-    ['slug' => 'spotify-gift-card',     'brand' => 'Spotify',     'name' => 'Spotify Gift Card',     'category' => 'Entertainment',  'region' => 'Global', 'available' => true, 'price_from' => 10.00, 'discount' => 0, 'logo' => 'assets/images/brands/spotify.svg',     'colors' => ['#1DB954', '#0F6B2F'], 'href' => 'gift-card.php?slug=spotify-gift-card'],
-];
+$mkAllCatalog = nv_platform_gift_cards('');
+$mkMapCard = static function (array $item, string $detailPage): array {
+    $discount = (int) ($item['discount'] ?? 0);
+    $priceFrom = (float) ($item['price_from'] ?? 0);
+    $card = [
+        'slug'       => (string) $item['slug'],
+        'brand'      => (string) $item['brand'],
+        'name'       => (string) $item['name'],
+        'category'   => (string) ($item['sub'] ?? ''),
+        'region'     => (string) ($item['region'] ?? 'Global'),
+        'available'  => true,
+        'price_from' => $priceFrom,
+        'discount'   => $discount,
+        'logo'       => (string) ($item['logo'] ?? ''),
+        'colors'     => (array) ($item['colors'] ?? ['#081F5C', '#2563FF']),
+        'href'       => $detailPage . '?slug=' . $item['slug'],
+    ];
+    if ($discount > 0 && $discount < 100) {
+        $card['original_price'] = round($priceFrom / (1 - $discount / 100), 2);
+    }
+    return $card;
+};
 
-$mkGaming = [
-    ['slug' => 'gameforge-pc-wallet',      'brand' => 'Steam',       'name' => 'Steam PC Wallet Code',      'category' => 'PC',            'region' => 'Global',         'available' => true, 'price_from' => 5.00,  'discount' => 0, 'logo' => 'assets/images/brands/steam.svg',       'colors' => ['#1B2838', '#2A475E'], 'href' => 'gaming-item.php?slug=gameforge-pc-wallet'],
-    ['slug' => 'playvault-console-credit', 'brand' => 'PlayStation', 'name' => 'PlayStation Console Credit','category' => 'Console',       'region' => 'US, GB, DE +4',  'available' => true, 'price_from' => 10.00, 'discount' => 0, 'logo' => 'assets/images/brands/playstation.svg', 'colors' => ['#0070D1', '#003791'], 'href' => 'gaming-item.php?slug=playvault-console-credit'],
-    ['slug' => 'legends-arena-gems',       'brand' => 'Roblox',      'name' => 'Roblox Digital Credit',     'category' => 'Mobile gaming', 'region' => 'Global',         'available' => true, 'price_from' => 5.00,  'discount' => 0, 'logo' => 'assets/images/brands/roblox.svg',      'colors' => ['#4F46E5', '#2E1065'], 'href' => 'gaming-item.php?slug=legends-arena-gems'],
-    ['slug' => 'nexus-console-store-card', 'brand' => 'Epic Games',  'name' => 'Epic Games Store Card',     'category' => 'Console',       'region' => 'US, GB, CA +2',  'available' => true, 'price_from' => 14.55, 'discount' => 3, 'original_price' => 15.00, 'logo' => 'assets/images/brands/epicgames.svg', 'colors' => ['#059669', '#064E3B'], 'href' => 'gaming-item.php?slug=nexus-console-store-card'],
-];
-
-$mkSoftware = [
-    ['slug' => 'streamwave-premium',   'brand' => 'Spotify', 'name' => 'Spotify Premium Membership', 'category' => 'Streaming and memberships', 'region' => 'Global', 'available' => true, 'price_from' => 12.00,  'discount' => 0,  'logo' => 'assets/images/brands/spotify.svg', 'colors' => ['#1DB954', '#128C3D'], 'href' => 'software-item.php?slug=streamwave-premium'],
-    ['slug' => 'secureshield-vpn',     'brand' => 'NordVPN', 'name' => 'NordVPN, 1 year',            'category' => 'Software licences',         'region' => 'Global', 'available' => true, 'price_from' => 31.20,  'discount' => 20, 'original_price' => 39.00,  'logo' => 'assets/images/brands/nordvpn.svg', 'colors' => ['#4687FF', '#1E40AF'], 'href' => 'software-item.php?slug=secureshield-vpn'],
-    ['slug' => 'docflow-office-suite', 'brand' => 'Notion',  'name' => 'Notion Plus, 1 year',        'category' => 'Productivity tools',        'region' => 'Global', 'available' => true, 'price_from' => 58.65,  'discount' => 15, 'original_price' => 69.00,  'logo' => 'assets/images/brands/notion.svg',  'colors' => ['#1F2937', '#0F172A'], 'href' => 'software-item.php?slug=docflow-office-suite'],
-    ['slug' => 'canvasly-pro',         'brand' => 'Figma',   'name' => 'Figma Pro, 1 year',          'category' => 'Design tools',              'region' => 'Global', 'available' => true, 'price_from' => 107.10, 'discount' => 10, 'original_price' => 119.00, 'logo' => 'assets/images/brands/figma.svg',   'colors' => ['#A259FF', '#6D28D9'], 'href' => 'software-item.php?slug=canvasly-pro'],
-];
+$mkGiftCards = [];
+$mkGaming = [];
+$mkSoftware = [];
+foreach ($mkAllCatalog as $item) {
+    $division = (string) ($item['division'] ?? '');
+    if ($division === 'gift-cards' && count($mkGiftCards) < 4) {
+        $mkGiftCards[] = $mkMapCard($item, 'gift-card.php');
+    } elseif ($division === 'gaming' && count($mkGaming) < 4) {
+        $mkGaming[] = $mkMapCard($item, 'gaming-item.php');
+    } elseif ($division === 'digital-products' && count($mkSoftware) < 4) {
+        $mkSoftware[] = $mkMapCard($item, 'software-item.php');
+    }
+}
 
 require __DIR__ . '/partials/head.php';
 ?>

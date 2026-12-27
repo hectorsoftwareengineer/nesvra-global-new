@@ -102,7 +102,7 @@ $statusCls = static fn(string $s): string => match ($s) {
                             </td>
                             <td data-label="Batch"><span class="nv-muted"><?= htmlspecialchars($v['batch'], ENT_QUOTES, 'UTF-8') ?></span></td>
                             <td data-label="Expiry"><span class="nv-muted"><?= htmlspecialchars($v['expiry'], ENT_QUOTES, 'UTF-8') ?></span></td>
-                            <td data-label="Unit cost" class="is-num"><strong><?= nv_fmt_usd((float) $v['cost_usd']) ?></strong></td>
+                            <td data-label="Unit cost" class="is-num"><strong><?= nv_fmt_local((float) $v['cost_usd']) ?></strong></td>
                             <td data-label="Status"><span class="nv-pill <?= $statusCls($v['status']) ?>"><?= htmlspecialchars($v['status'], ENT_QUOTES, 'UTF-8') ?></span></td>
                             <td data-label="Action" class="is-num">
                                 <button type="button" class="nv-btn-ghost nv-minv-reveal" style="height:30px;padding:0 10px;font-size:12px">Reveal</button>

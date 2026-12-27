@@ -69,9 +69,9 @@ $activeTab = in_array($tabParam, ['wholesale', 'rules', 'fees'], true) ? $tabPar
                                 </div>
                             </td>
                             <td data-label="Category"><span class="nv-muted"><?= htmlspecialchars($item['category'], ENT_QUOTES, 'UTF-8') ?></span></td>
-                            <td data-label="Wholesale buy" class="is-num"><strong><?= nv_fmt_usd((float) $item['wholesale_usd']) ?></strong></td>
-                            <td data-label="Suggested retail" class="is-num"><?= nv_fmt_usd((float) $item['retail_usd']) ?></td>
-                            <td data-label="Net spread" class="is-num" style="color:#0A8F5E"><strong>+<?= nv_fmt_usd($spread) ?></strong></td>
+                            <td data-label="Wholesale buy" class="is-num"><strong><?= nv_fmt_local((float) $item['wholesale_usd']) ?></strong></td>
+                            <td data-label="Suggested retail" class="is-num"><?= nv_fmt_local((float) $item['retail_usd']) ?></td>
+                            <td data-label="Net spread" class="is-num" style="color:#0A8F5E"><strong>+<?= nv_fmt_local($spread) ?></strong></td>
                             <td data-label="Margin %" class="is-num"><span class="nv-pill is-good"><?= number_format((float) $item['margin_pct'], 1) ?>%</span></td>
                         </tr>
                     <?php endforeach; ?>

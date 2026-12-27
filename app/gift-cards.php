@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+require_once __DIR__ . '/data/platform-api.php';
 $pageTitle = 'Digital Gift Cards | NESVRA Global';
 
 // Gift cards catalogue mirroring core/data/catalogue.php categories & real card schema for app/partials/gift-card.php
@@ -17,80 +18,35 @@ $giftCategories = [
     'corporate'     => 'Corporate rewards',
 ];
 
-$allGiftCards = [
-    [
-        'slug' => 'amazon-gift-card', 'brand' => 'Amazon', 'name' => 'Amazon Gift Card',
-        'sub' => 'shopping', 'category' => 'Shopping', 'region' => 'Global', 'available' => true,
-        'price_from' => 10.00, 'discount' => 0, 'logo' => 'assets/images/brands/amazon.svg',
-        'colors' => ['#FF9900', '#E47911'], 'href' => 'gift-card.php?slug=amazon-gift-card', 'pop' => 99,
-    ],
-    [
-        'slug' => 'netflix-gift-card', 'brand' => 'Netflix', 'name' => 'Netflix Gift Card',
-        'sub' => 'streaming', 'category' => 'Streaming', 'region' => 'Global', 'available' => true,
-        'price_from' => 15.00, 'discount' => 0, 'logo' => 'assets/images/brands/netflix.svg',
-        'colors' => ['#E50914', '#831010'], 'href' => 'gift-card.php?slug=netflix-gift-card', 'pop' => 96,
-    ],
-    [
-        'slug' => 'apple-store-card', 'brand' => 'Apple', 'name' => 'Apple Store Card',
-        'sub' => 'digital-stores', 'category' => 'Digital stores', 'region' => 'Global', 'available' => true,
-        'price_from' => 10.00, 'discount' => 0, 'logo' => 'assets/images/brands/apple.svg',
-        'colors' => ['#2C2C30', '#111113'], 'href' => 'gift-card.php?slug=apple-store-card', 'pop' => 95,
-    ],
-    [
-        'slug' => 'playstation-gift-card', 'brand' => 'PlayStation', 'name' => 'PlayStation Gift Card',
-        'sub' => 'gaming', 'category' => 'Gaming', 'region' => 'Global', 'available' => true,
-        'price_from' => 10.00, 'discount' => 0, 'logo' => 'assets/images/brands/playstation.svg',
-        'colors' => ['#00439C', '#001F5C'], 'href' => 'gift-card.php?slug=playstation-gift-card', 'pop' => 94,
-    ],
-    [
-        'slug' => 'spotify-gift-card', 'brand' => 'Spotify', 'name' => 'Spotify Gift Card',
-        'sub' => 'entertainment', 'category' => 'Entertainment', 'region' => 'Global', 'available' => true,
-        'price_from' => 10.00, 'discount' => 0, 'logo' => 'assets/images/brands/spotify.svg',
-        'colors' => ['#1DB954', '#0F6B2F'], 'href' => 'gift-card.php?slug=spotify-gift-card', 'pop' => 90,
-    ],
-    [
-        'slug' => 'steam-gift-card', 'brand' => 'Steam', 'name' => 'Steam Wallet Gift Card',
-        'sub' => 'gaming', 'category' => 'Gaming', 'region' => 'Global', 'available' => true,
-        'price_from' => 10.00, 'discount' => 3, 'original_price' => 10.30, 'logo' => 'assets/images/brands/steam.svg',
-        'colors' => ['#2A475E', '#171A21'], 'href' => 'gift-card.php?slug=steam-gift-card', 'pop' => 92,
-    ],
-    [
-        'slug' => 'roblox-gift-card', 'brand' => 'Roblox', 'name' => 'Roblox Digital Card',
-        'sub' => 'gaming', 'category' => 'Gaming', 'region' => 'Global', 'available' => true,
-        'price_from' => 10.00, 'discount' => 0, 'logo' => 'assets/images/brands/roblox.svg',
-        'colors' => ['#3949AB', '#1A237E'], 'href' => 'gift-card.php?slug=roblox-gift-card', 'pop' => 88,
-    ],
-    [
-        'slug' => 'wanderly-travel-card', 'brand' => 'Wanderly', 'name' => 'Wanderly Travel Card',
-        'sub' => 'travel', 'category' => 'Travel', 'region' => 'US, GB, FR +4', 'available' => true,
-        'price_from' => 50.00, 'discount' => 0, 'logo' => '',
-        'colors' => ['#20BCEB', '#0F766E'], 'href' => 'gift-card.php?slug=wanderly-travel-card', 'pop' => 76,
-    ],
-    [
-        'slug' => 'staynest-hotel-card', 'brand' => 'StayNest', 'name' => 'StayNest Hotel Card',
-        'sub' => 'travel', 'category' => 'Travel', 'region' => 'US, GB, AE +2', 'available' => true,
-        'price_from' => 50.00, 'discount' => 2, 'original_price' => 51.00, 'logo' => '',
-        'colors' => ['#18243A', '#2563FF'], 'href' => 'gift-card.php?slug=staynest-hotel-card', 'pop' => 72,
-    ],
-    [
-        'slug' => 'tasty-table-dining-card', 'brand' => 'Tasty Table', 'name' => 'Tasty Table Dining Card',
-        'sub' => 'restaurants', 'category' => 'Dining', 'region' => 'US, GB, NG +3', 'available' => true,
-        'price_from' => 20.00, 'discount' => 4, 'original_price' => 20.85, 'logo' => '',
-        'colors' => ['#E8553D', '#9A3412'], 'href' => 'gift-card.php?slug=tasty-table-dining-card', 'pop' => 70,
-    ],
-    [
-        'slug' => 'glow-and-co-beauty-card', 'brand' => 'Glow & Co', 'name' => 'Glow & Co Beauty Card',
-        'sub' => 'lifestyle', 'category' => 'Lifestyle', 'region' => 'US, GB, FR +2', 'available' => true,
-        'price_from' => 25.00, 'discount' => 0, 'logo' => '',
-        'colors' => ['#DB2777', '#F59E0B'], 'href' => 'gift-card.php?slug=glow-and-co-beauty-card', 'pop' => 68,
-    ],
-    [
-        'slug' => 'nesvra-rewards-card', 'brand' => 'NESVRA', 'name' => 'NESVRA Rewards Card',
-        'sub' => 'corporate', 'category' => 'Corporate rewards', 'region' => 'Global', 'available' => true,
-        'price_from' => 10.00, 'discount' => 0, 'logo' => '',
-        'colors' => ['#081F5C', '#FF8A00'], 'href' => 'gift-card.php?slug=nesvra-rewards-card', 'pop' => 80,
-    ],
-];
+$allGiftCards = [];
+foreach (nv_platform_gift_cards('') as $item) {
+    if (($item['division'] ?? '') !== 'gift-cards') {
+        continue;
+    }
+    $subLabel = (string) ($item['sub'] ?? 'Shopping');
+    $subSlug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower(str_replace('&', 'and', $subLabel))), '-');
+    $discount = (int) ($item['discount'] ?? 0);
+    $priceFrom = (float) ($item['price_from'] ?? 0);
+    $card = [
+        'slug'       => (string) $item['slug'],
+        'brand'      => (string) $item['brand'],
+        'name'       => (string) $item['name'],
+        'sub'        => $subSlug,
+        'category'   => $subLabel,
+        'region'     => (string) ($item['region'] ?? 'Global'),
+        'available'  => true,
+        'price_from' => $priceFrom,
+        'discount'   => $discount,
+        'logo'       => (string) ($item['logo'] ?? ''),
+        'colors'     => (array) ($item['colors'] ?? ['#081F5C', '#2563FF']),
+        'href'       => 'gift-card.php?slug=' . $item['slug'],
+        'pop'        => (int) ($item['popularity'] ?? 80),
+    ];
+    if ($discount > 0 && $discount < 100) {
+        $card['original_price'] = round($priceFrom / (1 - $discount / 100), 2);
+    }
+    $allGiftCards[] = $card;
+}
 
 $initialCat = isset($giftCategories[$_GET['cat'] ?? '']) ? (string) $_GET['cat'] : 'all';
 $initialBrand = strtolower(trim((string) ($_GET['brand'] ?? '')));

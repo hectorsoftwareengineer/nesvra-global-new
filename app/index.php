@@ -8,8 +8,6 @@ require __DIR__ . '/partials/head.php';
 <body>
     <?php require __DIR__ . '/partials/navbar.php'; ?>
     <main id="app">
-
-
         <?php
         // 3D Glossy Squircle Brand & Network Tiles for Hero Cloud-Landing Marquee
         $heroBrandTiles = [

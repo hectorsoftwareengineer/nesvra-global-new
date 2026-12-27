@@ -89,7 +89,7 @@ $cntPaused = count(array_filter($nvMerchantPaymentLinks, static fn($l) => $l['st
                             <td data-label="Collected" class="is-num">
                                 <strong><?= htmlspecialchars($colStr, ENT_QUOTES, 'UTF-8') ?></strong>
                                 <?php if ($lnk['cur'] !== 'USD'): ?>
-                                    <div class="nv-muted" style="font-size:11px"><?= nv_fmt_usd((float) $lnk['usd']) ?></div>
+                                    <div class="nv-muted" style="font-size:11px"><?= nv_fmt_local((float) $lnk['usd']) ?></div>
                                 <?php endif; ?>
                             </td>
                             <td data-label="Status">

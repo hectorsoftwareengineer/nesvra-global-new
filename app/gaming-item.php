@@ -2,35 +2,70 @@
 
 declare(strict_types=1);
 
-$gamingCatalogue = [
-    'gameforge-pc-wallet' => [
-        'brand' => 'Steam', 'name' => 'Steam PC Wallet Code', 'category' => 'PC', 'region' => 'Global',
-        'logo' => 'assets/images/brands/steam.svg', 'colors' => ['#1B2838', '#2A475E'],
-        'denoms' => [5, 10, 20, 50, 100], 'discount' => 0, 'eta' => '5 minutes',
-        'platform' => 'Windows, macOS, Linux', 'code_type' => 'Wallet code',
-        'redeem' => 'Open Steam, click Games, choose Redeem a Steam Wallet Code and paste the key shown in your NESVRA receipt.',
+require_once __DIR__ . '/data/platform-api.php';
+
+$gamingMeta = [
+    'steam-pc-wallet' => [
+        'platform'  => 'Windows, macOS, Linux',
+        'code_type' => 'Wallet code',
+        'redeem'    => 'Open Steam, click Games, choose Redeem a Steam Wallet Code and paste the key shown in your NESVRA receipt.',
     ],
-    'playvault-console-credit' => [
-        'brand' => 'PlayStation', 'name' => 'PlayStation Console Credit', 'category' => 'Console', 'region' => 'US, GB, DE +4',
-        'logo' => 'assets/images/brands/playstation.svg', 'colors' => ['#0070D1', '#003791'],
-        'denoms' => [10, 20, 50, 75], 'discount' => 0, 'eta' => '5 minutes',
-        'platform' => 'PS4, PS5', 'code_type' => 'Store credit',
-        'redeem' => 'Sign in to the PlayStation Store on console or web, open Redeem Codes and enter your 12-digit voucher.',
+    'playstation-console-credit' => [
+        'platform'  => 'PS4, PS5',
+        'code_type' => 'Store credit',
+        'redeem'    => 'Sign in to the PlayStation Store on console or web, open Redeem Codes and enter your 12-digit voucher.',
     ],
-    'legends-arena-gems' => [
-        'brand' => 'Roblox', 'name' => 'Roblox Digital Credit', 'category' => 'Mobile gaming', 'region' => 'Global',
-        'logo' => 'assets/images/brands/roblox.svg', 'colors' => ['#4F46E5', '#2E1065'],
-        'denoms' => [5, 10, 25, 50], 'discount' => 0, 'eta' => '5 minutes',
-        'platform' => 'Mobile, PC, Console', 'code_type' => 'Digital PIN',
-        'redeem' => 'Visit roblox.com/redeem, sign in to your account and type the digital PIN from your email or account receipt.',
+    'roblox-digital-credit' => [
+        'platform'  => 'Mobile, PC, Console',
+        'code_type' => 'Digital PIN',
+        'redeem'    => 'Visit roblox.com/redeem, sign in to your account and type the digital PIN from your email or account receipt.',
     ],
-    'nexus-console-store-card' => [
-        'brand' => 'Epic Games', 'name' => 'Epic Games Store Card', 'category' => 'Console', 'region' => 'US, GB, CA +2',
-        'logo' => 'assets/images/brands/epicgames.svg', 'colors' => ['#059669', '#064E3B'],
-        'denoms' => [15, 25, 50, 100], 'discount' => 3, 'eta' => '5 minutes',
-        'platform' => 'PC, Console, Mobile', 'code_type' => 'Store card',
-        'redeem' => 'Sign in at store.epicgames.com, open your account menu, choose Redeem Code and paste your digital voucher.',
+    'epic-games-store-card' => [
+        'platform'  => 'PC, Console, Mobile',
+        'code_type' => 'Store card',
+        'redeem'    => 'Sign in at store.epicgames.com, open your account menu, choose Redeem Code and paste your digital voucher.',
     ],
+];
+
+$defaultGamingMeta = [
+    'platform'  => 'PC, Console, Mobile',
+    'code_type' => 'Digital code',
+    'redeem'    => 'Sign in to your account for this brand, open Redeem Code and paste the digital key shown in your NESVRA receipt.',
+];
+
+$gamingCatalogue = [];
+foreach (nv_platform_gift_cards('') as $item) {
+    if (($item['division'] ?? '') !== 'gaming') {
+        continue;
+    }
+    $itemSlug = (string) ($item['slug'] ?? '');
+    if ($itemSlug === '') {
+        continue;
+    }
+    $meta = $gamingMeta[$itemSlug] ?? $defaultGamingMeta;
+    $eta = '5 minutes';
+    if (preg_match('/(\d+\s*minutes?)/i', (string) ($item['delivery_estimate'] ?? ''), $m)) {
+        $eta = $m[1];
+    }
+    $denoms = array_values(array_map('intval', (array) ($item['denominations'] ?? [])));
+    $gamingCatalogue[$itemSlug] = [
+        'brand'     => (string) ($item['brand'] ?? 'NESVRA'),
+        'name'      => (string) ($item['name'] ?? $itemSlug),
+        'category'  => (string) ($item['sub'] ?? 'Gaming'),
+        'region'    => (string) ($item['region'] ?? 'Global'),
+        'logo'      => (string) ($item['logo'] ?? ''),
+        'colors'    => (is_array($item['colors'] ?? null) && count($item['colors']) >= 2) ? $item['colors'] : ['#1D1B2E', '#7A5CFA'],
+        'denoms'    => !empty($denoms) ? $denoms : [10],
+        'discount'  => (int) ($item['discount'] ?? 0),
+        'eta'       => $eta,
+        'platform'  => (string) $meta['platform'],
+        'code_type' => (string) $meta['code_type'],
+        'redeem'    => (string) $meta['redeem'],
+    ];
+}
+
+// Legacy non-canonical gaming items preserved for existing catalogue links
+$legacyGamingItems = [
     'skyclash-coins' => [
         'brand' => 'SkyClash', 'name' => 'SkyClash Coins', 'category' => 'Mobile gaming', 'region' => 'Global',
         'logo' => '', 'colors' => ['#0EA5E9', '#0369A1'],
@@ -74,9 +109,19 @@ $gamingCatalogue = [
         'redeem' => 'Log in to your ArcadeHub account, open Subscriptions, select Activate Pass and enter your 12-month code.',
     ],
 ];
+$gamingCatalogue += $legacyGamingItems;
 
-$slug = (string) ($_GET['slug'] ?? 'gameforge-pc-wallet');
-$product = $gamingCatalogue[$slug] ?? $gamingCatalogue['gameforge-pc-wallet'];
+$gamingAliases = [
+    'gameforge-pc-wallet'      => 'steam-pc-wallet',
+    'playvault-console-credit' => 'playstation-console-credit',
+    'legends-arena-gems'       => 'roblox-digital-credit',
+    'nexus-console-store-card' => 'epic-games-store-card',
+];
+
+$rawSlug = (string) ($_GET['slug'] ?? 'steam-pc-wallet');
+$slug = $gamingAliases[$rawSlug] ?? $rawSlug;
+$defaultSlug = (string) (array_key_first($gamingCatalogue) ?? 'steam-pc-wallet');
+$product = $gamingCatalogue[$slug] ?? $gamingCatalogue[$defaultSlug];
 $c1 = htmlspecialchars($product['colors'][0], ENT_QUOTES, 'UTF-8');
 $c2 = htmlspecialchars($product['colors'][1], ENT_QUOTES, 'UTF-8');
 $defaultVal = (float) $product['denoms'][0];

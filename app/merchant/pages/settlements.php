@@ -93,7 +93,7 @@ $currencies = array_values(array_unique(array_column($nvMerchantSettlements, 'cu
                             <td data-label="Net settled" class="is-num">
                                 <strong style="color:#0A8F5E"><?= htmlspecialchars($netStr, ENT_QUOTES, 'UTF-8') ?></strong>
                                 <?php if ($s['cur'] !== 'USD'): ?>
-                                    <div class="nv-muted" style="font-size:11px"><?= nv_fmt_usd((float) $s['usd']) ?></div>
+                                    <div class="nv-muted" style="font-size:11px"><?= nv_fmt_local((float) $s['usd']) ?></div>
                                 <?php endif; ?>
                             </td>
                             <td data-label="Status"><span class="nv-pill <?= $statusCls($s['status']) ?>"><?= htmlspecialchars($s['status'], ENT_QUOTES, 'UTF-8') ?></span></td>

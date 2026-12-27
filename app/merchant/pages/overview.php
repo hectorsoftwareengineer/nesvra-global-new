@@ -13,7 +13,7 @@ $recentOrders = array_slice($nvMerchantOrders, 0, 6);
 $kpiCards = [
     [
         'label' => 'Gross sales (30d)',
-        'value' => nv_fmt_usd((float) $m['gross_sales_30d']),
+        'value' => nv_fmt_local((float) $m['gross_sales_30d']),
         'sub'   => '+6.4% vs October',
         'spark' => '2,20 14,17 26,15 38,12 50,9 62,7 72,4',
         'href'  => 'index.php?page=analytics',
@@ -22,7 +22,7 @@ $kpiCards = [
     [
         'label' => 'Orders & net margin',
         'value' => number_format((int) $m['orders_30d']),
-        'sub'   => nv_fmt_usd((float) $m['margin_30d']) . ' net margin (7.1%)',
+        'sub'   => nv_fmt_local((float) $m['margin_30d']) . ' net margin (7.1%)',
         'spark' => '2,18 14,16 26,14 38,13 50,10 62,8 72,5',
         'href'  => 'index.php?page=orders',
         'svg'   => '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>',
@@ -177,7 +177,7 @@ $statusCls = static fn(string $st): string => match ($st) {
                         $hSales = round(($mo['sales'] / $maxSales) * 100, 1);
                         $hMargin = max(6, round(($mo['margin'] / $maxSales) * 100, 1));
                     ?>
-                        <div class="nv-chart__col" title="<?= $mo['m'] ?>: Sales <?= nv_fmt_usd((float) $mo['sales']) ?>, Margin <?= nv_fmt_usd((float) $mo['margin']) ?>">
+                        <div class="nv-chart__col" title="<?= $mo['m'] ?>: Sales <?= nv_fmt_local((float) $mo['sales']) ?>, Margin <?= nv_fmt_local((float) $mo['margin']) ?>">
                             <div class="nv-chart__stack">
                                 <span class="nv-chart__seg" style="height:<?= $hSales ?>%;background:var(--nv-brand-blue)"></span>
                                 <span class="nv-chart__seg" style="height:<?= $hMargin ?>%;background:var(--nv-brand-orange)"></span>
@@ -188,7 +188,7 @@ $statusCls = static fn(string $st): string => match ($st) {
                 <div class="nv-chart__labels">
                     <?php foreach ($nvMerchantMonthly as $mo): ?>
                         <div>
-                            <span class="nv-chart__total"><?= nv_fmt_usd((float) $mo['sales']) ?></span>
+                            <span class="nv-chart__total"><?= nv_fmt_local((float) $mo['sales']) ?></span>
                             <?= htmlspecialchars($mo['m'], ENT_QUOTES, 'UTF-8') ?>
                         </div>
                     <?php endforeach; ?>
@@ -254,7 +254,7 @@ $statusCls = static fn(string $st): string => match ($st) {
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M3 10h18"/><path d="M5 6l7-3 7 3"/><path d="M6 10v8"/><path d="M18 10v8"/></svg>
                 </span>
                 <div class="nv-drum__copy">
-                    <b>Next settlement: <?= nv_fmt_usd((float) $m['next_settle_usd']) ?></b>
+                    <b>Next settlement: <?= nv_fmt_local((float) $m['next_settle_usd']) ?></b>
                     <small>Cleared &amp; scheduled for payout tomorrow.</small>
                 </div>
                 <a href="index.php?page=settlements" class="nv-drum__go" aria-label="View settlements">
@@ -341,7 +341,7 @@ $statusCls = static fn(string $st): string => match ($st) {
 
     <div class="nv-footnote">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-        <span><strong>Merchant multi-currency portfolio: <?= nv_fmt_usd($nvMerchantTotalUsd) ?> USD equiv.</strong> Balances settle per currency from invoices and payment links, while wholesale API orders remain anchored in USD.</span>
+        <span><strong>Merchant multi-currency portfolio: <?= nv_fmt_local($nvMerchantTotalUsd) ?> <?= htmlspecialchars($nvActiveCur, ENT_QUOTES, 'UTF-8') ?> equiv.</strong> Balances settle per currency from invoices and payment links, while wholesale API orders remain anchored in USD.</span>
     </div>
 
 </div>

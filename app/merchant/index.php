@@ -58,7 +58,7 @@ $nvWorkspace = [
     'overviewGreeting' => 'Welcome back, ' . $nvMerchantProfile['trading'],
     'overviewSubtitle' => 'Monitor wholesale orders, multi-currency settlements, API health, and payouts.',
     'spotlight'        => [
-        'title' => 'Next settlement: ' . nv_fmt_usd((float) $nvMerchantProfile['next_settle_usd']),
+        'title' => 'Next settlement: ' . nv_fmt_local((float) $nvMerchantProfile['next_settle_usd']),
         'sub'   => 'Scheduled for tomorrow',
         'href'  => 'index.php?page=settlements',
         'aria'  => 'View settlements',

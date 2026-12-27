@@ -85,7 +85,7 @@ $statusCls = static fn(string $s): string => match ($s) {
                             <td data-label="Amount" class="is-num">
                                 <strong><?= htmlspecialchars($amtStr, ENT_QUOTES, 'UTF-8') ?></strong>
                                 <?php if ($p['cur'] !== 'USD'): ?>
-                                    <div class="nv-muted" style="font-size:11px"><?= nv_fmt_usd((float) $p['usd']) ?></div>
+                                    <div class="nv-muted" style="font-size:11px"><?= nv_fmt_local((float) $p['usd']) ?></div>
                                 <?php endif; ?>
                             </td>
                             <td data-label="Approver"><span class="nv-muted"><?= htmlspecialchars($p['approver'], ENT_QUOTES, 'UTF-8') ?></span></td>

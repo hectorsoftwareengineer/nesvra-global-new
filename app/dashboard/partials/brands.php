@@ -3,174 +3,76 @@
 declare(strict_types=1);
 /**
  * Global Brand SVG Registry & Badge Renderer (app/dashboard/partials/brands.php)
- * Shared across Customer, Merchant, and future NESVRA workspaces.
- * Automatically loaded by layout-start.php so every page can render authentic
- * brand SVGs and names from a single source of truth.
+ * Thin adapter delegating to the single platform source of truth in app/data/platform-api.php.
+ * Automatically loaded by layout-start.php across Customer, Merchant, Agent, and Corporate.
  */
+require_once dirname(__DIR__, 2) . '/data/platform-api.php';
 
 if (!function_exists('nv_brand_registry')) {
     /**
-     * Canonical registry of real global brands and their SVG files under
-     * app/assets/images/brands/. Brands whose SVGs use pure white paths specify
-     * their authentic dark/brand background color so every icon stays crisp.
+     * Returns canonical brand definitions (gift cards, gaming, software, eSIM, telecom, billers)
+     * in backward-compatible shape for all existing dashboard callers.
      */
     function nv_brand_registry(): array
     {
-        return [
-            'amazon' => [
-                'name'    => 'Amazon',
-                'file'    => 'amazon.svg',
-                'colors'  => ['#FF9900', '#E47911'],
-                'bg'      => '#FFFFFF',
-                'aliases' => ['amazon', 'amzn', 'aws'],
-            ],
-            'apple' => [
-                'name'    => 'Apple',
-                'file'    => 'apple.svg',
-                'colors'  => ['#2C2C30', '#111113'],
-                'bg'      => '#FFFFFF',
-                'aliases' => ['apple', 'itunes', 'app store', 'icloud'],
-            ],
-            'netflix' => [
-                'name'    => 'Netflix',
-                'file'    => 'netflix.svg',
-                'colors'  => ['#E50914', '#831010'],
-                'bg'      => '#FFFFFF',
-                'aliases' => ['netflix', 'nflx'],
-            ],
-            'playstation' => [
-                'name'    => 'PlayStation',
-                'file'    => 'playstation.svg',
-                'colors'  => ['#00439C', '#001F5C'],
-                'bg'      => '#FFFFFF',
-                'aliases' => ['playstation', 'psn', 'ps4', 'ps5'],
-            ],
-            'spotify' => [
-                'name'    => 'Spotify',
-                'file'    => 'spotify.svg',
-                'colors'  => ['#1DB954', '#0F6B2F'],
-                'bg'      => '#1DB954',
-                'aliases' => ['spotify', 'spt'],
-            ],
-            'steam' => [
-                'name'    => 'Steam',
-                'file'    => 'steam.svg',
-                'colors'  => ['#2A475E', '#171A21'],
-                'bg'      => '#171A21',
-                'aliases' => ['steam', 'stm'],
-            ],
-            'roblox' => [
-                'name'    => 'Roblox',
-                'file'    => 'roblox.svg',
-                'colors'  => ['#3949AB', '#1A237E'],
-                'bg'      => '#1A237E',
-                'aliases' => ['roblox', 'robux'],
-            ],
-            'epicgames' => [
-                'name'    => 'Epic Games',
-                'file'    => 'epicgames.svg',
-                'colors'  => ['#313131', '#121212'],
-                'bg'      => '#121212',
-                'aliases' => ['epic games', 'epicgames', 'fortnite', 'v-bucks'],
-            ],
-            'nordvpn' => [
-                'name'    => 'NordVPN',
-                'file'    => 'nordvpn.svg',
-                'colors'  => ['#4687FF', '#1E40AF'],
-                'bg'      => '#3E5FFF',
-                'aliases' => ['nordvpn', 'nord vpn'],
-            ],
-            'notion' => [
-                'name'    => 'Notion',
-                'file'    => 'notion.svg',
-                'colors'  => ['#27272A', '#09090B'],
-                'bg'      => '#111111',
-                'aliases' => ['notion'],
-            ],
-            'figma' => [
-                'name'    => 'Figma',
-                'file'    => 'figma.svg',
-                'colors'  => ['#A259FF', '#6D28D9'],
-                'bg'      => '#6D28D9',
-                'aliases' => ['figma'],
-            ],
-            'microsoft' => [
-                'name'    => 'Microsoft',
-                'file'    => 'microsoft.svg',
-                'colors'  => ['#0078D4', '#005A9E'],
-                'bg'      => '#FFFFFF',
-                'aliases' => ['microsoft', 'ms365', 'office 365', 'xbox'],
-            ],
-            'mtn' => [
-                'name'    => 'MTN',
-                'file'    => 'mtn.svg',
-                'colors'  => ['#FFCC00', '#E5B800'],
-                'bg'      => '#FFCC00',
-                'aliases' => ['mtn'],
-            ],
-            'airtel' => [
-                'name'    => 'Airtel',
-                'file'    => 'airtel.svg',
-                'colors'  => ['#E40000', '#B30000'],
-                'bg'      => '#FFFFFF',
-                'aliases' => ['airtel'],
-            ],
-            'airalo' => [
-                'name'    => 'Airalo',
-                'file'    => 'airalo.svg',
-                'colors'  => ['#061B52', '#2B5BFF'],
-                'bg'      => '#FFFFFF',
-                'aliases' => ['airalo', 'travel esim', 'esim'],
-            ],
-        ];
+        $brands = nv_data_brands();
+        $out = [];
+        foreach ($brands as $key => $b) {
+            $out[$key] = [
+                'name'      => (string) $b['name'],
+                'file'      => (string) ($b['logo_file'] ?? ''),
+                'logo_dir'  => (string) ($b['logo_dir'] ?? 'none'),
+                'colors'    => $b['colors'],
+                'bg'        => (string) $b['bg'],
+                'mono'      => (string) ($b['mono'] ?? strtoupper(substr((string) $b['name'], 0, 2))),
+                'category'  => (string) ($b['category'] ?? 'gift_card'),
+                'countries' => $b['countries'] ?? ['GLOBAL'],
+                'aliases'   => $b['aliases'] ?? [],
+            ];
+        }
+        return $out;
     }
 }
 
 if (!function_exists('nv_brand_resolve')) {
     /**
-     * Resolves a brand key or product title (e.g. "Amazon US Gift Card $50")
-     * to its canonical brand metadata and SVG path.
+     * Resolves a brand key or product title (e.g. "Amazon US Gift Card $50", "Safaricom")
+     * to its canonical brand metadata and correctly resolved SVG path.
      */
     function nv_brand_resolve(string $keyOrName, string $base = '../assets/images/brands/'): array
     {
         $registry = nv_brand_registry();
         $clean = strtolower(trim($keyOrName));
-        $base = rtrim($base, '/') . '/';
+        $baseClean = rtrim($base, '/');
+        // Derive assets/images root from caller's base (usually '../assets/images/brands')
+        $imagesRoot = preg_replace('#/(brands|networks)$#i', '', $baseClean) ?: '../assets/images';
+
+        $format = static function (string $key, array $b) use ($imagesRoot): array {
+            $dir  = (string) ($b['logo_dir'] ?? 'none');
+            $file = (string) ($b['file'] ?? '');
+            $src  = ($dir !== 'none' && $file !== '') ? ($imagesRoot . '/' . $dir . '/' . $file) : '';
+            return [
+                'key'    => $key,
+                'name'   => (string) $b['name'],
+                'src'    => $src,
+                'colors' => $b['colors'],
+                'bg'     => (string) $b['bg'],
+                'short'  => (string) ($b['mono'] ?? strtoupper(substr((string) $b['name'], 0, 2))),
+            ];
+        };
 
         if ($clean !== '' && isset($registry[$clean])) {
-            $b = $registry[$clean];
-            return [
-                'key'    => $clean,
-                'name'   => $b['name'],
-                'src'    => $base . $b['file'],
-                'colors' => $b['colors'],
-                'bg'     => $b['bg'],
-                'short'  => strtoupper(substr($b['name'], 0, 2)),
-            ];
+            return $format($clean, $registry[$clean]);
         }
 
         if ($clean !== '') {
             foreach ($registry as $key => $b) {
-                if (strpos($clean, strtolower($b['name'])) !== false) {
-                    return [
-                        'key'    => $key,
-                        'name'   => $b['name'],
-                        'src'    => $base . $b['file'],
-                        'colors' => $b['colors'],
-                        'bg'     => $b['bg'],
-                        'short'  => strtoupper(substr($b['name'], 0, 2)),
-                    ];
+                if (strpos($clean, strtolower((string) $b['name'])) !== false) {
+                    return $format($key, $b);
                 }
-                foreach ($b['aliases'] as $alias) {
-                    if ($alias !== '' && strpos($clean, $alias) !== false) {
-                        return [
-                            'key'    => $key,
-                            'name'   => $b['name'],
-                            'src'    => $base . $b['file'],
-                            'colors' => $b['colors'],
-                            'bg'     => $b['bg'],
-                            'short'  => strtoupper(substr($b['name'], 0, 2)),
-                        ];
+                foreach (($b['aliases'] ?? []) as $alias) {
+                    if ($alias !== '' && strpos($clean, (string) $alias) !== false) {
+                        return $format($key, $b);
                     }
                 }
             }
@@ -196,7 +98,7 @@ if (!function_exists('nv_brand_badge_html')) {
     {
         $b = nv_brand_resolve($keyOrName, $base);
         $sz = max(20, $size);
-        $pad = ($b['key'] === 'mtn' || $b['key'] === 'airalo') ? 2 : 5;
+        $pad = in_array($b['key'], ['mtn', 'airalo', 'safaricom', 'telkom_ke', 'cellc', 'ee', 'jio'], true) ? 2 : 5;
         $bg = htmlspecialchars($b['bg'], ENT_QUOTES, 'UTF-8');
         $alt = htmlspecialchars($b['name'], ENT_QUOTES, 'UTF-8');
         $radius = $sz <= 28 ? 7 : 10;

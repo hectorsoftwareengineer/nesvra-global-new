@@ -19,26 +19,39 @@ if (!function_exists('slugify')) {
 require dirname(__DIR__) . '/partials/country-modal.php';
 require dirname(__DIR__) . '/partials/recharge-target.php';
 
-$nvCatBundles = (static function (string $path): array {
-    $dataBundles = [];
-    if (is_file($path)) {
-        @include $path;
-    }
-    return is_array($dataBundles) && !empty($dataBundles) ? $dataBundles : [
-        ['Daily 1 GB', 1, 1, 0.8],
-        ['Weekly 3 GB', 3, 7, 2.5],
-        ['Monthly 10 GB', 10, 30, 7],
-        ['Monthly 25 GB', 25, 30, 14],
-        ['Social Pack 2 GB', 2, 7, 1.6],
-        ['Mega 75 GB', 75, 30, 32],
-    ];
-})(dirname(__DIR__, 3) . '/core/data/catalogue.php');
-
 require_once dirname(__DIR__) . '/partials/wallets-data.php';
 $usdAvail = 248.50;
 $activeTab = (($_GET['tab'] ?? '') === 'history') ? 'history' : 'buy';
 $initCc = strtoupper(trim((string) ($_GET['country'] ?? 'NG')));
 $initPhone = preg_replace('/[^\d\s+-]/', '', (string) ($_GET['phone'] ?? '')) ?: '8035510912';
+
+$initMarket = $nvRtMarkets[$initCc] ?? reset($nvRtMarkets);
+$initCc = (string) ($initMarket['code'] ?? 'NG');
+$initOp = $initMarket['ops'][0] ?? [];
+$initOpName = (string) ($initOp['name'] ?? '-');
+$initPlans = (!empty($initOp['data_plans']) && is_array($initOp['data_plans']))
+    ? array_values($initOp['data_plans'])
+    : [];
+$initMarketCur = strtoupper((string) ($initMarket['currency'] ?? 'USD'));
+$initMarketSym = (string) ($initMarket['symbol'] ?? '$');
+$initMarketDec = (int) ($initMarket['dec'] ?? 2);
+$initShowNative = ($initMarketCur !== strtoupper((string) $nvActiveCur));
+$initDefIdx = 0;
+foreach ($initPlans as $i => $pl) {
+    if (!empty($pl['popular']) && strcasecmp((string) ($pl['tier'] ?? ''), 'Monthly') === 0) {
+        $initDefIdx = $i;
+        break;
+    }
+}
+if ($initDefIdx === 0 && !empty($initPlans)) {
+    foreach ($initPlans as $i => $pl) {
+        if (!empty($pl['popular'])) {
+            $initDefIdx = $i;
+            break;
+        }
+    }
+}
+$initDefPlan = $initPlans[$initDefIdx] ?? null;
 
 $dataCodes = [];
 foreach ($nvRtMarkets as $cc => $m) {
@@ -95,9 +108,15 @@ $statusCls = static fn(string $s): string => match ($s) {
 	border-color: #2B5BFF;
 	box-shadow: 0 12px 24px -18px rgba(43, 91, 255, 0.55);
 }
+.nv-md-b__top {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+	flex-wrap: wrap;
+}
 .nv-md-b__days {
 	display: inline-block;
-	align-self: flex-start;
 	padding: 2px 8px;
 	border-radius: 999px;
 	background: rgba(43, 91, 255, 0.1);
@@ -106,8 +125,32 @@ $statusCls = static fn(string $s): string => match ($s) {
 	font-weight: 600;
 }
 .nv-md-b.is-active .nv-md-b__days { background: #2B5BFF; color: #FFFFFF; }
-.nv-md-b b { display: block; font-size: 14px; font-weight: 600; color: var(--nv-ink); margin-top: 2px; }
-.nv-md-b strong { font-family: var(--nv-mono); font-size: 14px; font-weight: 600; color: #FF8A00; }
+.nv-md-b__pop {
+	display: inline-block;
+	padding: 2px 7px;
+	border-radius: 999px;
+	background: rgba(255, 138, 0, 0.14);
+	color: #C26500;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.01em;
+}
+html[data-theme="dark"] .nv-md-b__pop { color: #FDBA74; background: rgba(255, 138, 0, 0.2); }
+.nv-md-b__copy { display: flex; flex-direction: column; gap: 2px; }
+.nv-md-b b { display: block; font-size: 15px; font-weight: 700; color: var(--nv-ink); line-height: 1.2; }
+.nv-md-b__tier { font-size: 11.5px; font-weight: 500; color: var(--nv-muted); }
+.nv-md-b__price { display: flex; flex-direction: column; gap: 1px; margin-top: 2px; }
+.nv-md-b strong { font-family: var(--nv-mono); font-size: 14px; font-weight: 600; color: #FF8A00; line-height: 1.2; }
+.nv-md-b__local { font-family: var(--nv-mono); font-size: 11px; font-weight: 500; color: var(--nv-muted); line-height: 1.1; }
+.nv-md-empty {
+	grid-column: 1 / -1;
+	padding: 18px 16px;
+	border-radius: 14px;
+	background: var(--nv-card-2);
+	color: var(--nv-muted);
+	font-size: 13px;
+	text-align: center;
+}
 </style>
 
 <div class="nv-ov" id="nv-md-page">
@@ -138,22 +181,50 @@ $statusCls = static fn(string $s): string => match ($s) {
                         <?php nv_render_wallet_select('nv-md-wallet', 'USD'); ?>
                     </div>
                     <div class="nv-md-bundles" id="nv-md-bundles">
-                        <?php foreach ($nvCatBundles as $idx => $b):
-                            [$bName, $bGb, $bDays, $bUsd] = $b;
-                            $isAct = ($idx === 2);
-                        ?>
-                            <button
-                                type="button"
-                                class="nv-md-b<?= $isAct ? ' is-active' : '' ?>"
-                                data-md-plan="<?= htmlspecialchars($bName, ENT_QUOTES, 'UTF-8') ?>"
-                                data-md-days="<?= (int) $bDays ?>"
-                                data-md-usd="<?= (float) $bUsd ?>"
-                            >
-                                <span class="nv-md-b__days"><?= (int) $bDays ?> <?= (int) $bDays === 1 ? 'day' : 'days' ?></span>
-                                <b><?= htmlspecialchars($bName, ENT_QUOTES, 'UTF-8') ?></b>
-                                <strong><?= nv_fmt_local((float) $bUsd) ?></strong>
-                            </button>
-                        <?php endforeach; ?>
+                        <?php if (empty($initPlans)): ?>
+                            <div class="nv-md-empty">No data bundles available for this network yet.</div>
+                        <?php else: ?>
+                            <?php foreach ($initPlans as $idx => $p):
+                                $pLabel = (string) ($p['label'] ?? '');
+                                $pValidity = (string) ($p['validity'] ?? '');
+                                $pTier = (string) ($p['tier'] ?? '');
+                                $pUsd = (float) ($p['price_usd'] ?? 0);
+                                $pLocal = $p['price_local'] ?? null;
+                                $pPop = !empty($p['popular']);
+                                $nativeTxt = ($pLocal !== null) ? ($initMarketSym . number_format((float) $pLocal, $initMarketDec)) : '';
+                                $isAct = ($idx === $initDefIdx);
+                            ?>
+                                <button
+                                    type="button"
+                                    class="nv-md-b<?= $isAct ? ' is-active' : '' ?>"
+                                    data-md-sku="<?= htmlspecialchars((string) ($p['sku'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                                    data-md-plan="<?= htmlspecialchars($pLabel, ENT_QUOTES, 'UTF-8') ?>"
+                                    data-md-validity="<?= htmlspecialchars($pValidity, ENT_QUOTES, 'UTF-8') ?>"
+                                    data-md-tier="<?= htmlspecialchars($pTier, ENT_QUOTES, 'UTF-8') ?>"
+                                    data-md-usd="<?= htmlspecialchars(number_format($pUsd, 2, '.', ''), ENT_QUOTES, 'UTF-8') ?>"
+                                    title="<?= htmlspecialchars($nativeTxt !== '' ? ($nativeTxt . ' (' . $initMarketCur . ')') : nv_fmt_local($pUsd), ENT_QUOTES, 'UTF-8') ?>"
+                                >
+                                    <span class="nv-md-b__top">
+                                        <span class="nv-md-b__days"><?= htmlspecialchars($pValidity, ENT_QUOTES, 'UTF-8') ?></span>
+                                        <?php if ($pPop): ?>
+                                            <span class="nv-md-b__pop">Popular</span>
+                                        <?php endif; ?>
+                                    </span>
+                                    <span class="nv-md-b__copy">
+                                        <b><?= htmlspecialchars($pLabel, ENT_QUOTES, 'UTF-8') ?></b>
+                                        <?php if ($pTier !== ''): ?>
+                                            <span class="nv-md-b__tier"><?= htmlspecialchars($pTier, ENT_QUOTES, 'UTF-8') ?></span>
+                                        <?php endif; ?>
+                                    </span>
+                                    <span class="nv-md-b__price">
+                                        <strong><?= nv_fmt_local($pUsd) ?></strong>
+                                        <?php if ($initShowNative && $nativeTxt !== ''): ?>
+                                            <small class="nv-md-b__local"><?= htmlspecialchars($nativeTxt, ENT_QUOTES, 'UTF-8') ?></small>
+                                        <?php endif; ?>
+                                    </span>
+                                </button>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
                     </div>
                 </div>
             </section>
@@ -167,12 +238,21 @@ $statusCls = static fn(string $s): string => match ($s) {
                     </div>
                     <div class="nv-rcg-navy__hero">
                         <small>You pay</small>
-                        <b id="nv-md-sum-total"><?= nv_fmt_local(7.0) ?></b>
+                        <b id="nv-md-sum-total"><?= $initDefPlan ? nv_fmt_local((float) ($initDefPlan['price_usd'] ?? 0)) : nv_fmt_local(0) ?></b>
                     </div>
                     <div class="nv-rcg-navy__dl">
-                        <div><span>Recipient</span><b id="nv-md-sum-phone">+234 8035510912</b></div>
-                        <div><span>Network</span><b id="nv-md-sum-op">MTN Nigeria</b></div>
-                        <div><span>Data plan</span><b id="nv-md-sum-plan">Monthly 10 GB (30 days)</b></div>
+                        <div><span>Recipient</span><b id="nv-md-sum-phone"><?= htmlspecialchars(trim(((string) ($initMarket['dial'] ?? '')) . ' ' . $initPhone), ENT_QUOTES, 'UTF-8') ?></b></div>
+                        <div><span>Network</span><b id="nv-md-sum-op"><?= htmlspecialchars($initOpName, ENT_QUOTES, 'UTF-8') ?></b></div>
+                        <div><span>Data plan</span><b id="nv-md-sum-plan"><?php
+                            if ($initDefPlan) {
+                                $pT = trim((string) ($initDefPlan['tier'] ?? ''));
+                                $pL = trim((string) ($initDefPlan['label'] ?? ''));
+                                $pV = trim((string) ($initDefPlan['validity'] ?? ''));
+                                echo htmlspecialchars(($pT !== '' ? $pT . ' · ' : '') . $pL . ($pV !== '' ? ' (' . $pV . ')' : ''), ENT_QUOTES, 'UTF-8');
+                            } else {
+                                echo '-';
+                            }
+                        ?></b></div>
                         <div><span>Fee</span><b>$0.00</b></div>
                     </div>
                     <button type="button" class="nv-pbtn nv-pbtn--add" id="nv-md-pay" style="width:100%;height:44px;font-size:14px">
@@ -270,15 +350,23 @@ $statusCls = static fn(string $s): string => match ($s) {
 <script>
 (function () {
     'use strict';
+    const activeCur = <?= json_encode(strtoupper((string) $nvActiveCur)) ?>;
     const rate = <?= json_encode((float) ($nvCurMeta['rate'] ?? 1)) ?>;
     const sym = <?= json_encode((string) ($nvCurMeta['symbol'] ?? '$')) ?>;
     const dec = <?= json_encode((int) ($nvCurMeta['decimals'] ?? 2)) ?>;
+    const MARKETS = <?= json_encode($nvRtMarkets, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
     const fmtLocal = (usd) => sym + (usd * rate).toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    const fmtNative = (amount, market) => {
+        const mSym = market?.symbol ?? '$';
+        const mDec = Number.isFinite(Number(market?.dec)) ? Number(market.dec) : 2;
+        return mSym + Number(amount).toLocaleString(undefined, { minimumFractionDigits: mDec, maximumFractionDigits: mDec });
+    };
 
     const panelBuy = document.getElementById('nv-md-panel-buy');
     const panelHist = document.getElementById('nv-md-panel-history');
     const tabBtns = Array.from(document.querySelectorAll('[data-md-tab]'));
-    const bundleBtns = Array.from(document.querySelectorAll('[data-md-plan]'));
+    const bundlesWrap = document.getElementById('nv-md-bundles');
+    const payBtn = document.getElementById('nv-md-pay');
     const toast = document.getElementById('nv-md-toast');
     let toastTimer;
     const showToast = (msg) => {
@@ -301,45 +389,171 @@ $statusCls = static fn(string $s): string => match ($s) {
     tabBtns.forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.mdTab)));
     document.getElementById('nv-md-go-buy').addEventListener('click', () => switchTab('buy'));
 
-    let curPlan = { name: 'Monthly 10 GB', days: 30, usd: 7.0 };
+    let curPlan = null;
     let targetState = {};
+    let lastMarketKey = '';
+
+    function findOperator(cc, opName) {
+        const m = MARKETS[cc];
+        if (!m || !Array.isArray(m.ops) || !m.ops.length) return null;
+        return m.ops.find((o) => o.name === opName) || m.ops[0];
+    }
 
     function syncSummary() {
-        document.getElementById('nv-md-sum-total').textContent = fmtLocal(curPlan.usd);
         document.getElementById('nv-md-sum-phone').textContent = targetState.fullPhone || '-';
         document.getElementById('nv-md-sum-op').textContent = targetState.operator || '-';
-        document.getElementById('nv-md-sum-plan').textContent = `${curPlan.name} (${curPlan.days} ${curPlan.days === 1 ? 'day' : 'days'})`;
+        if (!curPlan) {
+            document.getElementById('nv-md-sum-total').textContent = fmtLocal(0);
+            document.getElementById('nv-md-sum-plan').textContent = '-';
+            if (payBtn) payBtn.disabled = true;
+            return;
+        }
+        if (payBtn) payBtn.disabled = false;
+        document.getElementById('nv-md-sum-total').textContent = fmtLocal(curPlan.usd);
+        const prefix = curPlan.tier ? `${curPlan.tier} · ` : '';
+        const valTxt = curPlan.validity ? ` (${curPlan.validity})` : '';
+        document.getElementById('nv-md-sum-plan').textContent = `${prefix}${curPlan.label}${valTxt}`;
+    }
+
+    function renderBundles(cc, opName) {
+        if (!bundlesWrap) return;
+        const m = MARKETS[cc];
+        const op = findOperator(cc, opName);
+        const plans = Array.isArray(op?.data_plans) ? op.data_plans : [];
+        bundlesWrap.innerHTML = '';
+
+        if (!plans.length) {
+            const empty = document.createElement('div');
+            empty.className = 'nv-md-empty';
+            empty.textContent = 'No data bundles available for this network yet.';
+            bundlesWrap.appendChild(empty);
+            curPlan = null;
+            return;
+        }
+
+        const mCur = String(m?.currency || 'USD').toUpperCase();
+        const showNativeSub = Boolean(m && mCur !== activeCur);
+
+        let defIdx = plans.findIndex((p) => p.popular && String(p.tier || '').toLowerCase() === 'monthly');
+        if (defIdx < 0) defIdx = plans.findIndex((p) => p.popular);
+        if (defIdx < 0) defIdx = Math.min(2, plans.length - 1);
+
+        const renderedBtns = [];
+        plans.forEach((p, idx) => {
+            const pLabel = String(p.label || '');
+            const pValidity = String(p.validity || '');
+            const pTier = String(p.tier || '');
+            const pUsd = Number(p.price_usd) || 0;
+            const hasLocal = p.price_local !== undefined && p.price_local !== null && m;
+            const nativeTxt = hasLocal ? fmtNative(p.price_local, m) : '';
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nv-md-b' + (idx === defIdx ? ' is-active' : '');
+            btn.dataset.mdSku = String(p.sku || '');
+            btn.dataset.mdPlan = pLabel;
+            btn.dataset.mdValidity = pValidity;
+            btn.dataset.mdTier = pTier;
+            btn.dataset.mdUsd = pUsd.toFixed(2);
+            btn.title = nativeTxt ? `${nativeTxt} (${mCur})` : fmtLocal(pUsd);
+
+            const top = document.createElement('span');
+            top.className = 'nv-md-b__top';
+            const daysSpan = document.createElement('span');
+            daysSpan.className = 'nv-md-b__days';
+            daysSpan.textContent = pValidity;
+            top.appendChild(daysSpan);
+            if (p.popular) {
+                const pop = document.createElement('span');
+                pop.className = 'nv-md-b__pop';
+                pop.textContent = 'Popular';
+                top.appendChild(pop);
+            }
+            btn.appendChild(top);
+
+            const copy = document.createElement('span');
+            copy.className = 'nv-md-b__copy';
+            const lbl = document.createElement('b');
+            lbl.textContent = pLabel;
+            copy.appendChild(lbl);
+            if (pTier) {
+                const tier = document.createElement('span');
+                tier.className = 'nv-md-b__tier';
+                tier.textContent = pTier;
+                copy.appendChild(tier);
+            }
+            btn.appendChild(copy);
+
+            const price = document.createElement('span');
+            price.className = 'nv-md-b__price';
+            const strong = document.createElement('strong');
+            strong.textContent = fmtLocal(pUsd);
+            price.appendChild(strong);
+            if (showNativeSub && nativeTxt) {
+                const sub = document.createElement('small');
+                sub.className = 'nv-md-b__local';
+                sub.textContent = nativeTxt;
+                price.appendChild(sub);
+            }
+            btn.appendChild(price);
+
+            btn.addEventListener('click', () => {
+                renderedBtns.forEach((x) => x.classList.toggle('is-active', x === btn));
+                curPlan = {
+                    sku: btn.dataset.mdSku,
+                    label: pLabel,
+                    validity: pValidity,
+                    tier: pTier,
+                    usd: pUsd,
+                };
+                syncSummary();
+            });
+            renderedBtns.push(btn);
+            bundlesWrap.appendChild(btn);
+        });
+
+        const def = plans[defIdx];
+        curPlan = {
+            sku: String(def.sku || ''),
+            label: String(def.label || ''),
+            validity: String(def.validity || ''),
+            tier: String(def.tier || ''),
+            usd: Number(def.price_usd) || 0,
+        };
     }
 
     const rt = window.nvInitRechargeTarget({
         initCc: <?= json_encode($initCc) ?>,
         allowedCodes: <?= json_encode($dataCodes) ?>,
-        onChange: (st) => { targetState = st; syncSummary(); }
+        onChange: (st) => {
+            targetState = st;
+            const key = `${st.cc || ''}|${st.operator || ''}`;
+            if (key !== lastMarketKey) {
+                lastMarketKey = key;
+                renderBundles(st.cc, st.operator);
+            }
+            syncSummary();
+        }
     });
     targetState = rt.getState();
-
-    bundleBtns.forEach((b) => {
-        b.addEventListener('click', () => {
-            bundleBtns.forEach((x) => x.classList.toggle('is-active', x === b));
-            curPlan = {
-                name: b.dataset.mdPlan,
-                days: parseInt(b.dataset.mdDays, 10),
-                usd: parseFloat(b.dataset.mdUsd),
-            };
-            syncSummary();
-        });
-    });
+    const initKey = `${targetState.cc || ''}|${targetState.operator || ''}`;
+    if (initKey !== lastMarketKey) {
+        lastMarketKey = initKey;
+        renderBundles(targetState.cc, targetState.operator);
+    }
     syncSummary();
 
     let bal = <?= json_encode($usdAvail) ?>;
     document.getElementById('nv-md-pay').addEventListener('click', () => {
         if (!targetState.phone) { showToast('Enter a phone number first'); return; }
+        if (!curPlan) { showToast('Choose a data bundle first'); return; }
         if (curPlan.usd > bal) { showToast('Insufficient USD wallet balance'); return; }
         bal -= curPlan.usd;
-        document.getElementById('nv-md-bal').textContent = '$' + bal.toFixed(2);
+        const balEl = document.getElementById('nv-md-bal');
+        if (balEl) balEl.textContent = '$' + bal.toFixed(2);
         const saved = rt.saveIfChecked();
         const savedMsg = saved ? ` & saved as "${saved.name}"` : '';
-        showToast(`Activated ${curPlan.name} for ${targetState.fullPhone}${savedMsg}`);
+        showToast(`Activated ${curPlan.label} for ${targetState.fullPhone}${savedMsg}`);
     });
 
     const hRows = Array.from(document.querySelectorAll('[data-md-hrow]'));

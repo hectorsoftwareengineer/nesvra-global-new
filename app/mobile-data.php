@@ -3,74 +3,51 @@
 declare(strict_types=1);
 $pageTitle = 'Mobile Data Bundles | NESVRA Global';
 
-// Real countries supporting mobile data bundles mirroring core/data/geo.php
-$rechargeCountries = [
-    'NG' => [
-        'name' => 'Nigeria', 'dial' => '+234', 'len' => 10, 'currency' => 'NGN', 'symbol' => '₦', 'rate' => 1520, 'dec' => 0,
-        'example' => '803 123 4567',
-        'operators' => [
-            ['name' => 'MTN',     'logo' => 'assets/images/networks/mtn.svg',     'prefixes' => ['803','806','813','816','903','906']],
-            ['name' => 'Airtel',  'logo' => 'assets/images/networks/airtel.svg',  'prefixes' => ['802','808','812','902','907']],
-            ['name' => 'Glo',     'logo' => 'assets/images/networks/glo.svg',     'prefixes' => ['805','807','815','905']],
-            ['name' => '9mobile', 'logo' => 'assets/images/networks/9mobile.svg', 'prefixes' => ['809','817','818','909']],
-        ],
-    ],
-    'GH' => [
-        'name' => 'Ghana', 'dial' => '+233', 'len' => 9, 'currency' => 'GHS', 'symbol' => 'GH₵', 'rate' => 15.4, 'dec' => 2,
-        'example' => '24 123 4567',
-        'operators' => [
-            ['name' => 'MTN Ghana',  'logo' => 'assets/images/networks/mtn.svg',      'prefixes' => ['24','54','55','59']],
-            ['name' => 'Vodafone',   'logo' => 'assets/images/networks/vodafone.svg', 'prefixes' => ['20','50']],
-            ['name' => 'AirtelTigo', 'logo' => 'assets/images/networks/airtel.svg',   'prefixes' => ['26','56','27','57']],
-        ],
-    ],
-    'KE' => [
-        'name' => 'Kenya', 'dial' => '+254', 'len' => 9, 'currency' => 'KES', 'symbol' => 'KSh ', 'rate' => 129, 'dec' => 0,
-        'example' => '712 345 678',
-        'operators' => [
-            ['name' => 'Safaricom', 'logo' => '',                                  'prefixes' => ['70','71','72','79']],
-            ['name' => 'Airtel KE', 'logo' => 'assets/images/networks/airtel.svg', 'prefixes' => ['73','75','78']],
-        ],
-    ],
-    'ZA' => [
-        'name' => 'South Africa', 'dial' => '+27', 'len' => 9, 'currency' => 'ZAR', 'symbol' => 'R', 'rate' => 18.2, 'dec' => 2,
-        'example' => '82 123 4567',
-        'operators' => [
-            ['name' => 'Vodacom', 'logo' => 'assets/images/networks/vodafone.svg', 'prefixes' => ['82','72','76']],
-            ['name' => 'MTN SA',  'logo' => 'assets/images/networks/mtn.svg',      'prefixes' => ['83','73','78']],
-        ],
-    ],
-    'GB' => [
-        'name' => 'United Kingdom', 'dial' => '+44', 'len' => 10, 'currency' => 'GBP', 'symbol' => '£', 'rate' => 0.79, 'dec' => 2,
-        'example' => '7400 123456',
-        'operators' => [
-            ['name' => 'Vodafone UK', 'logo' => 'assets/images/networks/vodafone.svg', 'prefixes' => ['74','75']],
-            ['name' => 'O2 UK',       'logo' => 'assets/images/networks/o2.svg',       'prefixes' => ['77','78','79']],
-        ],
-    ],
-    'IN' => [
-        'name' => 'India', 'dial' => '+91', 'len' => 10, 'currency' => 'INR', 'symbol' => '₹', 'rate' => 84.1, 'dec' => 0,
-        'example' => '98765 43210',
-        'operators' => [
-            ['name' => 'Airtel IN',   'logo' => 'assets/images/networks/airtel.svg',   'prefixes' => ['98','99','97']],
-            ['name' => 'Vodafone IN', 'logo' => 'assets/images/networks/vodafone.svg', 'prefixes' => ['70','80','90']],
-        ],
-    ],
-];
+require_once __DIR__ . '/data/platform-api.php';
 
-// Real data bundles template mirroring core/data/catalogue.php
-$dataBundles = [
-    ['name' => 'Daily 1 GB',    'gb' => 1,  'days' => 1,  'price' => 0.80, 'tag' => 'Quick top-up'],
-    ['name' => 'Social 2 GB',   'gb' => 2,  'days' => 7,  'price' => 1.60, 'tag' => 'Social apps'],
-    ['name' => 'Weekly 3 GB',   'gb' => 3,  'days' => 7,  'price' => 2.50, 'tag' => 'Popular'],
-    ['name' => 'Monthly 10 GB', 'gb' => 10, 'days' => 30, 'price' => 7.00, 'tag' => 'Best value'],
-    ['name' => 'Monthly 25 GB', 'gb' => 25, 'days' => 30, 'price' => 14.00, 'tag' => 'Heavy use'],
-    ['name' => 'Mega 75 GB',    'gb' => 75, 'days' => 30, 'price' => 32.00, 'tag' => 'Home & work'],
-];
+// Canonical countries, FX rates, operators & data plans from platform-api.php
+$rechargeCountries = nv_platform_telecom(null, '');
 
 $initialCountry = isset($rechargeCountries[strtoupper((string) ($_GET['country'] ?? ''))])
     ? strtoupper((string) $_GET['country'])
     : 'NG';
+
+$initialCountryMeta = $rechargeCountries[$initialCountry] ?? reset($rechargeCountries);
+$initialOperator    = $initialCountryMeta['operators'][0] ?? [];
+$initialRawPlans    = $initialOperator['data_plans'] ?? [];
+
+$dataBundles = [];
+foreach ($initialRawPlans as $plan) {
+    $label    = (string) ($plan['label'] ?? '');
+    $validity = (string) ($plan['validity'] ?? '');
+    $tier     = (string) ($plan['tier'] ?? '');
+    $popular  = !empty($plan['popular']);
+
+    $gb = 0;
+    if (preg_match('/(\d+(?:\.\d+)?)/', $label, $m)) {
+        $gb = str_contains($m[1], '.') ? (float) $m[1] : (int) $m[1];
+    }
+
+    $days = 0;
+    if (preg_match('/(\d+)/', $validity, $m)) {
+        $days = (int) $m[1];
+    }
+
+    $dataBundles[] = [
+        'name'        => $validity !== '' ? ($label . ' · ' . $validity) : $label,
+        'gb'          => $gb,
+        'days'        => $days,
+        'price'       => (float) ($plan['price_usd'] ?? 0),
+        'price_local' => $plan['price_local'] ?? 0,
+        'tag'         => $popular ? 'Popular' : $tier,
+        'sku'         => (string) ($plan['sku'] ?? ''),
+        'validity'    => $validity,
+        'tier'        => $tier,
+    ];
+}
+
+$initialBundleIdx = isset($dataBundles[3]) ? 3 : 0;
+$initialBundle    = $dataBundles[$initialBundleIdx] ?? null;
 
 $dataSteps = [
     ['num' => '01', 'icon' => 'ri-global-line',       'title' => 'Enter the number',   'desc' => 'Pick the country and type the recipient number without the leading zero.'],
@@ -213,14 +190,14 @@ require __DIR__ . '/partials/head.php';
                                 <div class="sm:col-span-7">
                                     <label for="rc-phone" class="block text-xs font-semibold text-[#374151]">Phone number</label>
                                     <div class="mt-1.5 flex items-center overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#FAFBFB] transition focus-within:border-[#2F5BFF] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#2F5BFF]/10">
-                                        <span data-rc-dial class="border-r border-[#E5E7EB] bg-white px-4 py-3 text-sm font-bold text-[#111827]">+234</span>
+                                        <span data-rc-dial class="border-r border-[#E5E7EB] bg-white px-4 py-3 text-sm font-bold text-[#111827]"><?= htmlspecialchars((string) ($initialCountryMeta['dial'] ?? '+234'), ENT_QUOTES, 'UTF-8') ?></span>
                                         <input
                                             id="rc-phone"
                                             data-rc-phone
                                             type="tel"
                                             inputmode="numeric"
                                             autocomplete="off"
-                                            placeholder="803 123 4567"
+                                            placeholder="<?= htmlspecialchars((string) ($initialCountryMeta['example'] ?? '803 123 4567'), ENT_QUOTES, 'UTF-8') ?>"
                                             class="w-full bg-transparent px-4 py-3 text-base font-semibold text-[#111827] placeholder:font-normal placeholder:text-slate-400 focus:outline-none"
                                         >
                                     </div>
@@ -262,10 +239,10 @@ require __DIR__ . '/partials/head.php';
                                             data-price="<?= number_format((float) $bd['price'], 2) ?>"
                                             data-name="<?= htmlspecialchars($bd['name'], ENT_QUOTES, 'UTF-8') ?>"
                                             data-days="<?= (int) $bd['days'] ?> days"
-                                            class="flex cursor-pointer flex-col justify-between rounded-xl border p-4 text-left transition <?= $bi === 3 ? 'border-royal bg-royal/[0.04] ring-1 ring-royal' : 'border-[#E5E7EB] bg-[#FAFBFB] hover:border-royal/35 hover:bg-white' ?>"
+                                            class="flex cursor-pointer flex-col justify-between rounded-xl border p-4 text-left transition <?= $bi === $initialBundleIdx ? 'border-royal bg-royal/[0.04] ring-1 ring-royal' : 'border-[#E5E7EB] bg-[#FAFBFB] hover:border-royal/35 hover:bg-white' ?>"
                                         >
                                             <div class="flex items-center justify-between gap-1">
-                                                <span class="font-heading text-lg font-semibold text-[#111827]"><?= (int) $bd['gb'] ?> GB</span>
+                                                <span class="font-heading text-lg font-semibold text-[#111827]"><?= htmlspecialchars((string) $bd['gb'], ENT_QUOTES, 'UTF-8') ?> GB</span>
                                                 <span class="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[#6B7280] ring-1 ring-[#E5E7EB]"><?= (int) $bd['days'] ?>d</span>
                                             </div>
                                             <p class="mt-0.5 text-xs font-medium text-[#6B7280]"><?= htmlspecialchars($bd['tag'], ENT_QUOTES, 'UTF-8') ?></p>
@@ -291,22 +268,22 @@ require __DIR__ . '/partials/head.php';
                         <div class="space-y-2.5 border-y border-[#EAECEF] py-4 text-sm">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-[#6B7280]">Recipient</span>
-                                <span data-rc-summary-recipient class="font-mono text-xs font-semibold text-[#111827]">Nigeria (+234)</span>
+                                <span data-rc-summary-recipient class="font-mono text-xs font-semibold text-[#111827]"><?= htmlspecialchars((string) ($initialCountryMeta['name'] ?? 'Nigeria') . ' (' . (string) ($initialCountryMeta['dial'] ?? '+234') . ')', ENT_QUOTES, 'UTF-8') ?></span>
                             </div>
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-[#6B7280]">Network</span>
-                                <span data-rc-summary-network class="font-semibold text-[#111827]">MTN</span>
+                                <span data-rc-summary-network class="font-semibold text-[#111827]"><?= htmlspecialchars((string) ($initialOperator['name'] ?? 'MTN Nigeria'), ENT_QUOTES, 'UTF-8') ?></span>
                             </div>
                             <div class="flex items-baseline justify-between pt-2">
                                 <span class="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">You pay</span>
-                                <span data-rc-pay-total class="font-heading text-2xl font-semibold text-royal">$7.00</span>
+                                <span data-rc-pay-total class="font-heading text-2xl font-semibold text-royal">$<?= number_format((float) ($initialBundle['price'] ?? 0), 2) ?></span>
                             </div>
                             <div class="flex items-baseline justify-between">
                                 <span data-rc-receive-label class="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">Data bundle</span>
-                                <span data-rc-receive-val class="font-heading text-xl font-semibold text-emerald-700">10 GB · 30d</span>
+                                <span data-rc-receive-val class="font-heading text-xl font-semibold text-emerald-700"><?= htmlspecialchars($initialBundle ? ($initialBundle['gb'] . ' GB · ' . $initialBundle['days'] . 'd') : 'Select plan', ENT_QUOTES, 'UTF-8') ?></span>
                             </div>
                             <p data-rc-rate-note class="pt-1 text-[11px] text-[#6B7280]">
-                                Monthly 10 GB · Fee: <strong class="text-emerald-600">$0.00</strong>
+                                <?= htmlspecialchars((string) ($initialBundle['name'] ?? ''), ENT_QUOTES, 'UTF-8') ?> · Fee: <strong class="text-emerald-600">$0.00</strong>
                             </p>
                         </div>
 

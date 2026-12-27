@@ -2,35 +2,70 @@
 
 declare(strict_types=1);
 
-$softwareCatalogue = [
-    'streamwave-premium' => [
-        'brand' => 'Spotify', 'name' => 'Spotify Premium Membership', 'category' => 'Streaming and memberships', 'region' => 'Global',
-        'logo' => 'assets/images/brands/spotify.svg', 'colors' => ['#1DB954', '#128C3D'],
-        'denoms' => [12, 33], 'discount' => 0, 'eta' => '5 minutes',
-        'term' => 'Prepaid (no auto-renew)', 'devices' => 'All devices',
-        'redeem' => 'Visit spotify.com/redeem, sign in to your account and enter the prepaid membership code from your NESVRA receipt.',
+require_once __DIR__ . '/data/platform-api.php';
+
+$softwareMeta = [
+    'spotify-premium' => [
+        'term'    => 'Prepaid (no auto-renew)',
+        'devices' => 'All devices',
+        'redeem'  => 'Visit spotify.com/redeem, sign in to your account and enter the prepaid membership code from your NESVRA receipt.',
     ],
-    'secureshield-vpn' => [
-        'brand' => 'NordVPN', 'name' => 'NordVPN, 1 year', 'category' => 'Software licences', 'region' => 'Global',
-        'logo' => 'assets/images/brands/nordvpn.svg', 'colors' => ['#4687FF', '#1E40AF'],
-        'denoms' => [39], 'discount' => 20, 'eta' => '5 minutes',
-        'term' => '12 months prepaid', 'devices' => 'Up to 10 devices',
-        'redeem' => 'Open your NordVPN account dashboard, select Redeem Activation Code and apply the key delivered to your email.',
+    'nordvpn-1-year' => [
+        'term'    => '12 months prepaid',
+        'devices' => 'Up to 10 devices',
+        'redeem'  => 'Open your NordVPN account dashboard, select Redeem Activation Code and apply the key delivered to your email.',
     ],
-    'docflow-office-suite' => [
-        'brand' => 'Notion', 'name' => 'Notion Plus, 1 year', 'category' => 'Productivity tools', 'region' => 'Global',
-        'logo' => 'assets/images/brands/notion.svg', 'colors' => ['#1F2937', '#0F172A'],
-        'denoms' => [69], 'discount' => 15, 'eta' => '5 minutes',
-        'term' => '12 months prepaid', 'devices' => 'Web, desktop, mobile',
-        'redeem' => 'Open Notion Settings, go to Billing, choose Apply Voucher or Licence Code and paste the code from your receipt.',
+    'notion-plus-1-year' => [
+        'term'    => '12 months prepaid',
+        'devices' => 'Web, desktop, mobile',
+        'redeem'  => 'Open Notion Settings, go to Billing, choose Apply Voucher or Licence Code and paste the code from your receipt.',
     ],
-    'canvasly-pro' => [
-        'brand' => 'Figma', 'name' => 'Figma Pro, 1 year', 'category' => 'Design tools', 'region' => 'Global',
-        'logo' => 'assets/images/brands/figma.svg', 'colors' => ['#A259FF', '#6D28D9'],
-        'denoms' => [119], 'discount' => 10, 'eta' => '5 minutes',
-        'term' => '12 months prepaid', 'devices' => 'Web, macOS, Windows',
-        'redeem' => 'Follow the activation link sent to your email to apply your 12-month Figma Pro seat to your workspace.',
+    'figma-pro-1-year' => [
+        'term'    => '12 months prepaid',
+        'devices' => 'Web, macOS, Windows',
+        'redeem'  => 'Follow the activation link sent to your email to apply your 12-month Figma Pro seat to your workspace.',
     ],
+];
+
+$defaultSoftwareMeta = [
+    'term'    => 'Prepaid licence',
+    'devices' => 'All supported devices',
+    'redeem'  => 'Sign in to your account for this service, open Billing or Redeem Code and apply the digital key from your NESVRA receipt.',
+];
+
+$softwareCatalogue = [];
+foreach (nv_platform_gift_cards('') as $item) {
+    if (($item['division'] ?? '') !== 'digital-products') {
+        continue;
+    }
+    $itemSlug = (string) ($item['slug'] ?? '');
+    if ($itemSlug === '') {
+        continue;
+    }
+    $meta = $softwareMeta[$itemSlug] ?? $defaultSoftwareMeta;
+    $eta = '5 minutes';
+    if (preg_match('/(\d+\s*minutes?)/i', (string) ($item['delivery_estimate'] ?? ''), $m)) {
+        $eta = $m[1];
+    }
+    $denoms = array_values(array_map('intval', (array) ($item['denominations'] ?? [])));
+    $softwareCatalogue[$itemSlug] = [
+        'brand'    => (string) ($item['brand'] ?? 'NESVRA'),
+        'name'     => (string) ($item['name'] ?? $itemSlug),
+        'category' => (string) ($item['sub'] ?? 'Digital products'),
+        'region'   => (string) ($item['region'] ?? 'Global'),
+        'logo'     => (string) ($item['logo'] ?? ''),
+        'colors'   => (is_array($item['colors'] ?? null) && count($item['colors']) >= 2) ? $item['colors'] : ['#0F9D75', '#0B2A22'],
+        'denoms'   => !empty($denoms) ? $denoms : [19],
+        'discount' => (int) ($item['discount'] ?? 0),
+        'eta'      => $eta,
+        'term'     => (string) $meta['term'],
+        'devices'  => (string) $meta['devices'],
+        'redeem'   => (string) $meta['redeem'],
+    ];
+}
+
+// Legacy non-canonical software items preserved for existing catalogue links
+$legacySoftwareItems = [
     'cloudkeep-storage' => [
         'brand' => 'CloudKeep', 'name' => 'CloudKeep Storage 2 TB, 1 year', 'category' => 'Cloud services', 'region' => 'Global',
         'logo' => '', 'colors' => ['#0284C7', '#4338CA'],
@@ -81,9 +116,21 @@ $softwareCatalogue = [
         'redeem' => 'Click the secure download link in your NESVRA receipt to download the typeface files and licence PDF.',
     ],
 ];
+$softwareCatalogue += $legacySoftwareItems;
 
-$slug = (string) ($_GET['slug'] ?? 'secureshield-vpn');
-$product = $softwareCatalogue[$slug] ?? $softwareCatalogue['secureshield-vpn'];
+$softwareAliases = [
+    'streamwave-premium'   => 'spotify-premium',
+    'secureshield-vpn'     => 'nordvpn-1-year',
+    'docflow-office-suite' => 'notion-plus-1-year',
+    'canvasly-pro'         => 'figma-pro-1-year',
+];
+
+$rawSlug = (string) ($_GET['slug'] ?? 'nordvpn-1-year');
+$slug = $softwareAliases[$rawSlug] ?? $rawSlug;
+$defaultSlug = isset($softwareCatalogue['nordvpn-1-year'])
+    ? 'nordvpn-1-year'
+    : (string) (array_key_first($softwareCatalogue) ?? 'nordvpn-1-year');
+$product = $softwareCatalogue[$slug] ?? $softwareCatalogue[$defaultSlug];
 $c1 = htmlspecialchars($product['colors'][0], ENT_QUOTES, 'UTF-8');
 $c2 = htmlspecialchars($product['colors'][1], ENT_QUOTES, 'UTF-8');
 $defaultVal = (float) $product['denoms'][0];

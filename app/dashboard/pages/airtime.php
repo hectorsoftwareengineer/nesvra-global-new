@@ -17,6 +17,23 @@ $activeTab = (($_GET['tab'] ?? '') === 'history') ? 'history' : 'buy';
 $initCc = strtoupper(trim((string) ($_GET['country'] ?? 'NG')));
 $initPhone = preg_replace('/[^\d\s+-]/', '', (string) ($_GET['phone'] ?? '')) ?: '8035510912';
 
+$initMarket = $nvRtMarkets[$initCc] ?? reset($nvRtMarkets);
+$initCc = (string) ($initMarket['code'] ?? 'NG');
+$initOp = $initMarket['ops'][0] ?? [];
+$initOpName = (string) ($initOp['name'] ?? '-');
+$initPresetsUsd = (!empty($initOp['airtime']['presets_usd']) && is_array($initOp['airtime']['presets_usd']))
+    ? array_values($initOp['airtime']['presets_usd'])
+    : [5, 10, 20, 50, 100];
+$initPresetsLocal = (!empty($initOp['airtime']['presets_usd']) && !empty($initOp['airtime']['presets_local']) && is_array($initOp['airtime']['presets_local']))
+    ? array_values($initOp['airtime']['presets_local'])
+    : [];
+$initDefIdx = min(2, max(0, count($initPresetsUsd) - 1));
+$initDefUsd = (float) ($initPresetsUsd[$initDefIdx] ?? 10);
+$initMarketCur = strtoupper((string) ($initMarket['currency'] ?? 'USD'));
+$initMarketSym = (string) ($initMarket['symbol'] ?? '$');
+$initMarketDec = (int) ($initMarket['dec'] ?? 2);
+$initShowNative = ($initMarketCur !== strtoupper((string) $nvActiveCur));
+
 $airtimeCodes = [];
 foreach ($nvRtMarkets as $cc => $m) {
     if (in_array('airtime', $m['services'] ?? [], true)) {
@@ -51,7 +68,13 @@ $statusCls = static fn(string $s): string => match ($s) {
 .nv-rcg-amts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 @media (max-width: 560px) { .nv-rcg-amts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .nv-rcg-amt {
-	height: 44px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 2px;
+	min-height: 48px;
+	padding: 5px 6px;
 	border-radius: 12px;
 	background: var(--nv-card-2);
 	border: 1.5px solid transparent;
@@ -59,10 +82,19 @@ $statusCls = static fn(string $s): string => match ($s) {
 	font-family: var(--nv-mono);
 	font-size: 13.5px;
 	font-weight: 600;
+	line-height: 1.15;
+	cursor: pointer;
 	transition: border-color .16s ease, background-color .16s ease, color .16s ease;
+}
+.nv-rcg-amt__sub {
+	font-size: 10.5px;
+	font-weight: 500;
+	color: var(--nv-muted);
+	line-height: 1.1;
 }
 .nv-rcg-amt:hover { border-color: var(--nv-line-2); background: var(--nv-card); }
 .nv-rcg-amt.is-active { background: #061B52; color: #FFFFFF; border-color: #061B52; }
+.nv-rcg-amt.is-active .nv-rcg-amt__sub { color: rgba(255, 255, 255, 0.72); }
 
 .nv-rcg-custom-wrap { margin-top: 18px; }
 .nv-rcg-custom-lbl { display: block; font-size: 11.5px; font-weight: 500; color: var(--nv-muted); margin-bottom: 6px; }
@@ -110,15 +142,31 @@ $statusCls = static fn(string $s): string => match ($s) {
                         <?php nv_render_wallet_select('nv-air-wallet', 'USD'); ?>
                     </div>
                     <div class="nv-rcg-amts" id="nv-air-presets">
-                        <?php foreach ([2, 5, 10, 20, 50] as $p): ?>
-                            <button type="button" class="nv-rcg-amt<?= $p === 10 ? ' is-active' : '' ?>" data-air-amt="<?= $p ?>">$<?= $p ?></button>
+                        <?php foreach ($initPresetsUsd as $idx => $p):
+                            $pUsd = (float) $p;
+                            $hasLocal = isset($initPresetsLocal[$idx]);
+                            $nativeTxt = $hasLocal ? ($initMarketSym . number_format((float) $initPresetsLocal[$idx], $initMarketDec)) : '';
+                            $titleTxt = $hasLocal ? ($nativeTxt . ' (' . $initMarketCur . ')') : nv_fmt_local($pUsd);
+                        ?>
+                            <button
+                                type="button"
+                                class="nv-rcg-amt<?= $idx === $initDefIdx ? ' is-active' : '' ?>"
+                                data-air-amt="<?= htmlspecialchars(number_format($pUsd, 2, '.', ''), ENT_QUOTES, 'UTF-8') ?>"
+                                <?php if ($hasLocal): ?>data-air-local="<?= htmlspecialchars((string) $initPresetsLocal[$idx], ENT_QUOTES, 'UTF-8') ?>"<?php endif; ?>
+                                title="<?= htmlspecialchars($titleTxt, ENT_QUOTES, 'UTF-8') ?>"
+                            >
+                                <span><?= nv_fmt_local($pUsd) ?></span>
+                                <?php if ($initShowNative && $nativeTxt !== ''): ?>
+                                    <small class="nv-rcg-amt__sub"><?= htmlspecialchars($nativeTxt, ENT_QUOTES, 'UTF-8') ?></small>
+                                <?php endif; ?>
+                            </button>
                         <?php endforeach; ?>
                     </div>
                     <div class="nv-rcg-custom-wrap">
                         <span class="nv-rcg-custom-lbl">Or enter custom amount</span>
                         <div class="nv-rcg-custom">
                             <span style="font-family:var(--nv-mono);font-weight:700;color:var(--nv-muted)">$</span>
-                            <input type="number" id="nv-air-usd" min="1" max="500" step="0.5" value="10">
+                            <input type="number" id="nv-air-usd" min="0.1" max="500" step="0.01" value="<?= htmlspecialchars(number_format($initDefUsd, 2, '.', ''), ENT_QUOTES, 'UTF-8') ?>">
                             <small id="nv-air-local-hint"></small>
                         </div>
                     </div>
@@ -134,12 +182,12 @@ $statusCls = static fn(string $s): string => match ($s) {
                     </div>
                     <div class="nv-rcg-navy__hero">
                         <small>You pay</small>
-                        <b id="nv-air-sum-total"><?= nv_fmt_local(10) ?></b>
+                        <b id="nv-air-sum-total"><?= nv_fmt_local($initDefUsd) ?></b>
                     </div>
                     <div class="nv-rcg-navy__dl">
-                        <div><span>Recipient</span><b id="nv-air-sum-phone">+234 8035510912</b></div>
-                        <div><span>Network</span><b id="nv-air-sum-op">MTN Nigeria</b></div>
-                        <div><span>Airtime value</span><b id="nv-air-sum-val">$10.00</b></div>
+                        <div><span>Recipient</span><b id="nv-air-sum-phone"><?= htmlspecialchars(trim(((string) ($initMarket['dial'] ?? '')) . ' ' . $initPhone), ENT_QUOTES, 'UTF-8') ?></b></div>
+                        <div><span>Network</span><b id="nv-air-sum-op"><?= htmlspecialchars($initOpName, ENT_QUOTES, 'UTF-8') ?></b></div>
+                        <div><span>Airtime value</span><b id="nv-air-sum-val">$<?= number_format($initDefUsd, 2) ?></b></div>
                         <div><span>Fee</span><b>$0.00</b></div>
                     </div>
                     <button type="button" class="nv-pbtn nv-pbtn--add" id="nv-air-pay" style="width:100%;height:44px;font-size:14px">
@@ -237,16 +285,25 @@ $statusCls = static fn(string $s): string => match ($s) {
 <script>
 (function () {
     'use strict';
+    const activeCur = <?= json_encode(strtoupper((string) $nvActiveCur)) ?>;
     const rate = <?= json_encode((float) ($nvCurMeta['rate'] ?? 1)) ?>;
     const sym = <?= json_encode((string) ($nvCurMeta['symbol'] ?? '$')) ?>;
     const dec = <?= json_encode((int) ($nvCurMeta['decimals'] ?? 2)) ?>;
+    const MARKETS = <?= json_encode($nvRtMarkets, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
+    const FALLBACK_PRESETS = [5, 10, 20, 50, 100];
     const fmtLocal = (usd) => sym + (usd * rate).toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    const fmtNative = (amount, market) => {
+        const mSym = market?.symbol ?? '$';
+        const mDec = Number.isFinite(Number(market?.dec)) ? Number(market.dec) : 2;
+        return mSym + Number(amount).toLocaleString(undefined, { minimumFractionDigits: mDec, maximumFractionDigits: mDec });
+    };
 
     const panelBuy = document.getElementById('nv-air-panel-buy');
     const panelHist = document.getElementById('nv-air-panel-history');
     const tabBtns = Array.from(document.querySelectorAll('[data-air-tab]'));
     const usdInput = document.getElementById('nv-air-usd');
-    const presetBtns = Array.from(document.querySelectorAll('[data-air-amt]'));
+    const presetsWrap = document.getElementById('nv-air-presets');
+    let presetBtns = Array.from(presetsWrap ? presetsWrap.querySelectorAll('[data-air-amt]') : []);
     const toast = document.getElementById('nv-air-toast');
     let toastTimer;
     const showToast = (msg) => {
@@ -270,43 +327,130 @@ $statusCls = static fn(string $s): string => match ($s) {
     document.getElementById('nv-air-go-buy').addEventListener('click', () => switchTab('buy'));
 
     let targetState = {};
+    let lastMarketKey = '';
+
+    function findOperator(cc, opName) {
+        const m = MARKETS[cc];
+        if (!m || !Array.isArray(m.ops) || !m.ops.length) return null;
+        return m.ops.find((o) => o.name === opName) || m.ops[0];
+    }
+
+    function syncPresetActive() {
+        const val = parseFloat(usdInput.value);
+        presetBtns.forEach((x) => {
+            const pVal = parseFloat(x.dataset.airAmt);
+            x.classList.toggle('is-active', Number.isFinite(val) && Math.abs(pVal - val) < 0.005);
+        });
+    }
+
     function syncSummary() {
-        const usd = Math.max(1, parseFloat(usdInput.value) || 0);
-        document.getElementById('nv-air-local-hint').textContent = fmtLocal(usd);
+        const usd = Math.max(0.01, parseFloat(usdInput.value) || 0);
+        const m = MARKETS[targetState.cc];
+        const mCur = String(m?.currency || 'USD').toUpperCase();
+        const activeBtn = presetBtns.find((x) => x.classList.contains('is-active'));
+        let hint = fmtLocal(usd);
+        if (m && mCur !== activeCur) {
+            const localAmt = activeBtn && activeBtn.dataset.airLocal !== undefined
+                ? parseFloat(activeBtn.dataset.airLocal)
+                : usd * (Number(m.rate) || 1);
+            if (Number.isFinite(localAmt) && localAmt > 0) {
+                hint = `${fmtLocal(usd)} (${fmtNative(localAmt, m)})`;
+            }
+        }
+        document.getElementById('nv-air-local-hint').textContent = hint;
         document.getElementById('nv-air-sum-total').textContent = fmtLocal(usd);
         document.getElementById('nv-air-sum-val').textContent = '$' + usd.toFixed(2);
         document.getElementById('nv-air-sum-phone').textContent = targetState.fullPhone || '-';
         document.getElementById('nv-air-sum-op').textContent = targetState.operator || '-';
     }
 
+    function renderPresets(cc, opName) {
+        if (!presetsWrap) return;
+        const m = MARKETS[cc];
+        const op = findOperator(cc, opName);
+        const rawUsd = op?.airtime?.presets_usd;
+        const hasOpPresets = Array.isArray(rawUsd) && rawUsd.length > 0;
+        const presetsUsd = hasOpPresets ? rawUsd : FALLBACK_PRESETS;
+        const presetsLocal = (hasOpPresets && Array.isArray(op?.airtime?.presets_local))
+            ? op.airtime.presets_local
+            : [];
+        const mCur = String(m?.currency || 'USD').toUpperCase();
+        const showNativeSub = Boolean(m && mCur !== activeCur && presetsLocal.length > 0);
+        const defIdx = Math.min(2, Math.max(0, presetsUsd.length - 1));
+
+        presetsWrap.innerHTML = '';
+        presetsUsd.forEach((p, idx) => {
+            const pUsd = Number(p);
+            const usdStr = pUsd.toFixed(2);
+            const hasLocal = presetsLocal[idx] !== undefined && m;
+            const nativeTxt = hasLocal ? fmtNative(presetsLocal[idx], m) : '';
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nv-rcg-amt' + (idx === defIdx ? ' is-active' : '');
+            btn.dataset.airAmt = usdStr;
+            if (hasLocal) btn.dataset.airLocal = String(presetsLocal[idx]);
+            btn.title = hasLocal ? `${nativeTxt} (${mCur})` : fmtLocal(pUsd);
+
+            const mainSpan = document.createElement('span');
+            mainSpan.textContent = fmtLocal(pUsd);
+            btn.appendChild(mainSpan);
+
+            if (showNativeSub && nativeTxt) {
+                const sub = document.createElement('small');
+                sub.className = 'nv-rcg-amt__sub';
+                sub.textContent = nativeTxt;
+                btn.appendChild(sub);
+            }
+
+            btn.addEventListener('click', () => {
+                usdInput.value = usdStr;
+                presetBtns.forEach((x) => x.classList.toggle('is-active', x === btn));
+                syncSummary();
+            });
+            presetsWrap.appendChild(btn);
+        });
+
+        presetBtns = Array.from(presetsWrap.querySelectorAll('[data-air-amt]'));
+        if (presetsUsd[defIdx] !== undefined) {
+            usdInput.value = Number(presetsUsd[defIdx]).toFixed(2);
+        }
+    }
+
     const rt = window.nvInitRechargeTarget({
         initCc: <?= json_encode($initCc) ?>,
         allowedCodes: <?= json_encode($airtimeCodes) ?>,
-        onChange: (st) => { targetState = st; syncSummary(); }
+        onChange: (st) => {
+            targetState = st;
+            const key = `${st.cc || ''}|${st.operator || ''}`;
+            if (key !== lastMarketKey) {
+                lastMarketKey = key;
+                renderPresets(st.cc, st.operator);
+            }
+            syncSummary();
+        }
     });
     targetState = rt.getState();
+    const initKey = `${targetState.cc || ''}|${targetState.operator || ''}`;
+    if (initKey !== lastMarketKey) {
+        lastMarketKey = initKey;
+        renderPresets(targetState.cc, targetState.operator);
+    }
 
-    presetBtns.forEach((b) => {
-        b.addEventListener('click', () => {
-            usdInput.value = b.dataset.airAmt;
-            presetBtns.forEach((x) => x.classList.toggle('is-active', x === b));
-            syncSummary();
-        });
-    });
     usdInput.addEventListener('input', () => {
-        const v = String(usdInput.value);
-        presetBtns.forEach((x) => x.classList.toggle('is-active', x.dataset.airAmt === v));
+        syncPresetActive();
         syncSummary();
     });
     syncSummary();
 
     let bal = <?= json_encode($usdAvail) ?>;
     document.getElementById('nv-air-pay').addEventListener('click', () => {
-        const usd = Math.max(1, parseFloat(usdInput.value) || 0);
+        const usd = Math.max(0.01, parseFloat(usdInput.value) || 0);
         if (!targetState.phone) { showToast('Enter a phone number first'); return; }
         if (usd > bal) { showToast('Insufficient USD wallet balance'); return; }
         bal -= usd;
-        document.getElementById('nv-air-bal').textContent = '$' + bal.toFixed(2);
+        const balEl = document.getElementById('nv-air-bal');
+        if (balEl) balEl.textContent = '$' + bal.toFixed(2);
         const saved = rt.saveIfChecked();
         const savedMsg = saved ? ` & saved as "${saved.name}"` : '';
         showToast(`Recharged ${fmtLocal(usd)} to ${targetState.fullPhone}${savedMsg}`);

@@ -1,81 +1,41 @@
 <?php
 
 declare(strict_types=1);
+require_once __DIR__ . '/data/platform-api.php';
 
-$giftCatalogue = [
-    'amazon-gift-card' => [
-        'brand' => 'Amazon', 'name' => 'Amazon Gift Card', 'category' => 'Shopping', 'region' => 'Global',
-        'logo' => 'assets/images/brands/amazon.svg', 'colors' => ['#FF9900', '#E47911'],
-        'denoms' => [10, 25, 50, 100, 200], 'custom' => [5, 500], 'discount' => 0, 'eta' => '5 minutes',
-        'source' => 'Supplier stock', 'redeem' => 'Open the Amazon website or app, go to Account &rarr; Gift Cards &rarr; Redeem a Gift Card, and enter your code.',
-    ],
-    'netflix-gift-card' => [
-        'brand' => 'Netflix', 'name' => 'Netflix Gift Card', 'category' => 'Streaming', 'region' => 'Global',
-        'logo' => 'assets/images/brands/netflix.svg', 'colors' => ['#E50914', '#831010'],
-        'denoms' => [15, 30, 60], 'custom' => null, 'discount' => 0, 'eta' => '5 minutes',
-        'source' => 'Supplier stock', 'redeem' => 'Visit netflix.com/redeem, sign in to your account and paste the digital code.',
-    ],
-    'apple-store-card' => [
-        'brand' => 'Apple', 'name' => 'Apple Store Card', 'category' => 'Digital stores', 'region' => 'Global',
-        'logo' => 'assets/images/brands/apple.svg', 'colors' => ['#2C2C30', '#111113'],
-        'denoms' => [10, 25, 50, 100], 'custom' => null, 'discount' => 0, 'eta' => '5 minutes',
-        'source' => 'Supplier stock', 'redeem' => 'Open the App Store, tap your profile picture, select Redeem Gift Card or Code and enter your PIN.',
-    ],
-    'playstation-gift-card' => [
-        'brand' => 'PlayStation', 'name' => 'PlayStation Gift Card', 'category' => 'Gaming', 'region' => 'Global',
-        'logo' => 'assets/images/brands/playstation.svg', 'colors' => ['#00439C', '#001F5C'],
-        'denoms' => [10, 20, 50, 100], 'custom' => null, 'discount' => 0, 'eta' => '5 minutes',
-        'source' => 'Supplier stock', 'redeem' => 'Sign in to the PlayStation Store, select Redeem Codes and enter your 12-digit voucher code.',
-    ],
-    'spotify-gift-card' => [
-        'brand' => 'Spotify', 'name' => 'Spotify Gift Card', 'category' => 'Entertainment', 'region' => 'Global',
-        'logo' => 'assets/images/brands/spotify.svg', 'colors' => ['#1DB954', '#0F6B2F'],
-        'denoms' => [10, 30, 60], 'custom' => null, 'discount' => 0, 'eta' => '5 minutes',
-        'source' => 'Supplier stock', 'redeem' => 'Open spotify.com/redeem, log in to your account and type the code shown in your NESVRA receipt.',
-    ],
-    'steam-gift-card' => [
-        'brand' => 'Steam', 'name' => 'Steam Wallet Gift Card', 'category' => 'Gaming', 'region' => 'Global',
-        'logo' => 'assets/images/brands/steam.svg', 'colors' => ['#2A475E', '#171A21'],
-        'denoms' => [10, 20, 50, 100], 'custom' => null, 'discount' => 3, 'eta' => '5 minutes',
-        'source' => 'Supplier stock', 'redeem' => 'Open Steam, click Games &rarr; Redeem a Steam Wallet Code and paste the key.',
-    ],
-    'roblox-gift-card' => [
-        'brand' => 'Roblox', 'name' => 'Roblox Digital Card', 'category' => 'Gaming', 'region' => 'Global',
-        'logo' => 'assets/images/brands/roblox.svg', 'colors' => ['#3949AB', '#1A237E'],
-        'denoms' => [10, 25, 50, 100], 'custom' => null, 'discount' => 0, 'eta' => '5 minutes',
-        'source' => 'Supplier stock', 'redeem' => 'Go to roblox.com/redeem, sign in to your account and enter the digital PIN.',
-    ],
-    'wanderly-travel-card' => [
-        'brand' => 'Wanderly', 'name' => 'Wanderly Travel Card', 'category' => 'Travel', 'region' => 'US, GB, FR +4',
-        'logo' => '', 'colors' => ['#20BCEB', '#0F766E'],
-        'denoms' => [50, 100, 250, 500], 'custom' => [25, 1000], 'discount' => 0, 'eta' => '5 minutes',
-        'source' => 'Supplier stock', 'redeem' => 'Apply the voucher code at checkout when booking flights or stays with Wanderly.',
-    ],
-    'staynest-hotel-card' => [
-        'brand' => 'StayNest', 'name' => 'StayNest Hotel Card', 'category' => 'Travel', 'region' => 'US, GB, AE +2',
-        'logo' => '', 'colors' => ['#18243A', '#2563FF'],
-        'denoms' => [50, 100, 200], 'custom' => null, 'discount' => 2, 'eta' => '5 minutes',
-        'source' => 'Supplier stock', 'redeem' => 'Enter your StayNest gift code on the payment screen of any eligible hotel booking.',
-    ],
-    'tasty-table-dining-card' => [
-        'brand' => 'Tasty Table', 'name' => 'Tasty Table Dining Card', 'category' => 'Dining', 'region' => 'US, GB, NG +3',
-        'logo' => '', 'colors' => ['#E8553D', '#9A3412'],
-        'denoms' => [20, 50, 100], 'custom' => null, 'discount' => 4, 'eta' => '15 minutes',
-        'source' => 'Managed stock', 'redeem' => 'Show your digital barcode in person or enter the code during online ordering.',
-    ],
-    'glow-and-co-beauty-card' => [
-        'brand' => 'Glow & Co', 'name' => 'Glow & Co Beauty Card', 'category' => 'Lifestyle', 'region' => 'US, GB, FR +2',
-        'logo' => '', 'colors' => ['#DB2777', '#F59E0B'],
-        'denoms' => [25, 50, 100], 'custom' => null, 'discount' => 0, 'eta' => '15 minutes',
-        'source' => 'Managed stock', 'redeem' => 'Sign in to Glow & Co, add items to bag and paste your gift card code at checkout.',
-    ],
-    'nesvra-rewards-card' => [
-        'brand' => 'NESVRA', 'name' => 'NESVRA Rewards Card', 'category' => 'Corporate rewards', 'region' => 'Global',
-        'logo' => '', 'colors' => ['#081F5C', '#FF8A00'],
-        'denoms' => [10, 25, 50, 100, 250], 'custom' => [5, 1000], 'discount' => 0, 'eta' => '5 minutes',
-        'source' => 'Managed stock', 'redeem' => 'Redeem in your NESVRA account to shop across eSIMs, airtime, gift cards and more.',
-    ],
+$redeemInstructions = [
+    'amazon'      => 'Open the Amazon website or app, go to Account &rarr; Gift Cards &rarr; Redeem a Gift Card, and enter your code.',
+    'netflix'     => 'Visit netflix.com/redeem, sign in to your account and paste the digital code.',
+    'apple'       => 'Open the App Store, tap your profile picture, select Redeem Gift Card or Code and enter your PIN.',
+    'playstation' => 'Sign in to the PlayStation Store, select Redeem Codes and enter your 12-digit voucher code.',
+    'spotify'     => 'Open spotify.com/redeem, log in to your account and type the code shown in your NESVRA receipt.',
+    'steam'       => 'Open Steam, click Games &rarr; Redeem a Steam Wallet Code and paste the key.',
+    'roblox'      => 'Go to roblox.com/redeem, sign in to your account and enter the digital PIN.',
+    'epicgames'   => 'Sign in at store.epicgames.com, open your account menu, choose Redeem Code and paste your digital voucher.',
+    'nordvpn'     => 'Open your NordVPN account dashboard, select Redeem Activation Code and apply the key delivered to your email.',
+    'notion'      => 'Open Notion Settings, go to Billing, choose Apply Voucher or Licence Code and paste the code from your receipt.',
+    'figma'       => 'Follow the activation link sent to your email to apply your annual Figma Pro seat to your workspace.',
 ];
+
+$giftCatalogue = [];
+foreach (nv_platform_gift_cards('') as $item) {
+    $brandId = (string) ($item['brand_id'] ?? '');
+    $slugKey = (string) $item['slug'];
+    $giftCatalogue[$slugKey] = [
+        'brand'    => (string) $item['brand'],
+        'name'     => (string) $item['name'],
+        'category' => (string) ($item['sub'] ?? 'Digital card'),
+        'region'   => (string) ($item['region'] ?? 'Global'),
+        'logo'     => (string) ($item['logo'] ?? ''),
+        'colors'   => (array) ($item['colors'] ?? ['#081F5C', '#2563FF']),
+        'denoms'   => (array) ($item['denominations'] ?? [10, 25, 50, 100]),
+        'custom'   => $brandId === 'amazon' ? [5, 500] : null,
+        'discount' => (int) ($item['discount'] ?? 0),
+        'eta'      => '5 minutes',
+        'source'   => (($item['stock_mode'] ?? '') === 'Code Vault') ? 'Managed stock' : 'Supplier stock',
+        'redeem'   => $redeemInstructions[$brandId] ?? 'Sign in to your ' . htmlspecialchars((string) $item['brand'], ENT_QUOTES, 'UTF-8') . ' account, open the redeem or billing section, and enter the digital code from your NESVRA receipt.',
+    ];
+}
 
 $slug = (string) ($_GET['slug'] ?? 'amazon-gift-card');
 $product = $giftCatalogue[$slug] ?? $giftCatalogue['amazon-gift-card'];

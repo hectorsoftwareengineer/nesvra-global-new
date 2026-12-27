@@ -1891,7 +1891,89 @@ X-Nesvra-Signature: <span class="text-emerald-300">t=1734349200,v1=9f8c2b7e41a0.
 
         const amtBtns = Array.from(airtimePage.querySelectorAll('[data-rc-amt]'));
         const customInput = airtimePage.querySelector('[data-rc-custom]');
-        const bundleBtns = Array.from(airtimePage.querySelectorAll('[data-rc-bundle]'));
+        const bundlesWrap = airtimePage.querySelector('[data-rc-bundles]');
+
+        const escHtml = (value) => String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+
+        const getActiveBundles = () => {
+            const c = cfg.countries[rc.country];
+            const rawPlans = c?.operators?.[rc.operatorIdx]?.data_plans;
+            if (Array.isArray(rawPlans) && rawPlans.length > 0) {
+                return rawPlans.map((plan) => {
+                    const label = String(plan.label || '').trim();
+                    const validity = String(plan.validity || '').trim();
+                    const tier = String(plan.tier || '').trim();
+                    const gbMatch = label.match(/(\d+(?:\.\d+)?)/);
+                    const daysMatch = validity.match(/(\d+)/);
+                    const days = daysMatch ? parseInt(daysMatch[1], 10) : (parseInt(plan.days, 10) || 0);
+                    return {
+                        label: label || (plan.gb != null ? `${plan.gb} GB` : ''),
+                        name: validity ? `${label} · ${validity}` : (label || String(plan.name || '')),
+                        gb: gbMatch ? parseFloat(gbMatch[1]) : (Number(plan.gb) || 0),
+                        days,
+                        validity: validity || (days > 0 ? `${days} days` : ''),
+                        tag: plan.popular ? 'Popular' : (tier || String(plan.tag || '')),
+                        price: Number(plan.price_usd ?? plan.price ?? 0),
+                        popular: Boolean(plan.popular),
+                    };
+                });
+            }
+            return Array.isArray(cfg.bundles) ? cfg.bundles.map((b) => {
+                const days = parseInt(b.days, 10) || 0;
+                const label = b.label ? String(b.label) : (b.gb != null ? `${b.gb} GB` : '');
+                return {
+                    label,
+                    name: String(b.name || (days > 0 ? `${label} · ${days} days` : label)),
+                    gb: Number(b.gb) || 0,
+                    days,
+                    validity: String(b.validity || (days > 0 ? `${days} days` : '')),
+                    tag: String(b.tag || ''),
+                    price: Number(b.price ?? 0),
+                    popular: b.tag === 'Popular' || Boolean(b.popular),
+                };
+            }) : [];
+        };
+
+        const pickDefaultBundleIdx = (bundles) => {
+            if (!bundles.length) return 0;
+            if (bundles[3] && bundles[3].popular) return 3;
+            const popIdx = bundles.findIndex((b) => b.popular);
+            if (popIdx >= 0) return popIdx;
+            return bundles.length > 3 ? 3 : 0;
+        };
+
+        const renderBundles = (resetToDefault = false) => {
+            if (!bundlesWrap) return;
+            const bundles = getActiveBundles();
+            if (!bundles.length) {
+                rc.bundleIdx = 0;
+                bundlesWrap.innerHTML = '';
+                return;
+            }
+            if (resetToDefault || rc.bundleIdx < 0 || rc.bundleIdx >= bundles.length) {
+                rc.bundleIdx = pickDefaultBundleIdx(bundles);
+            }
+            bundlesWrap.innerHTML = bundles.map((bd, bi) => {
+                const on = bi === rc.bundleIdx;
+                const cls = on
+                    ? 'flex cursor-pointer flex-col justify-between rounded-xl border border-royal bg-royal/[0.04] p-4 text-left ring-1 ring-royal transition'
+                    : 'flex cursor-pointer flex-col justify-between rounded-xl border border-[#E5E7EB] bg-[#FAFBFB] p-4 text-left transition hover:border-royal/35 hover:bg-white';
+                const daysChip = bd.days > 0 ? `${bd.days}d` : (bd.validity || '');
+                return `<button type="button" data-rc-bundle="${bi}" data-price="${Number(bd.price).toFixed(2)}" data-name="${escHtml(bd.name)}" data-days="${escHtml(bd.validity)}" class="${cls}">`
+                    + `<div class="flex items-center justify-between gap-1">`
+                    + `<span class="font-heading text-lg font-semibold text-[#111827]">${escHtml(bd.label)}</span>`
+                    + `<span class="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[#6B7280] ring-1 ring-[#E5E7EB]">${escHtml(daysChip)}</span>`
+                    + `</div>`
+                    + `<p class="mt-0.5 text-xs font-medium text-[#6B7280]">${escHtml(bd.tag)}</p>`
+                    + `<span class="mt-3 block font-heading text-xl font-semibold text-royal">$${Number(bd.price).toFixed(2)}</span>`
+                    + `</button>`;
+            }).join('');
+        };
 
         const payTotalEl = airtimePage.querySelector('[data-rc-pay-total]');
         const receiveLabelEl = airtimePage.querySelector('[data-rc-receive-label]');
@@ -1921,6 +2003,7 @@ X-Nesvra-Signature: <span class="text-emerald-300">t=1734349200,v1=9f8c2b7e41a0.
             const digits = (phoneInput?.value || '').replace(/\D/g, '').replace(/^0+/, '');
 
             if (autoDetect && digits.length >= 2) {
+                const prevOpIdx = rc.operatorIdx;
                 let matched = -1;
                 c.operators.forEach((op, idx) => {
                     if (op.prefixes.some((pf) => digits.startsWith(pf))) matched = idx;
@@ -1928,6 +2011,9 @@ X-Nesvra-Signature: <span class="text-emerald-300">t=1734349200,v1=9f8c2b7e41a0.
                 if (matched >= 0) {
                     rc.operatorIdx = matched;
                     if (detectBadge) detectBadge.textContent = `Suggested: ${c.operators[matched].name}`;
+                    if (rc.mode === 'data' && matched !== prevOpIdx) {
+                        renderBundles(true);
+                    }
                 } else if (detectBadge) {
                     detectBadge.textContent = 'Confirm carrier below';
                 }
@@ -1947,9 +2033,11 @@ X-Nesvra-Signature: <span class="text-emerald-300">t=1734349200,v1=9f8c2b7e41a0.
                     ? `<img src="${op.logo}" alt="${op.name}" class="h-5 w-5 object-contain"><span>${op.name}</span>`
                     : `<i class="ri-signal-tower-line text-sm text-emerald-600"></i><span>${op.name}</span>`;
                 btn.addEventListener('click', () => {
+                    const changed = rc.operatorIdx !== idx;
                     rc.operatorIdx = idx;
                     if (detectBadge) detectBadge.textContent = `Selected: ${op.name}`;
                     renderOperators(false);
+                    if (rc.mode === 'data' && changed) renderBundles(true);
                     syncSummary();
                 });
                 opsWrap.appendChild(btn);
@@ -1980,12 +2068,17 @@ X-Nesvra-Signature: <span class="text-emerald-300">t=1734349200,v1=9f8c2b7e41a0.
                 if (receiveValEl) receiveValEl.textContent = formatted;
                 if (rateNoteEl) rateNoteEl.innerHTML = `1 USD ≈ ${c.symbol}${c.rate.toLocaleString()} &bull; Fee: <strong class="text-emerald-600">$0.00</strong>`;
             } else {
-                const b = cfg.bundles[rc.bundleIdx] || cfg.bundles[0];
+                const bundles = getActiveBundles();
+                if (!bundles.length) return;
+                if (rc.bundleIdx < 0 || rc.bundleIdx >= bundles.length) {
+                    rc.bundleIdx = pickDefaultBundleIdx(bundles);
+                }
+                const b = bundles[rc.bundleIdx] || bundles[0];
                 if (!b) return;
                 if (payTotalEl) payTotalEl.textContent = `$${Number(b.price).toFixed(2)}`;
                 if (receiveLabelEl) receiveLabelEl.textContent = 'Data bundle';
-                if (receiveValEl) receiveValEl.textContent = `${b.gb} GB · ${b.days}d`;
-                if (rateNoteEl) rateNoteEl.innerHTML = `${b.name} &bull; Fee: <strong class="text-emerald-600">$0.00</strong>`;
+                if (receiveValEl) receiveValEl.textContent = b.days > 0 ? `${b.label} · ${b.days}d` : b.label;
+                if (rateNoteEl) rateNoteEl.innerHTML = `${escHtml(b.name)} &bull; Fee: <strong class="text-emerald-600">$0.00</strong>`;
             }
         };
 
@@ -2001,6 +2094,7 @@ X-Nesvra-Signature: <span class="text-emerald-300">t=1734349200,v1=9f8c2b7e41a0.
             bulkView?.classList.toggle('hidden', rc.mode !== 'bulk');
             airtimePanel?.classList.toggle('hidden', rc.mode !== 'airtime');
             dataPanel?.classList.toggle('hidden', rc.mode !== 'data');
+            if (rc.mode === 'data') renderBundles(false);
             syncSummary();
         };
 
@@ -2014,6 +2108,7 @@ X-Nesvra-Signature: <span class="text-emerald-300">t=1734349200,v1=9f8c2b7e41a0.
             if (phoneInput) phoneInput.placeholder = c.example;
             if (phoneHint) phoneHint.textContent = `Enter ${c.len} digits without the leading zero.`;
             renderOperators(false);
+            if (rc.mode === 'data') renderBundles(true);
             syncSummary();
         };
 
@@ -2092,20 +2187,22 @@ X-Nesvra-Signature: <span class="text-emerald-300">t=1734349200,v1=9f8c2b7e41a0.
             }
         });
 
-        bundleBtns.forEach((b, idx) => {
-            b.addEventListener('click', () => {
-                rc.bundleIdx = idx;
-                bundleBtns.forEach((x) => {
-                    const on = x === b;
-                    x.classList.toggle('border-royal', on);
-                    x.classList.toggle('bg-royal/[0.04]', on);
-                    x.classList.toggle('ring-1', on);
-                    x.classList.toggle('ring-royal', on);
-                    x.classList.toggle('border-slate-200/80', !on);
-                    x.classList.toggle('bg-[#F9F9FA]', !on);
-                });
-                syncSummary();
+        bundlesWrap?.addEventListener('click', (ev) => {
+            const b = ev.target.closest('[data-rc-bundle]');
+            if (!b || !bundlesWrap.contains(b)) return;
+            const idx = parseInt(b.dataset.rcBundle || '0', 10);
+            if (Number.isNaN(idx)) return;
+            rc.bundleIdx = idx;
+            Array.from(bundlesWrap.querySelectorAll('[data-rc-bundle]')).forEach((x) => {
+                const on = x === b;
+                x.classList.toggle('border-royal', on);
+                x.classList.toggle('bg-royal/[0.04]', on);
+                x.classList.toggle('ring-1', on);
+                x.classList.toggle('ring-royal', on);
+                x.classList.toggle('border-[#E5E7EB]', !on);
+                x.classList.toggle('bg-[#FAFBFB]', !on);
             });
+            syncSummary();
         });
 
         // Recent saved numbers (localStorage)

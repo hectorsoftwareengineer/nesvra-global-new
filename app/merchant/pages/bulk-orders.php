@@ -18,16 +18,70 @@ $bulkCatJson = [];
 foreach ($nvMerchantCatalogue as $c) {
     $b = nv_brand_resolve($c['brand']);
     $bulkCatJson[] = [
-        'sku'    => $c['sku'],
-        'name'   => $c['name'],
-        'brand'  => $b['name'],
-        'src'    => $b['src'],
-        'bg'     => $b['bg'],
-        'short'  => $b['short'],
-        'price'  => (float) $c['wholesale_usd'],
-        'mode'   => $c['stock_mode'],
+        'sku'      => $c['sku'],
+        'name'     => $c['name'],
+        'brand'    => $b['name'],
+        'category' => $c['category'],
+        'src'      => $b['src'],
+        'bg'       => $b['bg'],
+        'short'    => $b['short'],
+        'price'    => (float) $c['wholesale_usd'],
+        'mode'     => $c['stock_mode'],
     ];
 }
+
+// Slimmed country-keyed telecom registry (all 19 countries) from platform-api.php
+$defaultCountry = isset($nvMerchantTelecom[$nvMerchantDefaultCountry])
+    ? $nvMerchantDefaultCountry
+    : (isset($nvMerchantTelecom['NG']) ? 'NG' : (string) array_key_first($nvMerchantTelecom));
+
+$telecomByCountry = [];
+foreach ($nvMerchantTelecom as $cc => $meta) {
+    $opsOut = [];
+    foreach (($meta['operators'] ?? []) as $op) {
+        $opId = (string) ($op['id'] ?? '');
+        $opName = (string) ($op['name'] ?? '');
+        $opLogo = (string) ($op['logo'] ?? '');
+        $opBg = (string) ($op['bg'] ?? '#061B52');
+        $opMono = (string) ($op['mono'] ?? strtoupper(substr($opName, 0, 2)));
+        $airtimePresets = (array) ($op['airtime']['presets_usd'] ?? [5]);
+        $airtimeDefaultUsd = (float) ($airtimePresets[2] ?? $airtimePresets[0] ?? 5.0);
+        $airtimeSku = 'AT-' . strtoupper(trim((string) preg_replace('/[^A-Za-z0-9]+/', '-', $opId), '-'));
+        $plansOut = [];
+        foreach (($op['data_plans'] ?? []) as $pl) {
+            $plansOut[] = [
+                'sku'      => (string) ($pl['sku'] ?? ''),
+                'name'     => trim($opName . ' ' . (string) ($pl['label'] ?? '') . ' · ' . (string) ($pl['validity'] ?? '')),
+                'label'    => (string) ($pl['label'] ?? ''),
+                'validity' => (string) ($pl['validity'] ?? ''),
+                'price'    => (float) ($pl['price_usd'] ?? 0),
+            ];
+        }
+        $opsOut[] = [
+            'id'          => $opId,
+            'name'        => $opName,
+            'logo'        => $opLogo,
+            'bg'          => $opBg,
+            'mono'        => $opMono,
+            'airtime_sku' => $airtimeSku,
+            'airtime_usd' => $airtimeDefaultUsd,
+            'data_plans'  => $plansOut,
+        ];
+    }
+    $telecomByCountry[$cc] = [
+        'code'      => (string) ($meta['code'] ?? $cc),
+        'name'      => (string) ($meta['name'] ?? $cc),
+        'dial'      => (string) ($meta['dial'] ?? ''),
+        'example'   => (string) ($meta['example'] ?? ''),
+        'currency'  => (string) ($meta['currency'] ?? 'USD'),
+        'operators' => $opsOut,
+    ];
+}
+$globalManualCats = array_values(array_filter(
+    $nvMerchantCatalogue,
+    static fn(array $c): bool => !in_array((string) ($c['category'] ?? ''), ['Airtime', 'Mobile data'], true)
+));
+$defaultTelecom = $telecomByCountry[$defaultCountry] ?? ['name' => 'Nigeria', 'dial' => '+234', 'example' => '803 551 0912', 'operators' => []];
 
 $cntAll       = count($nvMerchantBatches);
 $cntCompleted = count(array_filter($nvMerchantBatches, static fn($b) => $b['status'] === 'Completed'));
@@ -62,8 +116,8 @@ $nvMerchantBatchItems = [
         ['sku' => 'GC-AMZ-050', 'name' => 'Amazon US Gift Card $50', 'recipient' => 'blocked@old-domain.example',    'qty' => 1, 'usd' => 47.50,  'status' => 'Failed',    'reason' => 'Supplier rate limit timeout (retryable)'],
     ],
     'BTH-9031' => [
-        ['sku' => 'DT-MTN-5GB', 'name' => 'Safaricom 5GB Data Bundle', 'recipient' => '+254 722 410 903', 'qty' => 32, 'usd' => 320.00, 'status' => 'Delivered', 'reason' => ''],
-        ['sku' => 'DT-MTN-5GB', 'name' => 'Safaricom 5GB Data Bundle', 'recipient' => '+254 701 889 214', 'qty' => 32, 'usd' => 320.00, 'status' => 'Delivered', 'reason' => ''],
+        ['sku' => 'SAF-KE-10GB-30D', 'name' => 'Safaricom 10GB Data Bundle', 'recipient' => '+254 722 410 903', 'qty' => 32, 'usd' => 320.00, 'status' => 'Delivered', 'reason' => ''],
+        ['sku' => 'SAF-KE-10GB-30D', 'name' => 'Safaricom 10GB Data Bundle', 'recipient' => '+254 701 889 214', 'qty' => 32, 'usd' => 320.00, 'status' => 'Delivered', 'reason' => ''],
     ],
     'BTH-9024' => [
         ['sku' => 'GM-PSN-050', 'name' => 'PlayStation Store $50', 'recipient' => 'fulfil@lagosgamers.ng',    'qty' => 8, 'usd' => 384.00, 'status' => 'Failed', 'reason' => 'PlayStation supplier 503 outage (auto-refunded)'],
@@ -174,18 +228,48 @@ $nvMerchantBatchItems = [
     <div data-mblk-panel="manual"<?= $activeTab === 'manual' ? '' : ' hidden' ?>>
         <div class="nv-rcg-grid">
             <section class="nv-card">
-                <h2 class="nv-card__title" style="margin:0 0 4px">Add a manual order row</h2>
-                <p class="nv-muted" style="margin:0 0 16px;font-size:13px">Build a targeted wholesale batch one recipient at a time, then submit from the summary panel.</p>
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+                    <div>
+                        <h2 class="nv-card__title" style="margin:0 0 4px">Add a manual order row</h2>
+                        <p class="nv-muted" style="margin:0;font-size:13px">Build a targeted wholesale batch one recipient at a time, then submit from the summary panel.</p>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                        <label class="nv-muted" for="nv-mblk-country" style="font-size:12px;font-weight:600;white-space:nowrap">Country</label>
+                        <select id="nv-mblk-country" class="nv-input" aria-label="Select telecom country" style="height:36px;width:auto;min-width:170px;padding:0 12px;font-size:13px">
+                            <?php foreach ($nvMerchantTelecom as $cc => $meta): ?>
+                                <option value="<?= htmlspecialchars($cc, ENT_QUOTES, 'UTF-8') ?>"<?= $cc === $defaultCountry ? ' selected' : '' ?>>
+                                    <?= htmlspecialchars(($meta['name'] ?? $cc) . ' (' . $cc . ')', ENT_QUOTES, 'UTF-8') ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                </div>
 
                 <form id="nv-mblk-mform" class="nv-fgrid-bulk">
                     <div>
                         <label class="nv-field__label" for="nv-mblk-sku">Wholesale SKU</label>
                         <select id="nv-mblk-sku" class="nv-input">
-                            <?php foreach ($nvMerchantCatalogue as $c): ?>
-                                <option value="<?= htmlspecialchars($c['sku'], ENT_QUOTES, 'UTF-8') ?>">
-                                    <?= htmlspecialchars($c['sku'] . ' · ' . $c['name'] . ' (' . nv_fmt_usd((float) $c['wholesale_usd']) . ')', ENT_QUOTES, 'UTF-8') ?>
-                                </option>
-                            <?php endforeach; ?>
+                            <?php if (!empty($defaultTelecom['operators'])): ?>
+                                <optgroup label="<?= htmlspecialchars($defaultTelecom['name'] . ' · Airtime & Data', ENT_QUOTES, 'UTF-8') ?>">
+                                    <?php foreach ($defaultTelecom['operators'] as $op): ?>
+                                        <option value="<?= htmlspecialchars($op['airtime_sku'], ENT_QUOTES, 'UTF-8') ?>">
+                                            <?= htmlspecialchars($op['airtime_sku'] . ' · ' . $op['name'] . ' Airtime (' . nv_fmt_local((float) $op['airtime_usd']) . ')', ENT_QUOTES, 'UTF-8') ?>
+                                        </option>
+                                        <?php foreach ($op['data_plans'] as $pl): ?>
+                                            <option value="<?= htmlspecialchars($pl['sku'], ENT_QUOTES, 'UTF-8') ?>">
+                                                <?= htmlspecialchars($pl['sku'] . ' · ' . $pl['name'] . ' (' . nv_fmt_local((float) $pl['price']) . ')', ENT_QUOTES, 'UTF-8') ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    <?php endforeach; ?>
+                                </optgroup>
+                            <?php endif; ?>
+                            <optgroup label="Global · Gift cards, Gaming &amp; eSIM">
+                                <?php foreach ($globalManualCats as $c): ?>
+                                    <option value="<?= htmlspecialchars($c['sku'], ENT_QUOTES, 'UTF-8') ?>">
+                                        <?= htmlspecialchars($c['sku'] . ' · ' . $c['name'] . ' (' . nv_fmt_local((float) $c['wholesale_usd']) . ')', ENT_QUOTES, 'UTF-8') ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </optgroup>
                         </select>
                     </div>
                     <div>
@@ -194,7 +278,7 @@ $nvMerchantBatchItems = [
                     </div>
                     <div>
                         <label class="nv-field__label" for="nv-mblk-mrec">Recipient email / MSISDN</label>
-                        <input type="text" id="nv-mblk-mrec" class="nv-input" placeholder="recipient@company.example" required>
+                        <input type="text" id="nv-mblk-mrec" class="nv-input" placeholder="<?= htmlspecialchars(trim(($defaultTelecom['dial'] ?? '+234') . ' ' . ($defaultTelecom['example'] ?? '803 551 0912')) . ' or email', ENT_QUOTES, 'UTF-8') ?>" required>
                     </div>
                     <button type="submit" class="nv-pbtn nv-pbtn--add" style="height:44px;padding:0 18px;white-space:nowrap">+ Add row</button>
                 </form>
@@ -308,7 +392,7 @@ $nvMerchantBatchItems = [
                             <td data-label="Total" class="is-num">
                                 <strong><?= htmlspecialchars($totStr, ENT_QUOTES, 'UTF-8') ?></strong>
                                 <?php if ($b['cur'] !== 'USD'): ?>
-                                    <div class="nv-muted" style="font-size:11px"><?= nv_fmt_usd((float) $b['usd']) ?></div>
+                                    <div class="nv-muted" style="font-size:11px"><?= nv_fmt_local((float) $b['usd']) ?></div>
                                 <?php endif; ?>
                             </td>
                             <td data-label="Status"><span class="nv-pill nv-mblk-hpill <?= $statusCls($b['status']) ?>"><?= htmlspecialchars($b['status'], ENT_QUOTES, 'UTF-8') ?></span></td>
@@ -386,8 +470,38 @@ $nvMerchantBatchItems = [
 
 <script>
 (() => {
-    const catalogue = <?= json_encode($bulkCatJson, JSON_HEX_TAG) ?>;
+    const catalogue = <?= json_encode($bulkCatJson, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES) ?>;
+    const telecomByCountry = <?= json_encode($telecomByCountry, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES) ?>;
     const catBySku = Object.fromEntries(catalogue.map((c) => [c.sku.toUpperCase(), c]));
+    Object.values(telecomByCountry).forEach((country) => {
+        (country.operators || []).forEach((op) => {
+            if (op.airtime_sku) {
+                catBySku[op.airtime_sku.toUpperCase()] = {
+                    sku: op.airtime_sku,
+                    name: `${op.name} Airtime`,
+                    brand: op.name,
+                    src: op.logo || '',
+                    bg: op.bg || '#061B52',
+                    short: op.mono || op.name.slice(0, 2).toUpperCase(),
+                    price: Number(op.airtime_usd || 5),
+                    mode: 'Instant API',
+                };
+            }
+            (op.data_plans || []).forEach((pl) => {
+                if (!pl.sku) return;
+                catBySku[pl.sku.toUpperCase()] = {
+                    sku: pl.sku,
+                    name: pl.name,
+                    brand: op.name,
+                    src: op.logo || '',
+                    bg: op.bg || '#061B52',
+                    short: op.mono || op.name.slice(0, 2).toUpperCase(),
+                    price: Number(pl.price || 0),
+                    mode: 'Instant API',
+                };
+            });
+        });
+    });
     const merchantTrading = <?= json_encode($nvMerchantProfile['trading'], JSON_HEX_TAG) ?>;
     const batchItemsStore = <?= json_encode($nvMerchantBatchItems, JSON_HEX_TAG) ?>;
 
@@ -427,7 +541,8 @@ $nvMerchantBatchItems = [
             return `<span class="nv-ord-item__ico nv-brand-ico" style="width:32px;height:32px;background:${esc(c.bg)};border:1px solid rgba(15,23,42,0.10);padding:4px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;overflow:hidden"><img src="${esc(c.src)}" alt="${esc(c.brand)}" style="width:100%;height:100%;object-fit:contain;display:block"></span>`;
         }
         const sh = esc((c && c.short) || String(sku || 'NV').slice(0, 2).toUpperCase());
-        return `<span class="nv-ord-item__ico" style="width:32px;height:32px;border-radius:9px;background:#061B52;color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex:0 0 auto">${sh}</span>`;
+        const bg = esc((c && c.bg) || '#061B52');
+        return `<span class="nv-ord-item__ico" style="width:32px;height:32px;border-radius:9px;background:${bg};color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex:0 0 auto">${sh}</span>`;
     }
     function fxLabel(usd, selectEl) {
         const opt = selectEl.options[selectEl.selectedIndex];
@@ -684,6 +799,42 @@ $nvMerchantBatchItems = [
     };
     const drawMan = () => renderQueue(manRows, manEls, (idx) => { manRows.splice(idx, 1); drawMan(); });
     manEls.wallet.addEventListener('change', drawMan);
+
+    const countrySel = document.getElementById('nv-mblk-country');
+    const skuSel = document.getElementById('nv-mblk-sku');
+    const recInput = document.getElementById('nv-mblk-mrec');
+    const globalManualCatalogue = catalogue.filter((c) => c.category !== 'Airtime' && c.category !== 'Mobile data');
+
+    function rebuildManualSkus(cc) {
+        if (!skuSel) return;
+        const country = telecomByCountry[cc];
+        const parts = [];
+        if (country && Array.isArray(country.operators) && country.operators.length) {
+            const opts = [];
+            country.operators.forEach((op) => {
+                if (op.airtime_sku) {
+                    const price = Number(op.airtime_usd || 5).toFixed(2);
+                    opts.push(`<option value="${esc(op.airtime_sku)}">${esc(op.airtime_sku)} · ${esc(op.name)} Airtime ($${price})</option>`);
+                }
+                (op.data_plans || []).forEach((pl) => {
+                    const price = Number(pl.price || 0).toFixed(2);
+                    opts.push(`<option value="${esc(pl.sku)}">${esc(pl.sku)} · ${esc(pl.name)} ($${price})</option>`);
+                });
+            });
+            parts.push(`<optgroup label="${esc(country.name)} · Airtime & Data">${opts.join('')}</optgroup>`);
+        }
+        const gOpts = globalManualCatalogue.map((c) => `<option value="${esc(c.sku)}">${esc(c.sku)} · ${esc(c.name)} ($${Number(c.price || 0).toFixed(2)})</option>`);
+        parts.push(`<optgroup label="Global · Gift cards, Gaming & eSIM">${gOpts.join('')}</optgroup>`);
+        skuSel.innerHTML = parts.join('');
+        if (recInput && country) {
+            const ex = [country.dial, country.example].filter(Boolean).join(' ').trim();
+            recInput.placeholder = ex ? `${ex} or email` : 'recipient@company.example';
+        }
+    }
+    if (countrySel) {
+        rebuildManualSkus(countrySel.value);
+        countrySel.addEventListener('change', () => rebuildManualSkus(countrySel.value));
+    }
 
     document.getElementById('nv-mblk-mform').addEventListener('submit', (e) => {
         e.preventDefault();

@@ -75,7 +75,7 @@ $statusCls = static fn(string $s): string => match ($s) {
                         <span class="nv-pill is-good">Active</span>
                     </div>
                     <h2 id="nv-mbal-cur-name" style="margin:12px 0 4px;font-size:22px;font-weight:700;color:var(--nv-ink)"><?= htmlspecialchars($firstW['name'], ENT_QUOTES, 'UTF-8') ?></h2>
-                    <p class="nv-muted" style="margin:0;font-size:13px">Consolidated across <?= count($nvMerchantWallets) ?> wallets: <strong><?= nv_fmt_usd($nvMerchantTotalUsd) ?> USD equiv.</strong></p>
+                    <p class="nv-muted" style="margin:0;font-size:13px">Consolidated across <?= count($nvMerchantWallets) ?> wallets: <strong><?= nv_fmt_local($nvMerchantTotalUsd) ?> <?= htmlspecialchars($nvActiveCur, ENT_QUOTES, 'UTF-8') ?> equiv.</strong></p>
 
                     <div class="nv-mbal-meta">
                         <div class="nv-mbal-meta__row">

@@ -100,7 +100,7 @@ $avatarPalette = ['#2B5BFF', '#FF8A00', '#061B52', '#0A8F5E', '#6D28D9', '#DC2A6
                             <td data-label="Total spent" class="is-num">
                                 <strong><?= htmlspecialchars($spentStr, ENT_QUOTES, 'UTF-8') ?></strong>
                                 <?php if ($c['cur'] !== 'USD'): ?>
-                                    <div class="nv-muted" style="font-size:11px"><?= nv_fmt_usd((float) $c['usd']) ?></div>
+                                    <div class="nv-muted" style="font-size:11px"><?= nv_fmt_local((float) $c['usd']) ?></div>
                                 <?php endif; ?>
                             </td>
                             <td data-label="Last active"><span class="nv-muted"><?= htmlspecialchars($c['last_active'], ENT_QUOTES, 'UTF-8') ?></span></td>
@@ -118,7 +118,7 @@ $avatarPalette = ['#2B5BFF', '#FF8A00', '#061B52', '#0A8F5E', '#6D28D9', '#DC2A6
                                     data-channel="<?= htmlspecialchars($c['channel'], ENT_QUOTES, 'UTF-8') ?>"
                                     data-orders="<?= (int) $c['orders'] ?>"
                                     data-spent="<?= htmlspecialchars($spentStr, ENT_QUOTES, 'UTF-8') ?>"
-                                    data-usd="<?= nv_fmt_usd((float) $c['usd']) ?>"
+                                    data-usd="<?= nv_fmt_local((float) $c['usd']) ?>"
                                     data-last="<?= htmlspecialchars($c['last_active'], ENT_QUOTES, 'UTF-8') ?>"
                                     data-status="<?= htmlspecialchars($c['status'], ENT_QUOTES, 'UTF-8') ?>">
                                     View

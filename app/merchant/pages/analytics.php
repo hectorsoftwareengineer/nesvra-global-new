@@ -557,7 +557,7 @@ $slaRows = [
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
                     </span>
                     <span class="nv-tstat__label">Revenue so far</span>
-                    <span class="nv-tstat__v"><?= nv_fmt_usd($ytdRev) ?></span>
+                    <span class="nv-tstat__v"><?= nv_fmt_local($ytdRev) ?></span>
                 </article>
                 <article class="nv-tstat">
                     <span class="nv-tstat__ico is-blue" aria-hidden="true">
@@ -571,7 +571,7 @@ $slaRows = [
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/></svg>
                     </span>
                     <span class="nv-tstat__label">Average order</span>
-                    <span class="nv-tstat__v">$<?= number_format($ytdAov, 2) ?></span>
+                    <span class="nv-tstat__v"><?= nv_fmt_local($ytdAov) ?></span>
                 </article>
                 <article class="nv-tstat">
                     <span class="nv-tstat__ico is-green" aria-hidden="true">
@@ -634,9 +634,9 @@ $slaRows = [
                                             <span class="nv-an-tag">Forecast</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td data-label="Revenue" class="is-num"><?= nv_fmt_usd((float) $mo['revenue']) ?></td>
-                                    <td data-label="Cost" class="is-num"><?= nv_fmt_usd((float) $mo['cost']) ?></td>
-                                    <td data-label="Net profit" class="is-num"><b style="color:#0A8F5E"><?= nv_fmt_usd((float) $mo['profit']) ?></b></td>
+                                    <td data-label="Revenue" class="is-num"><?= nv_fmt_local((float) $mo['revenue']) ?></td>
+                                    <td data-label="Cost" class="is-num"><?= nv_fmt_local((float) $mo['cost']) ?></td>
+                                    <td data-label="Net profit" class="is-num"><b style="color:#0A8F5E"><?= nv_fmt_local((float) $mo['profit']) ?></b></td>
                                     <td data-label="Margin" class="is-num"><?= number_format($mPct, 1) ?>%</td>
                                     <td data-label="Orders" class="is-num"><?= number_format((int) $mo['orders']) ?></td>
                                 </tr>
@@ -676,7 +676,7 @@ $slaRows = [
                             <span class="nv-hbars__track">
                                 <i class="nv-hbars__fill" style="width:<?= $wPct ?>%;background:<?= htmlspecialchars($p['hue'], ENT_QUOTES, 'UTF-8') ?>"></i>
                             </span>
-                            <b class="nv-hbars__v"><?= nv_fmt_usd((float) $p['rev_ytd']) ?></b>
+                            <b class="nv-hbars__v"><?= nv_fmt_local((float) $p['rev_ytd']) ?></b>
                         </div>
                     <?php endforeach; ?>
                 </div>
@@ -727,7 +727,7 @@ $slaRows = [
                                     <td data-label="Mode">
                                         <span class="nv-pill <?= $p['mode'] === 'Code Vault' ? 'is-info' : 'is-good' ?>"><?= htmlspecialchars($p['mode'], ENT_QUOTES, 'UTF-8') ?></span>
                                     </td>
-                                    <td data-label="Buy price" class="is-num"><?= nv_fmt_usd((float) $p['buy_usd']) ?></td>
+                                    <td data-label="Buy price" class="is-num"><?= nv_fmt_local((float) $p['buy_usd']) ?></td>
                                     <td data-label="Stock">
                                         <span class="nv-stockcell">
                                             <span class="nv-level <?= $lvlCls ?>"><i style="width:<?= $stockPct ?>%"></i></span>
@@ -772,7 +772,7 @@ $slaRows = [
                     <div class="nv-chead">
                         <div class="nv-chead__text">
                             <h2>Where November&rsquo;s revenue came from</h2>
-                            <p><?= nv_fmt_usd((float) $novTotal) ?> in sales across 5 channels</p>
+                            <p><?= nv_fmt_local((float) $novTotal) ?> in sales across 5 channels</p>
                         </div>
                     </div>
                     <div class="nv-donut" id="nv-an-donut">
@@ -785,7 +785,7 @@ $slaRows = [
                                             class="nv-donut__seg"
                                             data-dseg="<?= htmlspecialchars($seg['id'], ENT_QUOTES, 'UTF-8') ?>"
                                             data-dlabel="<?= htmlspecialchars($seg['label'], ENT_QUOTES, 'UTF-8') ?>"
-                                            data-dval="<?= htmlspecialchars(nv_fmt_usd((float) $seg['v']), ENT_QUOTES, 'UTF-8') ?>"
+                                            data-dval="<?= htmlspecialchars(nv_fmt_local((float) $seg['v']), ENT_QUOTES, 'UTF-8') ?>"
                                             cx="120" cy="120" r="80"
                                             pathLength="100"
                                             stroke-width="34"
@@ -798,7 +798,7 @@ $slaRows = [
                             </svg>
                             <div class="nv-donut__center" aria-live="polite">
                                 <small id="nv-an-dlabel">November</small>
-                                <b id="nv-an-dval"><?= nv_fmt_usd((float) $novTotal) ?></b>
+                                <b id="nv-an-dval"><?= nv_fmt_local((float) $novTotal) ?></b>
                             </div>
                             <div class="nv-donut__bubbles" aria-hidden="true">
                                 <?php foreach ($donutSegs as $seg):
@@ -1081,7 +1081,7 @@ $slaRows = [
 
     // Tab 3: Interactive SVG Donut hover sync
     const dDefaultLabel = 'November';
-    const dDefaultVal = <?= json_encode(nv_fmt_usd((float) $novTotal), JSON_HEX_TAG) ?>;
+    const dDefaultVal = <?= json_encode(nv_fmt_local((float) $novTotal), JSON_HEX_TAG) ?>;
     const dLabelEl = document.getElementById('nv-an-dlabel');
     const dValEl = document.getElementById('nv-an-dval');
     function setDonutActive(id) {
