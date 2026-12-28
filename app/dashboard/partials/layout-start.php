@@ -52,6 +52,7 @@ $nvUser = array_merge([
 
 $nvOverviewGreeting = (string) ($nvWs['overviewGreeting'] ?? 'Good evening, Ada');
 $nvOverviewSubtitle = (string) ($nvWs['overviewSubtitle'] ?? 'Here is what is happening across your wallet, orders, eSIMs and bookings.');
+$nvPageSubtitles    = (isset($nvWs['pageSubtitles']) && is_array($nvWs['pageSubtitles'])) ? $nvWs['pageSubtitles'] : [];
 
 $nvSpotlight = array_key_exists('spotlight', $nvWs)
     ? $nvWs['spotlight']
@@ -336,7 +337,11 @@ if (isset($nvExtraTitles[$activeSlug])) {
                         <p><?= htmlspecialchars($nvOverviewSubtitle, ENT_QUOTES, 'UTF-8') ?></p>
                     <?php else: ?>
                         <h1><?= htmlspecialchars($activeLabel, ENT_QUOTES, 'UTF-8') ?></h1>
-                        <p><?= htmlspecialchars($activeGroup, ENT_QUOTES, 'UTF-8') ?> &middot; <?= htmlspecialchars($nvWsName, ENT_QUOTES, 'UTF-8') ?></p>
+                        <?php if (!empty($nvPageSubtitles[$activeSlug])): ?>
+                            <p><?= htmlspecialchars((string) $nvPageSubtitles[$activeSlug], ENT_QUOTES, 'UTF-8') ?></p>
+                        <?php else: ?>
+                            <p><?= htmlspecialchars($activeGroup, ENT_QUOTES, 'UTF-8') ?> &middot; <?= htmlspecialchars($nvWsName, ENT_QUOTES, 'UTF-8') ?></p>
+                        <?php endif; ?>
                     <?php endif; ?>
                 </div>
 
