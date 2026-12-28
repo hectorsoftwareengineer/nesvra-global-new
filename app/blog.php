@@ -1,72 +1,11 @@
 <?php
 
 declare(strict_types=1);
+require_once __DIR__ . '/data/blog.php';
 $pageTitle = 'Blog & Stories | NESVRA Global';
 
-$articles = [
-    [
-        'cat'     => 'Gift cards',
-        'date'    => 'Nov 20, 2026',
-        'read'    => '7 min read',
-        'title'   => 'How to Buy International Gift Cards Online',
-        'excerpt' => 'Buying a gift card for someone in another country is easy once you know about regions, currencies and delivery. Here is a simple checklist.',
-        'image'   => '../assets/img/media/happy-customer.webp',
-        'alt'     => 'Customer buying a digital gift card online on a phone',
-        'href'    => 'gift-cards.php',
-    ],
-    [
-        'cat'     => 'Travel eSIM',
-        'date'    => 'Nov 14, 2026',
-        'read'    => '6 min read',
-        'title'   => 'What Is a Travel eSIM and How Does It Work?',
-        'excerpt' => 'A travel eSIM lets you land with mobile data already waiting on your phone. Here is how to install it over Wi-Fi before you fly.',
-        'image'   => '../assets/img/media/happy-traveller.webp',
-        'alt'     => 'Traveller using a mobile eSIM abroad',
-        'href'    => 'esim-setup.php',
-    ],
-    [
-        'cat'     => 'Airtime & bills',
-        'date'    => 'Nov 08, 2026',
-        'read'    => '5 min read',
-        'title'   => 'Sending Airtime & Data Home Without Hidden Fees',
-        'excerpt' => 'How to double-check country codes, compare data bundles and send prepaid mobile credit in seconds.',
-        'image'   => '../assets/img/media/phone-hand.webp',
-        'alt'     => 'Sending mobile airtime from a smartphone',
-        'href'    => 'airtime.php',
-    ],
-    [
-        'cat'     => 'Travel',
-        'date'    => 'Oct 29, 2026',
-        'read'    => '6 min read',
-        'title'   => 'Before You Fly: Baggage Rules and Fare Re-checks Explained',
-        'excerpt' => 'Why ticket prices sometimes change before checkout and how to spot refundable fares and checked bag allowances upfront.',
-        'image'   => '../assets/img/media/travel-flight.webp',
-        'alt'     => 'Wing view from a passenger flight',
-        'href'    => 'flights.php',
-    ],
-    [
-        'cat'     => 'Gaming & software',
-        'date'    => 'Oct 19, 2026',
-        'read'    => '4 min read',
-        'title'   => 'Avoiding Region Locks on Gaming Vouchers and Codes',
-        'excerpt' => 'PlayStation, Xbox, Steam and Nintendo all enforce store regions differently. Check yours before redeeming a code.',
-        'image'   => '../assets/img/media/in-flight.webp',
-        'alt'     => 'Digital entertainment and gaming setup',
-        'href'    => 'gaming-regions.php',
-    ],
-    [
-        'cat'     => 'Security',
-        'date'    => 'Oct 11, 2026',
-        'read'    => '5 min read',
-        'title'   => 'Protecting Your Wallet with Passkeys and 2-Step Verification',
-        'excerpt' => 'Simple steps to lock down your NESVRA account so codes, receipts and saved phone numbers stay strictly yours.',
-        'image'   => '../assets/img/media/security-shield.webp',
-        'alt'     => 'Account security protection',
-        'href'    => 'faqs.php?cat=security',
-    ],
-];
-
-$cats = ['All', 'Gift cards', 'Travel eSIM', 'Airtime & bills', 'Travel', 'Gaming & software', 'Security'];
+$articles = nv_blog_posts();
+$cats     = nv_blog_categories();
 require __DIR__ . '/partials/head.php';
 ?>
 
@@ -85,9 +24,9 @@ require __DIR__ . '/partials/head.php';
                 <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
                     <div class="lg:col-span-7" data-aos="fade-up">
                         <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs font-semibold text-white/75">
-                            <a href="index.php" class="transition hover:text-white">Home</a>
+                            <a href="./" class="transition hover:text-white">Home</a>
                             <i class="ri-arrow-right-s-line text-sm"></i>
-                            <a href="help.php" class="transition hover:text-white">Resources</a>
+                            <a href="help" class="transition hover:text-white">Resources</a>
                             <i class="ri-arrow-right-s-line text-sm"></i>
                             <span class="text-[#FFD23F]">Blog</span>
                         </nav>

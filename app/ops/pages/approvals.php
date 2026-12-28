@@ -149,7 +149,7 @@ html[data-theme="dark"] .nv-ops-apm-kv div { background: var(--nv-card-2); }
                 <h2 id="nv-ops-ap-heading">Finance approvals</h2>
                 <small>Single clean action per row. Every decision submits with an X-Idempotency-Key header.</small>
             </div>
-            <a href="index.php?page=reconciliation" class="nv-pbtn nv-pbtn--ghost" style="height:32px;padding:0 13px;font-size:12px">Reconciliation</a>
+            <a href="./?page=reconciliation" class="nv-pbtn nv-pbtn--ghost" style="height:32px;padding:0 13px;font-size:12px">Reconciliation</a>
         </div>
         <div class="nv-table-wrap">
             <table class="nv-table" id="nv-ops-ap-table">

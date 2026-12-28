@@ -229,8 +229,8 @@ foreach ($nvHelpCentreFaqs as $faq) {
             </p>
         </div>
         <div class="nv-hc-help__ctas">
-            <a href="index.php?page=tickets" class="nv-link-pill">My tickets</a>
-            <a href="index.php?page=new-ticket" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Create support ticket</a>
+            <a href="./?page=tickets" class="nv-link-pill">My tickets</a>
+            <a href="./?page=new-ticket" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Create support ticket</a>
         </div>
     </section>
 

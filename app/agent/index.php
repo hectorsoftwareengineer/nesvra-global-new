@@ -61,14 +61,14 @@ $nvWorkspace = [
     'titleSuffix'      => 'NESVRA Agent',
     'navAriaLabel'     => 'Agent dashboard navigation',
     'assetBase'        => '../dashboard/assets/',
-    'brandBase'        => '../../assets/img/brand/',
-    'homeHref'         => '../index.php',
-    'signoutHref'      => '../login.php',
+    'brandBase'        => '../assets/img/brand/',
+    'homeHref'         => '../',
+    'signoutHref'      => '../login',
     'nav'              => $dashNav,
     'aliases'          => $nvAgentAliases,
     'extraTitles'      => [],
     'showCart'         => false,
-    'notifHref'        => 'index.php?page=notifications',
+    'notifHref'        => './?page=notifications',
     'notifications'    => $nvAgentNotifs,
     'user'             => [
         'name'   => $nvAgentProfile['name'],
@@ -81,24 +81,24 @@ $nvWorkspace = [
     'spotlight'        => [
         'title' => 'Available commission: ' . nv_fmt_local((float) $nvAgentProfile['comm_avail_usd']),
         'sub'   => 'Ready for payout',
-        'href'  => 'index.php?page=payouts',
+        'href'  => './?page=payouts',
         'aria'  => 'Request commission payout',
     ],
-    'profileHref'      => 'index.php?page=profile',
+    'profileHref'      => './?page=profile',
     'profileMenu'      => [
         [
             'label' => 'Agent profile & KYB',
-            'href'  => 'index.php?page=profile',
+            'href'  => './?page=profile',
             'svg'   => '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
         ],
         [
             'label' => 'Float wallet',
-            'href'  => 'index.php?page=float',
+            'href'  => './?page=float',
             'svg'   => '<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>',
         ],
         [
             'label' => 'Security',
-            'href'  => 'index.php?page=security',
+            'href'  => './?page=security',
             'svg'   => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
         ],
     ],
@@ -120,7 +120,7 @@ if (preg_match('/^[a-z0-9-]+$/', $activeSlug) && is_file($pageFile)) {
     <p>
         This Agent module is queued in the next build phase. Use the sidebar or <strong>&#8984;K</strong> quick search to return to <strong>Agent overview</strong>.
     </p>
-    <a href="index.php?page=overview" class="nv-pbtn nv-pbtn--add" style="margin-top:14px;height:40px;padding:0 18px">Back to Agent overview</a>
+    <a href="./?page=overview" class="nv-pbtn nv-pbtn--add" style="margin-top:14px;height:40px;padding:0 18px">Back to Agent overview</a>
 </div>
 <?php
 }

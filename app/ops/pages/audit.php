@@ -90,7 +90,7 @@ html[data-theme="dark"] .nv-ops-aud-q { background: var(--nv-card-2); }
                             <td data-label="Action"><span class="nv-pill is-info nv-mono"><?= $auE($lg['action']) ?></span></td>
                             <td data-label="Target">
                                 <?php if ($isOrder): ?>
-                                    <a class="nv-mono" href="index.php?page=investigate&amp;q=<?= urlencode($target) ?>" style="color:var(--nv-brand-blue,#2b5bff);font-weight:600"><?= $auE($target) ?></a>
+                                    <a class="nv-mono" href="./?page=investigate&amp;q=<?= urlencode($target) ?>" style="color:var(--nv-brand-blue,#2b5bff);font-weight:600"><?= $auE($target) ?></a>
                                 <?php else: ?>
                                     <span class="nv-mono"><?= $auE($target) ?></span>
                                 <?php endif; ?>

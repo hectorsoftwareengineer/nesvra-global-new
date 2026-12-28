@@ -284,8 +284,8 @@ $isConverted = ($nvActiveCur !== 'USD');
             </div>
 
             <div class="nv-tablehead__right">
-                <a href="index.php?page=gift-recipients" class="nv-link-pill" style="height:38px;padding:0 14px">Gift recipients</a>
-                <a href="index.php?page=marketplace&cat=gift-cards" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Buy gift card</a>
+                <a href="./?page=gift-recipients" class="nv-link-pill" style="height:38px;padding:0 14px">Gift recipients</a>
+                <a href="./?page=marketplace&cat=gift-cards" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Buy gift card</a>
             </div>
         </div>
 
@@ -463,7 +463,7 @@ $isConverted = ($nvActiveCur !== 'USD');
             </dl>
 
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px;padding-top:14px;border-top:1px solid var(--nv-line);flex-wrap:wrap">
-                <a href="index.php?page=redemption-help" class="nv-pbtn nv-pbtn--ghost" style="padding:0 14px;height:36px">Redemption help</a>
+                <a href="./?page=redemption-help" class="nv-pbtn nv-pbtn--ghost" style="padding:0 14px;height:36px">Redemption help</a>
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                     <select id="nv-gcm-wallet" class="nv-mkt-sort" style="height:36px;font-size:12px" aria-label="Pay from wallet"></select>
                     <button type="button" class="nv-pbtn nv-pbtn--add" id="nv-gcm-rebuy" style="padding:0 16px;height:36px">Buy another</button>

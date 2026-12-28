@@ -18,9 +18,9 @@ $nvWsName      = (string) ($nvWs['name'] ?? 'Customer workspace');
 $nvTitleSuffix = (string) ($nvWs['titleSuffix'] ?? 'NESVRA Dashboard');
 $nvNavAria     = (string) ($nvWs['navAriaLabel'] ?? ($nvWsName . ' navigation'));
 $nvAssetBase   = (string) ($nvWs['assetBase'] ?? 'assets/');
-$nvBrandBase   = (string) ($nvWs['brandBase'] ?? '../../assets/img/brand/');
-$nvHomeHref    = (string) ($nvWs['homeHref'] ?? '../index.php');
-$nvSignoutHref = (string) ($nvWs['signoutHref'] ?? '../login.php');
+$nvBrandBase   = (string) ($nvWs['brandBase'] ?? '../assets/img/brand/');
+$nvHomeHref    = (string) ($nvWs['homeHref'] ?? '../');
+$nvSignoutHref = (string) ($nvWs['signoutHref'] ?? '../login');
 
 if ($nvIsDefaultCustomer) {
     require __DIR__ . '/nav.php';
@@ -39,8 +39,8 @@ if (array_key_exists('aliases', $nvWs) && is_array($nvWs['aliases'])) {
 }
 
 $nvShowCart      = array_key_exists('showCart', $nvWs) ? (bool) $nvWs['showCart'] : true;
-$nvCartHref      = (string) ($nvWs['cartHref'] ?? 'index.php?page=cart');
-$nvNotifHref     = (string) ($nvWs['notifHref'] ?? 'index.php?page=notifications');
+$nvCartHref      = (string) ($nvWs['cartHref'] ?? './?page=cart');
+$nvNotifHref     = (string) ($nvWs['notifHref'] ?? './?page=notifications');
 $nvPopNotifs     = (array_key_exists('notifications', $nvWs) && is_array($nvWs['notifications'])) ? $nvWs['notifications'] : $nvNotifications;
 
 $nvUser = array_merge([
@@ -59,25 +59,25 @@ $nvSpotlight = array_key_exists('spotlight', $nvWs)
     : [
         'title' => 'Upgrade to Level 2',
         'sub'   => 'Unlock higher monthly limits',
-        'href'  => 'index.php?page=account&tab=verification',
+        'href'  => './?page=account&tab=verification',
         'aria'  => 'Go to verification',
     ];
 
-$nvProfileHref = (string) ($nvWs['profileHref'] ?? 'index.php?page=account');
+$nvProfileHref = (string) ($nvWs['profileHref'] ?? './?page=account');
 $nvDefaultProfileMenu = [
     [
         'label' => 'Profile',
-        'href'  => 'index.php?page=account',
+        'href'  => './?page=account',
         'svg'   => '<circle cx="12" cy="8" r="4" /><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />',
     ],
     [
         'label' => 'Verification',
-        'href'  => 'index.php?page=account&tab=verification',
+        'href'  => './?page=account&tab=verification',
         'svg'   => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" />',
     ],
     [
         'label' => 'Settings',
-        'href'  => 'index.php?page=account',
+        'href'  => './?page=account',
         'svg'   => '<circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.68.3 1.15.96 1.15 1.72S20.08 14.7 19.4 15z" />',
     ],
 ];
@@ -247,7 +247,7 @@ if (isset($nvExtraTitles[$activeSlug])) {
                                                 <div class="nv-dd-list">
                                                     <?php foreach ($item['children'] as [$cSlug, $cLabel]): ?>
                                                         <a
-                                                            href="index.php?page=<?= urlencode($cSlug) ?>"
+                                                            href="./?page=<?= urlencode($cSlug) ?>"
                                                             class="nv-dd-link"
                                                             <?= $activeSlug === $cSlug ? 'aria-current="page"' : '' ?>>
                                                             <?= htmlspecialchars($cLabel, ENT_QUOTES, 'UTF-8') ?>
@@ -259,7 +259,7 @@ if (isset($nvExtraTitles[$activeSlug])) {
                                     </div>
                                 <?php else: ?>
                                     <a
-                                        href="index.php?page=<?= urlencode($item['slug']) ?>"
+                                        href="./?page=<?= urlencode($item['slug']) ?>"
                                         class="nv-nav-row<?= $isDirectActive ? ' is-active' : '' ?>"
                                         <?= $isDirectActive ? 'aria-current="page"' : '' ?>>
                                         <span class="nv-nav-ico">

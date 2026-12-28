@@ -124,7 +124,7 @@ html[data-theme="dark"] .nv-dwal-dialog { background: linear-gradient(180deg,#24
     <header>
         <h1 class="nv-dwal-title">Wallet</h1>
         <p class="nv-dwal-sub">
-            Order funds only. Pays for gift cards, airtime, eSIMs, and bills sent via <code>POST /v1/orders</code>. Monthly plan fees are billed separately on <a href="index.php?page=invoices" style="color:#2B5BFF;font-weight:600;text-decoration:none">Invoices</a>.
+            Order funds only. Pays for gift cards, airtime, eSIMs, and bills sent via <code>POST /v1/orders</code>. Monthly plan fees are billed separately on <a href="./?page=invoices" style="color:#2B5BFF;font-weight:600;text-decoration:none">Invoices</a>.
         </p>
     </header>
 

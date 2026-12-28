@@ -43,9 +43,9 @@ require __DIR__ . '/partials/head.php';
                 <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
                     <div class="text-left lg:col-span-7" data-aos="fade-up">
                         <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs font-semibold text-[#1B1206]/70">
-                            <a href="index.php" class="transition hover:text-[#1B1206]">Home</a>
+                            <a href="./" class="transition hover:text-[#1B1206]">Home</a>
                             <i class="ri-arrow-right-s-line text-sm"></i>
-                            <a href="airtime.php" class="transition hover:text-[#1B1206]">Airtime</a>
+                            <a href="airtime" class="transition hover:text-[#1B1206]">Airtime</a>
                             <i class="ri-arrow-right-s-line text-sm"></i>
                             <span class="text-[#1B1206]">Bulk recharge</span>
                         </nav>
@@ -63,7 +63,7 @@ require __DIR__ . '/partials/head.php';
                                 <span>Upload CSV</span>
                                 <i class="ri-arrow-right-s-line"></i>
                             </a>
-                            <a href="airtime.php" class="btn-secondary">
+                            <a href="airtime" class="btn-secondary">
                                 <span>Single top-up</span>
                             </a>
                         </div>
@@ -228,10 +228,10 @@ require __DIR__ . '/partials/head.php';
 
                         <div class="space-y-2 text-[13px] text-[#4B5563]">
                             <p class="font-semibold text-[#111827]">Looking for another option?</p>
-                            <a href="airtime.php" class="flex items-center gap-1.5 text-[#2F5BFF] hover:underline">
+                            <a href="airtime" class="flex items-center gap-1.5 text-[#2F5BFF] hover:underline">
                                 <i class="ri-smartphone-line text-xs"></i><span>Send single airtime</span>
                             </a>
-                            <a href="mobile-data.php" class="flex items-center gap-1.5 text-[#2F5BFF] hover:underline">
+                            <a href="mobile-data" class="flex items-center gap-1.5 text-[#2F5BFF] hover:underline">
                                 <i class="ri-wifi-line text-xs"></i><span>Buy mobile data bundles</span>
                             </a>
                         </div>

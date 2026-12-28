@@ -93,7 +93,7 @@ require __DIR__ . '/partials/head.php';
                 <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
                     <div class="text-left lg:col-span-7" data-aos="fade-up">
                         <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs font-semibold text-[#1B1206]/70">
-                            <a href="index.php" class="transition hover:text-[#1B1206]">Home</a>
+                            <a href="./" class="transition hover:text-[#1B1206]">Home</a>
                             <i class="ri-arrow-right-s-line text-sm"></i>
                             <span class="text-[#1B1206]">Send airtime</span>
                         </nav>
@@ -111,7 +111,7 @@ require __DIR__ . '/partials/head.php';
                                 <span>Start airtime top-up</span>
                                 <i class="ri-arrow-right-s-line"></i>
                             </a>
-                            <a href="mobile-data.php" class="btn-secondary">
+                            <a href="mobile-data" class="btn-secondary">
                                 <span>Buy mobile data instead</span>
                             </a>
                         </div>
@@ -169,7 +169,7 @@ require __DIR__ . '/partials/head.php';
                                 <div class="sm:col-span-5">
                                     <label for="rc-country" class="block text-xs font-semibold text-[#374151]">Country</label>
                                     <div class="relative mt-1.5">
-                                        <img data-rc-flag src="../assets/img/flags/<?= strtolower($initialCountry) ?>.svg" alt="" class="pointer-events-none absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 rounded-full object-cover ring-1 ring-slate-200">
+                                        <img data-rc-flag src="assets/img/flags/<?= strtolower($initialCountry) ?>.svg" alt="" class="pointer-events-none absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 rounded-full object-cover ring-1 ring-slate-200">
                                         <select
                                             id="rc-country"
                                             data-rc-country
@@ -330,10 +330,10 @@ require __DIR__ . '/partials/head.php';
 
                         <div class="space-y-2 text-[13px] text-[#4B5563]">
                             <p class="font-semibold text-[#111827]">Need more?</p>
-                            <a href="bulk-airtime.php" class="flex items-center gap-1.5 text-[#2F5BFF] hover:underline">
+                            <a href="bulk-airtime" class="flex items-center gap-1.5 text-[#2F5BFF] hover:underline">
                                 <i class="ri-stack-line text-xs"></i><span>Bulk CSV recharge</span>
                             </a>
-                            <a href="mobile-data.php" class="flex items-center gap-1.5 text-[#2F5BFF] hover:underline">
+                            <a href="mobile-data" class="flex items-center gap-1.5 text-[#2F5BFF] hover:underline">
                                 <i class="ri-wifi-line text-xs"></i><span>Buy mobile data bundles</span>
                             </a>
                         </div>
@@ -381,7 +381,7 @@ require __DIR__ . '/partials/head.php';
                             class="group flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-[#F9F9FA] p-4 text-left transition hover:-translate-y-0.5 hover:border-royal/30 hover:bg-white hover:shadow-xs"
                         >
                             <div class="flex min-w-0 items-center gap-3">
-                                <img src="../assets/img/flags/<?= strtolower($cc) ?>.svg" alt="" class="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-slate-200" loading="lazy">
+                                <img src="assets/img/flags/<?= strtolower($cc) ?>.svg" alt="" class="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-slate-200" loading="lazy">
                                 <div class="min-w-0">
                                     <span class="block truncate font-heading text-sm font-semibold text-dark"><?= htmlspecialchars($cd['name'], ENT_QUOTES, 'UTF-8') ?></span>
                                     <span class="block text-xs text-soft"><?= htmlspecialchars($cd['dial'], ENT_QUOTES, 'UTF-8') ?> &bull; <?= count($cd['operators']) ?> <?= count($cd['operators']) === 1 ? 'network' : 'networks' ?></span>

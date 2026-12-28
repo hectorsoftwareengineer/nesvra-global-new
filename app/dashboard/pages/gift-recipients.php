@@ -386,8 +386,8 @@ $activeTab = $tabParam === 'add' ? 'add' : 'list';
                 <td data-hide-phone>${brandHtml}</td>
                 <td class="is-right">
                     <div class="nv-sn-actions">
-                        <a href="index.php?page=marketplace&cat=gift-cards" class="nv-sn-act">Send gift</a>
-                        <a href="index.php?page=giftcards" class="nv-sn-act is-data">History</a>
+                        <a href="./?page=marketplace&cat=gift-cards" class="nv-sn-act">Send gift</a>
+                        <a href="./?page=giftcards" class="nv-sn-act is-data">History</a>
                         <button type="button" class="nv-sn-del" aria-label="Remove ${esc(r.name)}">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
                         </button>

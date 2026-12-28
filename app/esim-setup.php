@@ -92,9 +92,9 @@ require __DIR__ . '/partials/head.php';
 
             <div class="relative z-10 mx-auto max-w-[1280px] px-6 sm:px-10 lg:px-16">
                 <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-white/80">
-                    <a href="index.php" class="transition hover:text-white">Home</a>
+                    <a href="./" class="transition hover:text-white">Home</a>
                     <i class="ri-arrow-right-s-line text-sm"></i>
-                    <a href="esim.php" class="transition hover:text-white">Travel eSIM</a>
+                    <a href="esim" class="transition hover:text-white">Travel eSIM</a>
                     <i class="ri-arrow-right-s-line text-sm"></i>
                     <span class="text-[#FFD23F]">Setup &amp; compatibility</span>
                 </nav>
@@ -361,11 +361,11 @@ require __DIR__ . '/partials/head.php';
                                 Pick a Local, Regional or Global eSIM and install it on Wi-Fi in under a minute.
                             </p>
                             <div class="mt-4 flex flex-col gap-2.5">
-                                <a href="esim.php" class="group btn-primary justify-center text-sm">
+                                <a href="esim" class="group btn-primary justify-center text-sm">
                                     <span>Browse eSIM plans</span>
                                     <i class="ri-arrow-right-line text-base leading-none transition-transform duration-300 group-hover:translate-x-1"></i>
                                 </a>
-                                <a href="esim.php?scope=regional" class="btn-secondary justify-center text-sm">
+                                <a href="esim?scope=regional" class="btn-secondary justify-center text-sm">
                                     <span>Regional multi-country</span>
                                 </a>
                             </div>
@@ -378,7 +378,7 @@ require __DIR__ . '/partials/head.php';
                             <p class="mt-1 text-[13px] leading-relaxed text-[#4B5563]">
                                 Rihana answers 24/7 or hands over directly to a person.
                             </p>
-                            <a href="index.php#benefits" class="mt-3 inline-flex items-center gap-1 text-[13px] font-semibold text-[#2F5BFF] hover:underline">
+                            <a href="./#benefits" class="mt-3 inline-flex items-center gap-1 text-[13px] font-semibold text-[#2F5BFF] hover:underline">
                                 <span>Get support</span>
                                 <i class="ri-arrow-right-line text-xs"></i>
                             </a>

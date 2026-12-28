@@ -294,7 +294,7 @@ html[data-theme="dark"] .nv-off-filter-pill.is-active {
 
             <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:20px">
                 <button type="button" class="nv-off-btn" id="nv-off-m-copy">Copy code</button>
-                <a href="index.php?page=cart" class="nv-off-btn nv-off-btn--apply" id="nv-off-m-apply">Apply to cart</a>
+                <a href="./?page=cart" class="nv-off-btn nv-off-btn--apply" id="nv-off-m-apply">Apply to cart</a>
             </div>
         </div>
     </div>
@@ -451,7 +451,7 @@ html[data-theme="dark"] .nv-off-filter-pill.is-active {
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                             Copy code
                         </button>
-                        <a href="index.php?page=cart" class="nv-off-btn nv-off-btn--apply" data-apply-code="${esc(o.code)}">
+                        <a href="./?page=cart" class="nv-off-btn nv-off-btn--apply" data-apply-code="${esc(o.code)}">
                             Apply to cart
                         </a>
                         <button type="button" class="nv-off-btn nv-off-btn--ghost" data-terms-code="${esc(o.code)}">

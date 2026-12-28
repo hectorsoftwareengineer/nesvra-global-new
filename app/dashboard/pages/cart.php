@@ -272,7 +272,7 @@ $initPtsUsd     = $initPoints / 100;
 						<h2 style="margin:0;font-size:16px;font-weight:600">Shopping cart</h2>
 						<p style="margin:3px 0 0;font-size:12.5px;color:var(--nv-muted)">Instant digital delivery to your account and email.</p>
 					</div>
-					<a href="index.php?page=marketplace" class="nv-sn-act">Add more items</a>
+					<a href="./?page=marketplace" class="nv-sn-act">Add more items</a>
 				</div>
 				<div class="nv-cart-list" id="nv-cart-list"></div>
 			</section>
@@ -325,7 +325,7 @@ $initPtsUsd     = $initPoints / 100;
 
 				<div class="nv-footnote">
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-					<span>Promo codes can be viewed on the <a href="index.php?page=offers" style="color:var(--nv-accent);font-weight:600">Offers &amp; Promos</a> page.</span>
+					<span>Promo codes can be viewed on the <a href="./?page=offers" style="color:var(--nv-accent);font-weight:600">Offers &amp; Promos</a> page.</span>
 				</div>
 			</aside>
 
@@ -340,7 +340,7 @@ $initPtsUsd     = $initPoints / 100;
 					<h2 style="margin:0;font-size:16px;font-weight:600">Saved for later</h2>
 					<p style="margin:3px 0 0;font-size:12.5px;color:var(--nv-muted)">Move items back to your cart whenever you are ready to check out.</p>
 				</div>
-				<a href="index.php?page=wishlist" class="nv-sn-act">View wishlist</a>
+				<a href="./?page=wishlist" class="nv-sn-act">View wishlist</a>
 			</div>
 			<div class="nv-cart-list" id="nv-saved-list"></div>
 		</section>
@@ -523,7 +523,7 @@ $initPtsUsd     = $initPoints / 100;
 				<div class="nv-cart-empty">
 					<b>Your cart is empty</b>
 					<p>Explore gift cards, gaming wallets, software keys, and travel eSIMs in the marketplace.</p>
-					<a href="index.php?page=marketplace" class="nv-pbtn nv-pbtn--add" style="height:40px;padding:0 18px">Browse marketplace</a>
+					<a href="./?page=marketplace" class="nv-pbtn nv-pbtn--add" style="height:40px;padding:0 18px">Browse marketplace</a>
 				</div>`;
 		} else {
 			cartListEl.innerHTML = cart.map((it, idx) => {

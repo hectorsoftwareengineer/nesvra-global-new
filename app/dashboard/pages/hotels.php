@@ -448,7 +448,7 @@ $initialHotels   = array_slice($nvTravelHotels, 0, 6);
 <!-- Inline Booking Confirmation Banner -->
 <div id="nv-htl-confirm" class="nv-htl-confirm" role="status" aria-live="polite">
     <span id="nv-htl-confirm-msg"></span>
-    <a href="index.php?page=bookings">View in My bookings</a>
+    <a href="./?page=bookings">View in My bookings</a>
 </div>
 
 <!-- Results Header -->
@@ -1038,7 +1038,7 @@ $initialHotels   = array_slice($nvTravelHotels, 0, 6);
         closeModal();
         confirmMsg.textContent = `Hotel booked for ${guestName} at ${selectedHotel.name}. Ref ${pnr} confirmed (${paidLbl} from ${walletCode} Wallet).`;
         confirmBox.classList.add('is-show');
-        showToast(`Stay confirmed (Ref ${pnr}) <a href="index.php?page=bookings">My bookings</a>`);
+        showToast(`Stay confirmed (Ref ${pnr}) <a href="./?page=bookings">My bookings</a>`);
     });
 
     // Initial render for responsive pagination and wishlist state

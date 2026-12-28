@@ -49,7 +49,7 @@ require __DIR__ . '/partials/head.php';
                                 <p class="mt-2 text-sm leading-relaxed text-[#4B5563]">
                                     Already have a reference number? Check delivery status before opening a ticket.
                                 </p>
-                                <a href="track-order.php" class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#2F5BFF] transition hover:text-brand-orange">
+                                <a href="track-order" class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#2F5BFF] transition hover:text-brand-orange">
                                     <span>Track order</span>
                                     <i class="ri-arrow-right-line"></i>
                                 </a>
@@ -63,7 +63,7 @@ require __DIR__ . '/partials/head.php';
                                 <p class="mt-2 text-sm leading-relaxed text-[#4B5563]">
                                     Enquiries for resellers, API merchants, corporate bulk orders and white-label stores.
                                 </p>
-                                <a href="business-contact.php" class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#2F5BFF] transition hover:text-brand-orange">
+                                <a href="business-contact" class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#2F5BFF] transition hover:text-brand-orange">
                                     <span>Talk to sales</span>
                                     <i class="ri-arrow-right-line"></i>
                                 </a>

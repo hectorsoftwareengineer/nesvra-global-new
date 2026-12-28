@@ -99,7 +99,7 @@ require __DIR__ . '/partials/head.php';
             <div class="relative z-10 mx-auto max-w-[1140px] px-6 sm:px-10">
                 <div class="text-center">
                     <nav aria-label="Breadcrumb" class="flex items-center justify-center gap-1.5 text-xs font-semibold text-white/75">
-                        <a href="index.php" class="transition hover:text-white">Home</a>
+                        <a href="./" class="transition hover:text-white">Home</a>
                         <i class="ri-arrow-right-s-line text-sm"></i>
                         <span class="text-[#FFD23F]">Travel</span>
                     </nav>
@@ -275,7 +275,7 @@ require __DIR__ . '/partials/head.php';
                                             <span class="block text-[10px] font-semibold uppercase tracking-wider text-soft">From</span>
                                             <span class="font-heading text-lg font-semibold text-[#0B1F5C]"><?= htmlspecialchars($f['price'], ENT_QUOTES, 'UTF-8') ?></span>
                                         </div>
-                                        <a href="esim-plan.php?plan=<?= urlencode($f['esim']) ?>" class="rounded-full bg-[#EEF2FF] px-3 py-1.5 text-[11px] font-semibold text-[#0B1F5C] transition hover:bg-[#0B1F5C] hover:text-white">
+                                        <a href="esim-plan?plan=<?= urlencode($f['esim']) ?>" class="rounded-full bg-[#EEF2FF] px-3 py-1.5 text-[11px] font-semibold text-[#0B1F5C] transition hover:bg-[#0B1F5C] hover:text-white">
                                             + eSIM
                                         </a>
                                     </div>
@@ -318,7 +318,7 @@ require __DIR__ . '/partials/head.php';
 
                 <!-- Travel Extras Strip (Flat Editorial Links — Zero Boxed Cards) -->
                 <div class="mt-14 grid grid-cols-1 gap-8 border-t border-slate-200/80 pt-10 md:grid-cols-3">
-                    <a href="esim.php" class="group flex items-start gap-3.5 transition" data-aos="fade-up">
+                    <a href="esim" class="group flex items-start gap-3.5 transition" data-aos="fade-up">
                         <i class="ri-sim-card-2-line mt-0.5 text-xl text-[#2F5BFF]"></i>
                         <div>
                             <h3 class="font-heading text-base font-semibold text-dark group-hover:text-[#2F5BFF]">Travel eSIM</h3>
@@ -326,7 +326,7 @@ require __DIR__ . '/partials/head.php';
                         </div>
                     </a>
 
-                    <a href="gift-cards.php?cat=travel" class="group flex items-start gap-3.5 transition" data-aos="fade-up" data-aos-delay="60">
+                    <a href="gift-cards?cat=travel" class="group flex items-start gap-3.5 transition" data-aos="fade-up" data-aos-delay="60">
                         <i class="ri-gift-2-line mt-0.5 text-xl text-[#E8553D]"></i>
                         <div>
                             <h3 class="font-heading text-base font-semibold text-dark group-hover:text-[#E8553D]">Travel gift cards</h3>
@@ -334,7 +334,7 @@ require __DIR__ . '/partials/head.php';
                         </div>
                     </a>
 
-                    <a href="travel-help.php" class="group flex items-start gap-3.5 transition" data-aos="fade-up" data-aos-delay="120">
+                    <a href="travel-help" class="group flex items-start gap-3.5 transition" data-aos="fade-up" data-aos-delay="120">
                         <i class="ri-question-line mt-0.5 text-xl text-[#0B1F5C]"></i>
                         <div>
                             <h3 class="font-heading text-base font-semibold text-dark group-hover:text-[#0B1F5C]">Travel help & policies</h3>

@@ -3,7 +3,7 @@
  * Self-Contained Reusable Country Picker Modal
  * File: app/dashboard/partials/country-modal.php
  *
- * Loads supported countries from core/data/geo.php with real SVG flags (../../assets/img/flags/{cc}.svg),
+ * Loads supported countries from core/data/geo.php with real SVG flags (../assets/img/flags/{cc}.svg),
  * country names, dial codes (+234), and display currencies.
  *
  * Usage:
@@ -16,13 +16,13 @@ $nvCmCountries = (static function (string $path): array {
         @include $path;
     }
     return is_array($countries) ? $countries : [];
-})(dirname(__DIR__, 3) . '/core/data/geo.php');
+})(dirname(__DIR__, 2) . '/data/geo.php');
 
 $nvCmList = [];
 foreach ($nvCmCountries as $cc => $meta) {
     $low = strtolower((string) $cc);
-    $flagRel = '../../assets/img/flags/' . $low . '.svg';
-    $flagAbs = dirname(__DIR__, 3) . '/assets/img/flags/' . $low . '.svg';
+    $flagRel = '../assets/img/flags/' . $low . '.svg';
+    $flagAbs = dirname(__DIR__, 2) . '/assets/img/flags/' . $low . '.svg';
     $nvCmList[$cc] = [
         'code'     => (string) $cc,
         'name'     => (string) ($meta['name'] ?? $cc),

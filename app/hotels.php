@@ -99,9 +99,9 @@ require __DIR__ . '/partials/head.php';
                 <div class="relative z-10 mx-auto w-full max-w-[1320px] px-6 sm:px-10 lg:px-16">
                     <div class="max-w-xl" data-aos="fade-up">
                         <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs font-semibold text-white/80">
-                            <a href="index.php" class="transition hover:text-white">Home</a>
+                            <a href="./" class="transition hover:text-white">Home</a>
                             <i class="ri-arrow-right-s-line text-sm"></i>
-                            <a href="travel.php" class="transition hover:text-white">Travel</a>
+                            <a href="travel" class="transition hover:text-white">Travel</a>
                             <i class="ri-arrow-right-s-line text-sm"></i>
                             <span class="text-brand-orange">Hotels</span>
                         </nav>
@@ -119,7 +119,7 @@ require __DIR__ . '/partials/head.php';
                                 <span>Explore stays</span>
                                 <i class="ri-arrow-right-s-line"></i>
                             </a>
-                            <a href="flights.php" class="btn-secondary-light">
+                            <a href="flights" class="btn-secondary-light">
                                 <span>Browse flights</span>
                             </a>
                         </div>
@@ -248,7 +248,7 @@ require __DIR__ . '/partials/head.php';
                     <?php foreach ($featuredHotels as $h): ?>
                         <?php
                         $hSlug = strtolower(preg_replace('/[^a-z0-9]+/i', '-', $h['city']));
-                        $hotelResultsUrl = 'hotel-results.php?' . http_build_query([
+                        $hotelResultsUrl = 'hotel-results?' . http_build_query([
                             'city' => $h['city'],
                             'rooms' => 1,
                             'guests' => 2,
@@ -384,19 +384,19 @@ require __DIR__ . '/partials/head.php';
             </p>
 
             <div class="mt-6 grid grid-cols-2 gap-2.5 text-left">
-                <a href="hotel-results.php?city=Paris&rooms=1&guests=2" class="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] px-3.5 py-2.5 transition hover:border-brand-orange hover:bg-[#FFF9F2]">
+                <a href="hotel-results?city=Paris&rooms=1&guests=2" class="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] px-3.5 py-2.5 transition hover:border-brand-orange hover:bg-[#FFF9F2]">
                     <span class="block text-xs font-bold text-dark">Paris</span>
                     <span class="text-[11px] font-medium text-slate-500">From $164 / night</span>
                 </a>
-                <a href="hotel-results.php?city=Dubai&rooms=1&guests=2" class="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] px-3.5 py-2.5 transition hover:border-brand-orange hover:bg-[#FFF9F2]">
+                <a href="hotel-results?city=Dubai&rooms=1&guests=2" class="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] px-3.5 py-2.5 transition hover:border-brand-orange hover:bg-[#FFF9F2]">
                     <span class="block text-xs font-bold text-dark">Dubai</span>
                     <span class="text-[11px] font-medium text-slate-500">From $189 / night</span>
                 </a>
-                <a href="hotel-results.php?city=London&rooms=1&guests=2" class="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] px-3.5 py-2.5 transition hover:border-brand-orange hover:bg-[#FFF9F2]">
+                <a href="hotel-results?city=London&rooms=1&guests=2" class="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] px-3.5 py-2.5 transition hover:border-brand-orange hover:bg-[#FFF9F2]">
                     <span class="block text-xs font-bold text-dark">London</span>
                     <span class="text-[11px] font-medium text-slate-500">From $172 / night</span>
                 </a>
-                <a href="hotel-results.php?city=New+York&rooms=1&guests=2" class="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] px-3.5 py-2.5 transition hover:border-brand-orange hover:bg-[#FFF9F2]">
+                <a href="hotel-results?city=New+York&rooms=1&guests=2" class="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] px-3.5 py-2.5 transition hover:border-brand-orange hover:bg-[#FFF9F2]">
                     <span class="block text-xs font-bold text-dark">New York</span>
                     <span class="text-[11px] font-medium text-slate-500">From $215 / night</span>
                 </a>

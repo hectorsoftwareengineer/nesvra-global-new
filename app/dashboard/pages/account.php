@@ -500,7 +500,7 @@ $defaultPaymentMethods = [
                         </div>
                     </div>
                 </div>
-                <a href="index.php?page=limits" class="nv-acc-btn nv-acc-btn--ghost nv-acc-btn--sm">View tier limits</a>
+                <a href="./?page=limits" class="nv-acc-btn nv-acc-btn--ghost nv-acc-btn--sm">View tier limits</a>
             </div>
 
             <form id="nv-profile-form" novalidate>
@@ -528,7 +528,7 @@ $defaultPaymentMethods = [
                     <div class="nv-acc-field">
                         <label class="nv-acc-label" for="nv-pf-country-btn">Country</label>
                         <button type="button" id="nv-pf-country-btn" class="nv-cm-trigger">
-                            <img src="../../assets/img/flags/ng.svg" alt="" class="nv-cm-flag" id="nv-pf-country-flag">
+                            <img src="../assets/img/flags/ng.svg" alt="" class="nv-cm-flag" id="nv-pf-country-flag">
                             <span class="nv-cm-trigger__name" id="nv-pf-country-name">Nigeria</span>
                             <span class="nv-cm-trigger__dial" id="nv-pf-country-dial">+234</span>
                         </button>
@@ -752,7 +752,7 @@ $defaultPaymentMethods = [
                 </div>
                 <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end">
                     <span class="nv-pill nv-pill--plain" id="nv-kyc-doc-pill">Not submitted</span>
-                    <a href="index.php?page=verify" class="nv-acc-btn nv-acc-btn--primary nv-acc-btn--sm" id="nv-kyc-start-btn">Verify identity</a>
+                    <a href="./?page=verify" class="nv-acc-btn nv-acc-btn--primary nv-acc-btn--sm" id="nv-kyc-start-btn">Verify identity</a>
                 </div>
             </div>
         </div>

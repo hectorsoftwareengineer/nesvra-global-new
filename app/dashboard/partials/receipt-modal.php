@@ -12,16 +12,16 @@
  *   or any element with data-rcp-open='{"inv":"..."}'
  *
  * Set these before the require if your paths differ:
- *   $nvRcpLogo    = '../../assets/img/brand/nesvra-logo.png';
- *   $nvRcpFavicon = '../../assets/img/brand/nesvra-favicon.png';
+ *   $nvRcpLogo    = '../assets/img/brand/nesvra-logo.png';
+ *   $nvRcpFavicon = '../assets/img/brand/nesvra-favicon.png';
  */
 if (defined('NV_RECEIPT_MODAL_RENDERED')) {
     return;
 }
 define('NV_RECEIPT_MODAL_RENDERED', true);
 
-$nvRcpLogo         = $nvRcpLogo    ?? '../../assets/img/brand/nesvra-logo.png';
-$nvRcpFavicon      = $nvRcpFavicon ?? '../../assets/img/brand/nesvra-favicon.png';
+$nvRcpLogo         = $nvRcpLogo    ?? '../assets/img/brand/nesvra-logo.png';
+$nvRcpFavicon      = $nvRcpFavicon ?? '../assets/img/brand/nesvra-favicon.png';
 $nvRcpDefaultBilled = (string) ($nvUser['name'] ?? 'Ada Okafor');
 $nvRcpE = static fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 ?>

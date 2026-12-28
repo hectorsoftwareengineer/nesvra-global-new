@@ -47,12 +47,12 @@ if ($dovNextStep === null) {
     $dovNextTitle = 'Integration ready for traffic';
     $dovNextSub   = 'Monitor live latency, quota headroom, and webhook reliability across your apps.';
     $dovNextCta   = 'View usage and limits';
-    $dovNextHref  = 'index.php?page=usage';
+    $dovNextHref  = './?page=usage';
 } else {
     $dovNextTitle = 'Next step: ' . (string) ($dovNextStep['title'] ?? 'Continue setup');
     $dovNextSub   = (string) ($dovNextStep['sub'] ?? '');
     $dovNextCta   = (string) ($dovNextStep['cta'] ?? 'Continue');
-    $dovNextHref  = 'index.php?page=' . urlencode((string) ($dovNextStep['page'] ?? 'get-started'));
+    $dovNextHref  = './?page=' . urlencode((string) ($dovNextStep['page'] ?? 'get-started'));
     if (!empty($dovNextStep['tab'])) {
         $dovNextHref .= '&tab=' . urlencode((string) $dovNextStep['tab']);
     }
@@ -406,7 +406,7 @@ html[data-theme="dark"] .nv-dov-badge--5xx { color: #fca5a5; }
             <h2 id="nv-dov-next-title"><?= $dovE($dovNextTitle) ?></h2>
             <p id="nv-dov-next-sub"><?= $dovE($dovNextSub) ?></p>
         </div>
-        <a href="index.php?page=get-started" class="nv-dov-linkbtn">View all 6 steps</a>
+        <a href="./?page=get-started" class="nv-dov-linkbtn">View all 6 steps</a>
     </section>
 
     <!-- 3 Compact Tostra Metrics with Tinted Icon Tiles -->
@@ -421,7 +421,7 @@ html[data-theme="dark"] .nv-dov-badge--5xx { color: #fca5a5; }
             <div class="nv-dov-kpi__val"><?= number_format($dovReqToday) ?></div>
             <div class="nv-dov-kpi__foot">
                 <span class="nv-dov-delta"><?= $dovReqDelta >= 0 ? '+' : '' ?><?= number_format($dovReqDelta, 1) ?>% vs yesterday</span>
-                <a href="index.php?page=logs">Logs</a>
+                <a href="./?page=logs">Logs</a>
             </div>
         </article>
 
@@ -435,7 +435,7 @@ html[data-theme="dark"] .nv-dov-badge--5xx { color: #fca5a5; }
             <div class="nv-dov-kpi__val"><?= number_format($dovErrRate, 2) ?>%</div>
             <div class="nv-dov-kpi__foot">
                 <span><?= number_format($dovErrCount) ?> errors · <?= $dovP95 ?> ms p95</span>
-                <a href="index.php?page=usage">Usage</a>
+                <a href="./?page=usage">Usage</a>
             </div>
         </article>
 
@@ -449,7 +449,7 @@ html[data-theme="dark"] .nv-dov-badge--5xx { color: #fca5a5; }
             <div class="nv-dov-kpi__val"><?= $dovE(nv_dev_fmt_currency($dovWalletBal, $dovCurrency)) ?></div>
             <div class="nv-dov-kpi__foot">
                 <span><?= $dovActiveEnv === 'live' ? 'Debits per live API order' : 'Simulated test funds' ?></span>
-                <a href="index.php?page=wallet">Wallet</a>
+                <a href="./?page=wallet">Wallet</a>
             </div>
         </article>
     </section>
@@ -461,7 +461,7 @@ html[data-theme="dark"] .nv-dov-badge--5xx { color: #fca5a5; }
                 <h2>API traffic (last 14 days)</h2>
                 <p><?= number_format((int) ($dovMetrics['requests_14d'] ?? 0)) ?> total requests · <?= number_format((float) ($dovMetrics['error_rate_14d'] ?? 0), 2) ?>% error rate</p>
             </div>
-            <a href="index.php?page=usage" class="nv-dov-linkbtn">Quota & limits</a>
+            <a href="./?page=usage" class="nv-dov-linkbtn">Quota & limits</a>
         </div>
         <div class="nv-dov-bars" role="img" aria-label="Bar chart of daily API requests over the last 14 days">
             <?php foreach ($dovDaily as $day): ?>
@@ -480,7 +480,7 @@ html[data-theme="dark"] .nv-dov-badge--5xx { color: #fca5a5; }
 
     <!-- Compact System Strip -->
     <section class="nv-dov-strip" aria-label="System summary">
-        <a href="index.php?page=apps" class="nv-dov-stripitem">
+        <a href="./?page=apps" class="nv-dov-stripitem">
             <div>
                 <b><?= $dovActiveApps ?> active apps</b>
                 <small><?= count($dovApps) ?> total applications</small>
@@ -488,7 +488,7 @@ html[data-theme="dark"] .nv-dov-badge--5xx { color: #fca5a5; }
             <span class="nv-dov-dot nv-dov-dot--good" aria-hidden="true"></span>
         </a>
 
-        <a href="index.php?page=webhooks" class="nv-dov-stripitem">
+        <a href="./?page=webhooks" class="nv-dov-stripitem">
             <div>
                 <b><?= number_format($dovWhkRate, 1) ?>% webhook delivery</b>
                 <small><?= count($dovWebhooks) ?> configured endpoints</small>
@@ -496,7 +496,7 @@ html[data-theme="dark"] .nv-dov-badge--5xx { color: #fca5a5; }
             <span class="nv-dov-dot nv-dov-dot--<?= $dovWhkRate >= 98 ? 'good' : 'warn' ?>" aria-hidden="true"></span>
         </a>
 
-        <a href="index.php?page=status" class="nv-dov-stripitem">
+        <a href="./?page=status" class="nv-dov-stripitem">
             <div>
                 <b><?= $dovE($dovSysLabel) ?></b>
                 <small><?= count($dovComps) ?> monitored API components</small>
@@ -512,7 +512,7 @@ html[data-theme="dark"] .nv-dov-badge--5xx { color: #fca5a5; }
                 <h2 id="nv-dov-recent-h">Recent requests</h2>
                 <p>Latest <?= $dovActiveEnv === 'live' ? 'Live' : 'Sandbox' ?> API calls across your active applications.</p>
             </div>
-            <a href="index.php?page=logs" class="nv-dov-linkbtn">View all logs</a>
+            <a href="./?page=logs" class="nv-dov-linkbtn">View all logs</a>
         </div>
         <div class="nv-dov-tblwrap">
             <table class="nv-dov-tbl">
@@ -587,7 +587,7 @@ html[data-theme="dark"] .nv-dov-badge--5xx { color: #fca5a5; }
             if (title) title.textContent = 'Integration ready for traffic';
             if (sub) sub.textContent = 'Monitor live latency, quota headroom, and webhook reliability across your apps.';
             if (cta) {
-                cta.setAttribute('href', 'index.php?page=usage');
+                cta.setAttribute('href', './?page=usage');
                 cta.childNodes[0].nodeValue = 'View usage and limits ';
             }
         }

@@ -402,7 +402,7 @@ $dckDefaultsJson = json_encode(
                     style="height:40px;padding:0 16px;font-size:13px"
                 >Reset to defaults</button>
                 <a
-                    href="index.php?page=apps&amp;tab=production"
+                    href="./?page=apps&amp;tab=production"
                     class="nv-pbtn nv-pbtn--add"
                     style="height:40px;padding:0 18px;font-size:13px"
                 >Request production access</a>
@@ -470,7 +470,7 @@ $dckDefaultsJson = json_encode(
             $cat = (string) ($item['category'] ?? 'Setup');
             $required = !empty($item['required']);
             $inputId = 'nv-dck-cb-' . preg_replace('/[^a-zA-Z0-9_-]/', '', $id);
-            $href = 'index.php?page=' . rawurlencode($page) . ($tab !== '' ? '&tab=' . rawurlencode($tab) : '');
+            $href = './?page=' . rawurlencode($page) . ($tab !== '' ? '&tab=' . rawurlencode($tab) : '');
         ?>
             <article
                 class="nv-dck-row<?= $done ? ' is-done' : '' ?>"

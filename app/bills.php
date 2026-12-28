@@ -76,7 +76,7 @@ require __DIR__ . '/partials/head.php';
                     <!-- Left Copy & Category Pills -->
                     <div class="text-left lg:col-span-7" data-aos="fade-up">
                         <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs font-semibold text-[#3A0F1C]/70">
-                            <a href="index.php" class="transition hover:text-[#3A0F1C]">Home</a>
+                            <a href="./" class="transition hover:text-[#3A0F1C]">Home</a>
                             <i class="ri-arrow-right-s-line text-sm"></i>
                             <span class="text-[#E8336B]">Bills</span>
                         </nav>

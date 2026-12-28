@@ -66,7 +66,7 @@ $isConverted = ($nvActiveCur !== 'USD');
                         <option value="<?= htmlspecialchars(strtolower($svc), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($svc, ENT_QUOTES, 'UTF-8') ?></option>
                     <?php endforeach; ?>
                 </select>
-                <a href="index.php?page=marketplace" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New order</a>
+                <a href="./?page=marketplace" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New order</a>
             </div>
         </div>
 
@@ -192,10 +192,10 @@ $isConverted = ($nvActiveCur !== 'USD');
             </dl>
 
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px;padding-top:14px;border-top:1px solid var(--nv-line)">
-                <a href="index.php?page=tickets" class="nv-pbtn nv-pbtn--ghost" style="padding:0 16px">Get help</a>
+                <a href="./?page=tickets" class="nv-pbtn nv-pbtn--ghost" style="padding:0 16px">Get help</a>
                 <div style="display:flex;gap:8px">
-                    <a href="index.php?page=codes" class="nv-pbtn nv-pbtn--ghost" id="nv-om-ctx" style="padding:0 16px">View code</a>
-                    <a href="index.php?page=marketplace" class="nv-pbtn nv-pbtn--add" style="padding:0 18px">Reorder</a>
+                    <a href="./?page=codes" class="nv-pbtn nv-pbtn--ghost" id="nv-om-ctx" style="padding:0 16px">View code</a>
+                    <a href="./?page=marketplace" class="nv-pbtn nv-pbtn--add" style="padding:0 18px">Reorder</a>
                 </div>
             </div>
         </div>
@@ -320,15 +320,15 @@ $isConverted = ($nvActiveCur !== 'USD');
                 } else if (codeServices.includes(d.service)) {
                     ctxBtn.style.display = '';
                     ctxBtn.textContent = 'View code';
-                    ctxBtn.href = 'index.php?page=codes';
+                    ctxBtn.href = './?page=codes';
                 } else if (d.service === 'eSIM') {
                     ctxBtn.style.display = '';
                     ctxBtn.textContent = 'Install eSIM';
-                    ctxBtn.href = 'index.php?page=esims';
+                    ctxBtn.href = './?page=esims';
                 } else {
                     ctxBtn.style.display = '';
                     ctxBtn.textContent = 'Receipt';
-                    ctxBtn.href = 'index.php?page=receipts';
+                    ctxBtn.href = './?page=receipts';
                 }
 
                 modal.classList.add('is-open');

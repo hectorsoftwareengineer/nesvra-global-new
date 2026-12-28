@@ -387,8 +387,8 @@ $cntSoft = count(array_filter($nvGuides, static fn($g) => $g['cat'] === 'softwar
             </p>
         </div>
         <div class="nv-rh-trouble__ctas">
-            <a href="index.php?page=codes" class="nv-link-pill">View my codes</a>
-            <a href="index.php?page=new-ticket" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Open support ticket</a>
+            <a href="./?page=codes" class="nv-link-pill">View my codes</a>
+            <a href="./?page=new-ticket" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Open support ticket</a>
         </div>
     </section>
 

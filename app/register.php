@@ -6,10 +6,14 @@ $authTitle     = 'Create your account';
 $authLead      = 'Free forever. Add a business or developer workspace anytime.';
 $authMaxW      = 'max-w-[440px]';
 require __DIR__ . '/partials/auth-layout.php';
+$regType = strtolower(trim((string) ($_GET['type'] ?? '')));
+$nextAfterReg = $regType !== ''
+    ? 'account-type?type=' . rawurlencode($regType)
+    : 'account-type';
 ?>
 
 <form
-    onsubmit="event.preventDefault(); window.location.href = 'verify.php?mode=email';"
+    onsubmit="event.preventDefault(); window.location.href = '<?= htmlspecialchars($nextAfterReg, ENT_QUOTES, 'UTF-8') ?>';"
     class="space-y-3.5"
 >
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -83,7 +87,7 @@ require __DIR__ . '/partials/auth-layout.php';
                 <path d="M2.5 6.3 5 8.8 9.5 3.5" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
         </span>
-        <span>I agree to the <a href="legal.php?doc=terms" class="font-semibold text-[#111827] underline decoration-slate-300">Terms</a> and <a href="legal.php?doc=privacy" class="font-semibold text-[#111827] underline decoration-slate-300">Privacy Policy</a>.</span>
+        <span>I agree to the <a href="legal?doc=terms" class="font-semibold text-[#111827] underline decoration-slate-300">Terms</a> and <a href="legal?doc=privacy" class="font-semibold text-[#111827] underline decoration-slate-300">Privacy Policy</a>.</span>
     </label>
 
     <button type="submit" class="group btn-primary mt-1 w-full justify-center py-3 text-sm">
@@ -131,7 +135,7 @@ require __DIR__ . '/partials/auth-layout.php';
 
 <p class="mt-5 text-center text-[13px] text-[#64748B]">
     Already have an account?
-    <a href="login.php" class="font-semibold text-[#111827] underline decoration-slate-300 underline-offset-4 transition hover:text-[#0B57D0]">Sign in</a>
+    <a href="login" class="font-semibold text-[#111827] underline decoration-slate-300 underline-offset-4 transition hover:text-[#0B57D0]">Sign in</a>
 </p>
 
 <script>

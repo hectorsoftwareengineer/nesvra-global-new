@@ -20,61 +20,61 @@ $allGamingCards = [
         'slug' => 'gameforge-pc-wallet', 'brand' => 'Steam', 'name' => 'Steam PC Wallet Code',
         'sub' => 'pc', 'category' => 'PC', 'region' => 'Global', 'available' => true,
         'price_from' => 5.00, 'discount' => 0, 'logo' => 'assets/images/brands/steam.svg',
-        'colors' => ['#1B2838', '#2A475E'], 'href' => 'gaming-item.php?slug=gameforge-pc-wallet', 'pop' => 96,
+        'colors' => ['#1B2838', '#2A475E'], 'href' => 'gaming-item?slug=gameforge-pc-wallet', 'pop' => 96,
     ],
     [
         'slug' => 'playvault-console-credit', 'brand' => 'PlayStation', 'name' => 'PlayStation Console Credit',
         'sub' => 'console', 'category' => 'Console', 'region' => 'US, GB, DE +4', 'available' => true,
         'price_from' => 10.00, 'discount' => 0, 'logo' => 'assets/images/brands/playstation.svg',
-        'colors' => ['#0070D1', '#003791'], 'href' => 'gaming-item.php?slug=playvault-console-credit', 'pop' => 93,
+        'colors' => ['#0070D1', '#003791'], 'href' => 'gaming-item?slug=playvault-console-credit', 'pop' => 93,
     ],
     [
         'slug' => 'legends-arena-gems', 'brand' => 'Roblox', 'name' => 'Roblox Digital Credit',
         'sub' => 'mobile', 'category' => 'Mobile gaming', 'region' => 'Global', 'available' => true,
         'price_from' => 5.00, 'discount' => 0, 'logo' => 'assets/images/brands/roblox.svg',
-        'colors' => ['#4F46E5', '#2E1065'], 'href' => 'gaming-item.php?slug=legends-arena-gems', 'pop' => 91,
+        'colors' => ['#4F46E5', '#2E1065'], 'href' => 'gaming-item?slug=legends-arena-gems', 'pop' => 91,
     ],
     [
         'slug' => 'nexus-console-store-card', 'brand' => 'Epic Games', 'name' => 'Epic Games Store Card',
         'sub' => 'console', 'category' => 'Console', 'region' => 'US, GB, CA +2', 'available' => true,
         'price_from' => 14.55, 'discount' => 3, 'original_price' => 15.00, 'logo' => 'assets/images/brands/epicgames.svg',
-        'colors' => ['#059669', '#064E3B'], 'href' => 'gaming-item.php?slug=nexus-console-store-card', 'pop' => 88,
+        'colors' => ['#059669', '#064E3B'], 'href' => 'gaming-item?slug=nexus-console-store-card', 'pop' => 88,
     ],
     [
         'slug' => 'skyclash-coins', 'brand' => 'SkyClash', 'name' => 'SkyClash Coins',
         'sub' => 'mobile', 'category' => 'Mobile gaming', 'region' => 'Global', 'available' => true,
         'price_from' => 2.00, 'discount' => 0, 'logo' => '',
-        'colors' => ['#0EA5E9', '#0369A1'], 'href' => 'gaming-item.php?slug=skyclash-coins', 'pop' => 84,
+        'colors' => ['#0EA5E9', '#0369A1'], 'href' => 'gaming-item?slug=skyclash-coins', 'pop' => 84,
     ],
     [
         'slug' => 'arcadehub-pass', 'brand' => 'ArcadeHub', 'name' => 'ArcadeHub Pass, 3 months',
         'sub' => 'subscriptions', 'category' => 'Subscriptions', 'region' => 'US, GB, CA +3', 'available' => true,
         'price_from' => 25.00, 'discount' => 0, 'logo' => '',
-        'colors' => ['#7A5CFA', '#4C1D95'], 'href' => 'gaming-item.php?slug=arcadehub-pass', 'pop' => 73,
+        'colors' => ['#7A5CFA', '#4C1D95'], 'href' => 'gaming-item?slug=arcadehub-pass', 'pop' => 73,
     ],
     [
         'slug' => 'gameforge-wallet-credit', 'brand' => 'GameForge', 'name' => 'GameForge Wallet Credit',
         'sub' => 'credits', 'category' => 'Wallet credits', 'region' => 'Global', 'available' => true,
         'price_from' => 10.00, 'discount' => 0, 'logo' => '',
-        'colors' => ['#1E293B', '#7A5CFA'], 'href' => 'gaming-item.php?slug=gameforge-wallet-credit', 'pop' => 70,
+        'colors' => ['#1E293B', '#7A5CFA'], 'href' => 'gaming-item?slug=gameforge-wallet-credit', 'pop' => 70,
     ],
     [
         'slug' => 'level-up-voucher', 'brand' => 'Level Up', 'name' => 'Level Up Gaming Voucher',
         'sub' => 'vouchers', 'category' => 'Vouchers', 'region' => 'NG, GH, KE +3', 'available' => true,
         'price_from' => 10.00, 'discount' => 0, 'logo' => '',
-        'colors' => ['#0F9D75', '#065F46'], 'href' => 'gaming-item.php?slug=level-up-voucher', 'pop' => 66,
+        'colors' => ['#0F9D75', '#065F46'], 'href' => 'gaming-item?slug=level-up-voucher', 'pop' => 66,
     ],
     [
         'slug' => 'questkey-activation-key', 'brand' => 'QuestKey', 'name' => 'QuestKey Activation Key',
         'sub' => 'activation-keys', 'category' => 'Activation keys', 'region' => 'Global', 'available' => true,
         'price_from' => 27.00, 'discount' => 10, 'original_price' => 30.00, 'logo' => '',
-        'colors' => ['#DB2777', '#5B21B6'], 'href' => 'gaming-item.php?slug=questkey-activation-key', 'pop' => 59,
+        'colors' => ['#DB2777', '#5B21B6'], 'href' => 'gaming-item?slug=questkey-activation-key', 'pop' => 59,
     ],
     [
         'slug' => 'arcadehub-pass-12', 'brand' => 'ArcadeHub', 'name' => 'ArcadeHub Pass, 12 months',
         'sub' => 'subscriptions', 'category' => 'Subscriptions', 'region' => 'US, GB, CA +3', 'available' => true,
         'price_from' => 73.60, 'discount' => 8, 'original_price' => 80.00, 'logo' => '',
-        'colors' => ['#6D28D9', '#0F766E'], 'href' => 'gaming-item.php?slug=arcadehub-pass-12', 'pop' => 52,
+        'colors' => ['#6D28D9', '#0F766E'], 'href' => 'gaming-item?slug=arcadehub-pass-12', 'pop' => 52,
     ],
 ];
 
@@ -135,7 +135,7 @@ require __DIR__ . '/partials/head.php';
                 <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
                     <div class="text-left lg:col-span-7" data-aos="fade-up">
                         <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs font-semibold text-white/75">
-                            <a href="index.php" class="transition hover:text-white">Home</a>
+                            <a href="./" class="transition hover:text-white">Home</a>
                             <i class="ri-arrow-right-s-line text-sm"></i>
                             <span class="text-[#C8F03C]">Gaming</span>
                         </nav>

@@ -31,6 +31,11 @@ $delay = ((int) ($index ?? 0)) * 75;
         data-name="<?= $name ?>"
         data-price="<?= number_format($priceFrom, 2, '.', '') ?>"
         data-cat="<?= $cardCat ?>"
+        data-img="<?= $logo ?>"
+        data-c1="<?= $c1 ?>"
+        data-c2="<?= $c2 ?>"
+        data-sub="<?= $category . ' · ' . $region ?>"
+        data-label="<?= $cardLabel ?>"
         class="gc group flex w-full flex-col justify-between overflow-hidden rounded-3xl"
         style="--c1: <?= $c1 ?>; --c2: <?= $c2 ?>;"
     >

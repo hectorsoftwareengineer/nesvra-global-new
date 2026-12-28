@@ -7,9 +7,9 @@ $biz = [
     'eyebrow'    => 'For organisations',
     'title'      => 'Reward people and control spending in one place',
     'lead'       => 'Gift cards, airtime and data for staff, customers and partners, with department budgets, approvals and monthly invoices.',
-    'image'      => '../assets/img/media/cta-wide.webp',
-    'cta'        => ['Open a corporate account', 'business-contact.php?topic=corporate'],
-    'secondary'  => ['Try bulk CSV tool', 'bulk-airtime.php'],
+    'image'      => 'assets/img/media/cta-wide.webp',
+    'cta'        => ['Open a corporate account', 'business-contact?topic=corporate'],
+    'secondary'  => ['Try bulk CSV tool', 'bulk-airtime'],
     'benefits_title' => 'Controls built for finance & HR',
     'benefits' => [
         ['ri-organization-chart',  'Departments & budgets', 'Set monthly limits by department and cost centre with full visibility.'],

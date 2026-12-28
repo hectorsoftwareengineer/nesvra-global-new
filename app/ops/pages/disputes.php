@@ -149,7 +149,7 @@ html[data-theme="dark"] .nv-ops-field input[type="number"] { background: var(--n
             tdId.setAttribute('data-label', 'Dispute');
             tdId.appendChild(make('b', 'nv-mono', d.id));
             const ol = make('a', 'nv-mono', d.order_id);
-            ol.href = 'index.php?page=investigate&q=' + encodeURIComponent(d.order_id);
+            ol.href = './?page=investigate&q=' + encodeURIComponent(d.order_id);
             ol.style.display = 'block'; ol.style.fontSize = '11.5px'; ol.style.color = 'var(--nv-brand-blue, #2b5bff)';
             tdId.appendChild(ol);
 

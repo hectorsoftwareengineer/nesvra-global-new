@@ -10,9 +10,9 @@ $pressItems = [
         'read'    => '4 min read',
         'title'   => 'NESVRA Expands Travel eSIM & Bill Payment Coverage to 22 Markets',
         'excerpt' => 'Travellers and families can now buy data plans, airtime and utility payments from a single verified wallet.',
-        'image'   => '../assets/img/media/globe.webp',
+        'image'   => 'assets/img/media/globe.webp',
         'alt'     => 'NESVRA global market expansion',
-        'href'    => 'country-guides.php',
+        'href'    => 'country-guides',
     ],
     [
         'cat'     => 'Press releases',
@@ -20,9 +20,9 @@ $pressItems = [
         'read'    => '3 min read',
         'title'   => 'Introducing Unified Agent & Merchant Workspaces for Resellers',
         'excerpt' => 'One float, transparent commissions and instant digital delivery for walk-in counters and online stores.',
-        'image'   => '../assets/img/media/cta-wide.webp',
+        'image'   => 'assets/img/media/cta-wide.webp',
         'alt'     => 'NESVRA Business workspace launch',
-        'href'    => 'business.php',
+        'href'    => 'business',
     ],
     [
         'cat'     => 'Press releases',
@@ -30,9 +30,9 @@ $pressItems = [
         'read'    => '3 min read',
         'title'   => 'Developer API v1 & Live Sandbox Now Available for Integration',
         'excerpt' => 'Build gift card, eSIM and airtime checkouts directly into apps with signed webhooks and instant sandbox testing.',
-        'image'   => '../assets/img/media/phone-app.webp',
+        'image'   => 'assets/img/media/phone-app.webp',
         'alt'     => 'NESVRA Developer API and sandbox',
-        'href'    => 'developers.php',
+        'href'    => 'developers',
     ],
 ];
 
@@ -54,9 +54,9 @@ require __DIR__ . '/partials/head.php';
                 <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
                     <div class="lg:col-span-7" data-aos="fade-up">
                         <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs font-semibold text-white/75">
-                            <a href="index.php" class="transition hover:text-white">Home</a>
+                            <a href="./" class="transition hover:text-white">Home</a>
                             <i class="ri-arrow-right-s-line text-sm"></i>
-                            <a href="help.php" class="transition hover:text-white">Resources</a>
+                            <a href="help" class="transition hover:text-white">Resources</a>
                             <i class="ri-arrow-right-s-line text-sm"></i>
                             <span class="text-[#FFD23F]">Newsroom</span>
                         </nav>
@@ -113,21 +113,21 @@ require __DIR__ . '/partials/head.php';
 
                 <!-- Press Resources (Flat Hairline Rows) -->
                 <div data-news-panel="resources" class="hidden max-w-3xl divide-y divide-[#EAECEF]">
-                    <a href="business-contact.php?topic=partners" class="group flex items-center justify-between gap-4 py-6">
+                    <a href="business-contact?topic=partners" class="group flex items-center justify-between gap-4 py-6">
                         <div>
                             <h2 class="font-heading text-lg font-semibold text-[#111827] transition group-hover:text-[#2F5BFF]">Brand assets & media kit</h2>
                             <p class="mt-1 text-sm text-[#4B5563]">Official logos, wordmarks and product photography for editorial use.</p>
                         </div>
                         <i class="ri-arrow-right-line text-lg text-[#6B7280] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#2F5BFF]"></i>
                     </a>
-                    <a href="contact.php" class="group flex items-center justify-between gap-4 py-6">
+                    <a href="contact" class="group flex items-center justify-between gap-4 py-6">
                         <div>
                             <h2 class="font-heading text-lg font-semibold text-[#111827] transition group-hover:text-[#2F5BFF]">Media enquiries</h2>
                             <p class="mt-1 text-sm text-[#4B5563]">Reach our communications team for interviews, quotes or launch details.</p>
                         </div>
                         <i class="ri-arrow-right-line text-lg text-[#6B7280] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#2F5BFF]"></i>
                     </a>
-                    <a href="contact.php" class="group flex items-center justify-between gap-4 py-6">
+                    <a href="contact" class="group flex items-center justify-between gap-4 py-6">
                         <div>
                             <h2 class="font-heading text-lg font-semibold text-[#111827] transition group-hover:text-[#2F5BFF]">Submit coverage or a correction</h2>
                             <p class="mt-1 text-sm text-[#4B5563]">Share a published article or request a factual update to an announcement.</p>

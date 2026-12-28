@@ -62,16 +62,16 @@ $nvWorkspace = [
     'titleSuffix'      => 'NESVRA Ops',
     'navAriaLabel'     => 'Operations dashboard navigation',
     'assetBase'        => '../dashboard/assets/',
-    'brandBase'        => '../../assets/img/brand/',
-    'homeHref'         => '../index.php',
-    'signoutHref'      => '../login.php',
+    'brandBase'        => '../assets/img/brand/',
+    'homeHref'         => '../',
+    'signoutHref'      => '../login',
     'nav'              => $dashNav,
     'aliases'          => $nvOpsAliases,
     'extraTitles'      => [
         'notifications' => ['Alerts', 'Ops alerts'],
     ],
     'showCart'         => false,
-    'notifHref'        => 'index.php?page=notifications',
+    'notifHref'        => './?page=notifications',
     'notifications'    => nv_ops_get_notifications(),
     'user'             => [
         'name'   => (string) ($nvOpsProfileHead['name'] ?? 'Omar Haddad'),
@@ -99,24 +99,24 @@ $nvWorkspace = [
     'spotlight'        => [
         'title' => $nvOpsAttention . ' items need attention',
         'sub'   => 'Unknown, timeouts & dual sign-off',
-        'href'  => 'index.php?page=fulfilment&tab=unknown',
+        'href'  => './?page=fulfilment&tab=unknown',
         'aria'  => 'Open urgent fulfilment queue',
     ],
-    'profileHref'      => 'index.php?page=security',
+    'profileHref'      => './?page=security',
     'profileMenu'      => [
         [
             'label' => 'Fulfilment queues',
-            'href'  => 'index.php?page=fulfilment',
+            'href'  => './?page=fulfilment',
             'svg'   => '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>',
         ],
         [
             'label' => 'Audit log',
-            'href'  => 'index.php?page=audit',
+            'href'  => './?page=audit',
             'svg'   => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',
         ],
         [
             'label' => 'Security settings',
-            'href'  => 'index.php?page=security',
+            'href'  => './?page=security',
             'svg'   => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
         ],
     ],
@@ -138,7 +138,7 @@ if (preg_match('/^[a-z0-9-]+$/', $activeSlug) && is_file($pageFile)) {
     <p>
         This Operations module is queued in the next build phase. Use the sidebar or <strong>&#8984;K</strong> quick search to return to <strong>Work queues</strong>.
     </p>
-    <a href="index.php?page=overview" class="nv-pbtn nv-pbtn--add" style="margin-top:14px;height:40px;padding:0 18px">Back to Work queues</a>
+    <a href="./?page=overview" class="nv-pbtn nv-pbtn--add" style="margin-top:14px;height:40px;padding:0 18px">Back to Work queues</a>
 </div>
 <?php
 }

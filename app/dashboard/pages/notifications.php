@@ -35,7 +35,7 @@ $cats = ['All', 'Unread', 'Order', 'Security', 'Wallet', 'Support', 'Promotion',
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                 Mark all read
             </button>
-            <a href="index.php?page=account&tab=notifications" class="nv-link-pill" style="background:transparent;color:var(--nv-muted)">
+            <a href="./?page=account&tab=notifications" class="nv-link-pill" style="background:transparent;color:var(--nv-muted)">
                 Preferences
             </a>
         </div>

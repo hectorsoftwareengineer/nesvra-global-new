@@ -54,7 +54,7 @@ require __DIR__ . '/partials/head.php';
                 </p>
 
                 <div class="mt-8 flex items-center justify-center">
-                    <a href="index.php" class="group btn-primary">
+                    <a href="./" class="group btn-primary">
                         <span>Go back home</span>
                         <i class="ri-arrow-right-s-line"></i>
                     </a>

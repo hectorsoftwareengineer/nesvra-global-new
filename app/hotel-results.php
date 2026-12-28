@@ -31,7 +31,7 @@ require __DIR__ . '/partials/head.php';
 
             <div class="relative z-10 mx-auto max-w-[1000px] px-4 sm:px-8">
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <a href="hotels.php" class="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-4 py-2 text-xs font-semibold text-dark shadow-sm transition hover:bg-white">
+                    <a href="hotels" class="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-4 py-2 text-xs font-semibold text-dark shadow-sm transition hover:bg-white">
                         <i class="ri-arrow-left-line text-sm"></i>
                         <span>Change search</span>
                     </a>
@@ -72,7 +72,7 @@ require __DIR__ . '/partials/head.php';
                     <button type="button" data-hr-reset class="btn-primary px-6 py-2.5 text-sm<?= $forceEmpty ? ' hidden' : '' ?>">
                         <span>Show all stays</span>
                     </button>
-                    <a href="hotels.php" class="btn-secondary bg-white px-6 py-2.5 text-sm">
+                    <a href="hotels" class="btn-secondary bg-white px-6 py-2.5 text-sm">
                         <i class="ri-search-line text-sm"></i>
                         <span>Change search</span>
                     </a>
@@ -84,7 +84,7 @@ require __DIR__ . '/partials/head.php';
                         <div class="mt-3.5 flex flex-wrap items-center justify-center gap-2.5">
                             <?php foreach ($travelPopularHotels as $ph): ?>
                                 <a
-                                    href="hotel-results.php?city=<?= urlencode($ph['city']) ?>&checkin=<?= urlencode($checkin) ?>&checkout=<?= urlencode($checkout) ?>&rooms=<?= $rooms ?>&guests=<?= $guests ?>"
+                                    href="hotel-results?city=<?= urlencode($ph['city']) ?>&checkin=<?= urlencode($checkin) ?>&checkout=<?= urlencode($checkout) ?>&rooms=<?= $rooms ?>&guests=<?= $guests ?>"
                                     class="rounded-full bg-white px-4 py-2 text-xs font-semibold text-dark shadow-xs ring-1 ring-slate-200/80 transition hover:bg-brand-orange hover:text-white hover:ring-brand-orange"
                                 >
                                     <?= htmlspecialchars($ph['city'] . ' · from ' . $ph['price'], ENT_QUOTES, 'UTF-8') ?>
@@ -102,7 +102,7 @@ require __DIR__ . '/partials/head.php';
                 <?php foreach ($hotels as $h): ?>
                     <?php
                     $totalStay = $h['price'] * $nights * $rooms;
-                    $bookUrl = 'hotel-booking.php?' . http_build_query([
+                    $bookUrl = 'hotel-booking?' . http_build_query([
                         'name' => $h['name'], 'city' => $city, 'room' => $h['room'],
                         'price' => $h['price'], 'nights' => $nights, 'rooms' => $rooms, 'guests' => $guests,
                         'checkin' => $checkin, 'checkout' => $checkout,
@@ -184,7 +184,7 @@ require __DIR__ . '/partials/head.php';
                     <button type="button" data-hr-reset class="btn-primary px-6 py-2.5 text-sm<?= $forceEmpty ? ' hidden' : '' ?>">
                         <span>Show all stays</span>
                     </button>
-                    <a href="hotels.php" class="btn-secondary bg-white px-6 py-2.5 text-sm">
+                    <a href="hotels" class="btn-secondary bg-white px-6 py-2.5 text-sm">
                         <i class="ri-search-line text-sm"></i>
                         <span>Change search</span>
                     </a>
@@ -196,7 +196,7 @@ require __DIR__ . '/partials/head.php';
                         <div class="mt-3.5 flex flex-wrap items-center justify-center gap-2.5">
                             <?php foreach ($travelPopularHotels as $ph): ?>
                                 <a
-                                    href="hotel-results.php?city=<?= urlencode($ph['city']) ?>&checkin=<?= urlencode($checkin) ?>&checkout=<?= urlencode($checkout) ?>&rooms=<?= $rooms ?>&guests=<?= $guests ?>"
+                                    href="hotel-results?city=<?= urlencode($ph['city']) ?>&checkin=<?= urlencode($checkin) ?>&checkout=<?= urlencode($checkout) ?>&rooms=<?= $rooms ?>&guests=<?= $guests ?>"
                                     class="rounded-full bg-white px-4 py-2 text-xs font-semibold text-dark shadow-xs ring-1 ring-slate-200/80 transition hover:bg-brand-orange hover:text-white hover:ring-brand-orange"
                                 >
                                     <?= htmlspecialchars($ph['city'] . ' · from ' . $ph['price'], ENT_QUOTES, 'UTF-8') ?>

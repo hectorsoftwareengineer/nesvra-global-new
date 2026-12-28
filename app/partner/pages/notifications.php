@@ -400,7 +400,7 @@ html[data-theme="dark"] .nv-pntf-ico.tone-orange  { background: rgba(255, 176, 7
                 if (!in_array($tone, $pntfAllowedTones, true)) {
                     $tone = 'blue';
                 }
-                $href = (string) ($n['href'] ?? 'index.php?page=overview');
+                $href = (string) ($n['href'] ?? './?page=overview');
                 $title = (string) ($n['title'] ?? '');
                 $msg = (string) ($n['msg'] ?? '');
                 $ref = (string) ($n['ref'] ?? '');

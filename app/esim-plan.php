@@ -32,7 +32,7 @@ $allEsimPlans = [
 // Attach consistent plan IDs mirroring core/data/catalogue.php
 foreach ($allEsimPlans as &$pl) {
     $pl['id'] = 'ESM-' . strtoupper(substr(md5($pl['slug']), 0, 6));
-    $pl['href'] = 'esim-plan.php?plan=' . urlencode($pl['slug']);
+    $pl['href'] = 'esim-plan?plan=' . urlencode($pl['slug']);
 }
 unset($pl);
 
@@ -95,7 +95,7 @@ $scopeLabel = [
     'global'   => 'Global eSIMs',
 ][$selectedPlan['scope']] ?? 'eSIMs';
 $flagPath = $selectedPlan['scope'] === 'country'
-    ? '../assets/img/flags/' . strtolower($selectedPlan['target']) . '.svg'
+    ? 'assets/img/flags/' . strtolower($selectedPlan['target']) . '.svg'
     : '';
 $selGb = (int) $selectedPlan['data_gb'];
 $selDataLabel = $selGb > 0 ? $selGb . ' GB' : 'Unlimited*';
@@ -162,11 +162,11 @@ require __DIR__ . '/partials/head.php';
             <div class="relative z-10 mx-auto max-w-[1320px] px-6 sm:px-10 lg:px-16">
                 <!-- Breadcrumbs -->
                 <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-white/75">
-                    <a href="index.php" class="transition hover:text-white">Home</a>
+                    <a href="./" class="transition hover:text-white">Home</a>
                     <i class="ri-arrow-right-s-line text-sm"></i>
-                    <a href="esim.php" class="transition hover:text-white">Travel eSIM</a>
+                    <a href="esim" class="transition hover:text-white">Travel eSIM</a>
                     <i class="ri-arrow-right-s-line text-sm"></i>
-                    <a href="esim.php?scope=<?= urlencode($selectedPlan['scope']) ?>" class="transition hover:text-white"><?= htmlspecialchars($scopeLabel, ENT_QUOTES, 'UTF-8') ?></a>
+                    <a href="esim?scope=<?= urlencode($selectedPlan['scope']) ?>" class="transition hover:text-white"><?= htmlspecialchars($scopeLabel, ENT_QUOTES, 'UTF-8') ?></a>
                     <i class="ri-arrow-right-s-line text-sm"></i>
                     <span class="text-[#FFD23F]"><?= htmlspecialchars($selectedPlan['destination'], ENT_QUOTES, 'UTF-8') ?></span>
                 </nav>
@@ -201,7 +201,7 @@ require __DIR__ . '/partials/head.php';
                         </div>
                     </div>
 
-                    <a href="esim.php" class="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-white hover:text-[#2F5BFF]">
+                    <a href="esim" class="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-white hover:text-[#2F5BFF]">
                         <i class="ri-arrow-left-line text-sm"></i>
                         <span>All destinations</span>
                     </a>
@@ -427,7 +427,7 @@ require __DIR__ . '/partials/head.php';
                                 <input type="checkbox" data-compat-confirm class="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-royal">
                                 <span>
                                     My phone supports eSIM and is carrier unlocked.
-                                    <a href="esim.php#device-compatibility" class="font-semibold text-electric underline underline-offset-2">Check compatibility</a>
+                                    <a href="esim#device-compatibility" class="font-semibold text-electric underline underline-offset-2">Check compatibility</a>
                                 </span>
                             </label>
 
@@ -488,7 +488,7 @@ require __DIR__ . '/partials/head.php';
                                     : 'More travel eSIM plans' ?>
                             </h2>
                         </div>
-                        <a href="esim.php" class="btn-secondary w-fit">View all plans</a>
+                        <a href="esim" class="btn-secondary w-fit">View all plans</a>
                     </div>
 
                     <div class="mobile-card-row mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">

@@ -782,8 +782,8 @@ html[data-theme="dark"] .nv-pap-mbox {
                 </div>
             </div>
             <div class="nv-pap-banner__acts">
-                <a href="index.php?page=tenant" class="nv-pbtn nv-pbtn--ghost" style="height:38px;padding:0 15px">Open storefront</a>
-                <a href="index.php?page=branding" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Customize branding</a>
+                <a href="./?page=tenant" class="nv-pbtn nv-pbtn--ghost" style="height:38px;padding:0 15px">Open storefront</a>
+                <a href="./?page=branding" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Customize branding</a>
             </div>
         </section>
     <?php endif; ?>

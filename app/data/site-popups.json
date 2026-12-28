@@ -1,0 +1,19 @@
+[
+    {
+        "id": "SPOP-NEWYEAR-2027",
+        "enabled": true,
+        "label": "New Year greeting popup",
+        "image_url": "assets/images/banners/site-popup-default.svg",
+        "image_alt": "Happy New Year from NESVRA: shop gifts and digital top-ups with us",
+        "cta_label": "Shop with us",
+        "cta_href": "gift-cards.php",
+        "cta_bg": "#FF8A00",
+        "cta_color": "#FFFFFF",
+        "delay_ms": 900,
+        "frequency": "once_per_session",
+        "starts": "2026-12-20",
+        "ends": "2027-01-10",
+        "sort_order": 1,
+        "updated_at": "2026-12-28T00:00:00Z"
+    }
+]

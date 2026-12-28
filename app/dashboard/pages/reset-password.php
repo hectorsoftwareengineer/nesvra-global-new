@@ -55,7 +55,7 @@ declare(strict_types=1);
 </style>
 
 <div class="nv-rst-wrap">
-    <a href="index.php?page=security&tab=password" class="nv-rst-back">
+    <a href="./?page=security&tab=password" class="nv-rst-back">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
         Back to Security
     </a>
@@ -117,7 +117,7 @@ declare(strict_types=1);
             </div>
             <p id="nv-rpw-err" style="margin:0;font-size:12.5px;font-weight:600;color:var(--nv-bad)" hidden></p>
             <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:8px;border-top:1px solid var(--nv-line)">
-                <a href="index.php?page=security&tab=password" class="nv-pbtn nv-pbtn--ghost" style="height:40px;padding:0 16px">Cancel</a>
+                <a href="./?page=security&tab=password" class="nv-pbtn nv-pbtn--ghost" style="height:40px;padding:0 16px">Cancel</a>
                 <button type="submit" class="nv-pbtn nv-pbtn--add" style="height:40px;padding:0 20px">Update password</button>
             </div>
         </form>
@@ -127,7 +127,7 @@ declare(strict_types=1);
             <span class="nv-pill is-good">Password updated</span>
             <h3 style="margin:10px 0 6px;font-size:18px;font-weight:600">Your password has been reset</h3>
             <p style="margin:0 0 18px;font-size:13px;color:var(--nv-muted)">Other active sessions will be asked to sign in again with your new password.</p>
-            <a href="index.php?page=security&tab=password" class="nv-pbtn nv-pbtn--add" style="height:40px;padding:0 20px">Back to Security</a>
+            <a href="./?page=security&tab=password" class="nv-pbtn nv-pbtn--add" style="height:40px;padding:0 20px">Back to Security</a>
         </div>
     </section>
 </div>

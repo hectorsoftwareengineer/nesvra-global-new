@@ -56,9 +56,9 @@ $statusCls = static fn(string $s): string => match ($s) {
                 $wbFill       = true;
                 $wbDefaultCur = 'USD';
                 $wbLinks      = [
-                    'deposit'  => 'index.php?page=balances&tab=fund',
-                    'fund'     => 'index.php?page=balances&tab=fx',
-                    'activity' => 'index.php?page=balances&tab=history',
+                    'deposit'  => './?page=balances&tab=fund',
+                    'fund'     => './?page=balances&tab=fx',
+                    'activity' => './?page=balances&tab=history',
                 ];
                 $wbLabels     = [
                     'deposit'        => 'Fund balance',
@@ -94,7 +94,7 @@ $statusCls = static fn(string $s): string => match ($s) {
                 <div style="display:flex;gap:8px;flex-wrap:wrap">
                     <button type="button" class="nv-pbtn nv-pbtn--add" data-mbal-go="fund" style="height:38px;padding:0 16px">+ Fund wallet</button>
                     <button type="button" class="nv-btn-ghost" data-mbal-go="fx" style="height:38px;padding:0 14px">Convert (FX)</button>
-                    <a href="index.php?page=payouts&amp;tab=new" class="nv-btn-ghost" style="height:38px;padding:0 14px">New payout</a>
+                    <a href="./?page=payouts&amp;tab=new" class="nv-btn-ghost" style="height:38px;padding:0 14px">New payout</a>
                 </div>
             </section>
         </div>
@@ -113,7 +113,7 @@ $statusCls = static fn(string $s): string => match ($s) {
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                         <input type="search" id="nv-mbal-hq" placeholder="Search description or ref..." autocomplete="off">
                     </div>
-                    <a href="index.php?page=transactions" class="nv-link-pill">View all transactions</a>
+                    <a href="./?page=transactions" class="nv-link-pill">View all transactions</a>
                 </div>
             </div>
 

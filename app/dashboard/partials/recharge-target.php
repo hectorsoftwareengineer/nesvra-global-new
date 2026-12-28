@@ -2,7 +2,7 @@
 /**
  * Shared Recharge Target Module (app/dashboard/partials/recharge-target.php)
  * Single unified component used identically by BOTH airtime.php and mobile-data.php:
- * 1. Combined Phone Input: clickable [Flag SVG + Dial Code ▾] inside the same box + Phone number input
+ * 1. Combined Phone Input: clickable [Flag SVG + Dial Code â–¾] inside the same box + Phone number input
  * 2. "Save as beneficiary" toggle/checkbox right beneath the input
  * 3. Saved / Recent beneficiaries quick-fill strip (clicking fills country + phone + auto-detects network)
  * 4. Colorful, professional Network Operator cards with real carrier SVGs + monogram fallbacks
@@ -43,7 +43,7 @@ foreach ($nvRtTelecom as $cc => $meta) {
         'len'      => (int) ($meta['len'] ?? 10),
         'example'  => (string) ($meta['example'] ?? ''),
         'services' => ['airtime', 'data'],
-        'flag'     => '../../assets/img/flags/' . $low . '.svg',
+        'flag'     => '../assets/img/flags/' . $low . '.svg',
         'ops'      => $ops,
     ];
 }
@@ -349,7 +349,7 @@ if (!function_exists('nv_render_recharge_target')) {
             <div>
                 <div class="nv-rt-lbl">
                     <span>Recent recipients</span>
-                    <a href="index.php?page=saved-numbers" id="nv-rt-viewall" style="font-size:12px;font-weight:600;color:#2B5BFF;text-decoration:none">
+                    <a href="./?page=saved-numbers" id="nv-rt-viewall" style="font-size:12px;font-weight:600;color:#2B5BFF;text-decoration:none">
                         View all (<span id="nv-rt-saved-cnt"><?= count($saved) ?></span>)
                     </a>
                 </div>
@@ -379,7 +379,7 @@ if (!function_exists('nv_render_recharge_target')) {
                 </div>
                 <div class="nv-cm-list" id="nv-rt-all-list"></div>
                 <div style="padding:12px 18px;border-top:1px solid var(--nv-line);display:flex;justify-content:flex-end">
-                    <a href="index.php?page=saved-numbers" class="nv-link-pill" style="font-size:12px">Manage saved numbers</a>
+                    <a href="./?page=saved-numbers" class="nv-link-pill" style="font-size:12px">Manage saved numbers</a>
                 </div>
             </div>
         </div>

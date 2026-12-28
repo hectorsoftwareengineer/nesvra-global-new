@@ -20,7 +20,7 @@ require __DIR__ . '/partials/head.php';
                     Enter the reference number from your confirmation email to check payment and delivery progress.
                 </p>
 
-                <form action="track-order.php" method="get" class="mx-auto mt-8 flex max-w-xl flex-col gap-3 sm:flex-row">
+                <form action="track-order" method="get" class="mx-auto mt-8 flex max-w-xl flex-col gap-3 sm:flex-row">
                     <input
                         type="text"
                         name="ref"
@@ -83,7 +83,7 @@ require __DIR__ . '/partials/head.php';
                     <div class="border-t border-[#EAECEF] pt-10 text-center">
                         <p class="text-sm text-[#4B5563]">
                             Can't find your reference number? Check your inbox for <span class="font-semibold text-[#111827]">NESVRA</span> or
-                            <a href="contact.php" class="font-semibold text-[#2F5BFF] transition hover:text-brand-orange">contact support</a>.
+                            <a href="contact" class="font-semibold text-[#2F5BFF] transition hover:text-brand-orange">contact support</a>.
                         </p>
                     </div>
                 <?php endif; ?>

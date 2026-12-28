@@ -243,7 +243,49 @@ document.addEventListener('DOMContentLoaded', () => {
         const price = parseFloat(card?.dataset.price || (card?.textContent?.match(/\$([\d,.]+)/)?.[1] || '0').replace(/,/g, '')) || 0;
         const cat = card?.dataset.cat || 'item';
         const href = card?.querySelector('a[href]')?.getAttribute('href') || '#';
-        return { slug, name, price, cat, href };
+        const img = card?.dataset.img || card?.querySelector('img')?.getAttribute('src') || '';
+        const cs = card ? getComputedStyle(card) : null;
+        const c1 = card?.dataset.c1 || cs?.getPropertyValue('--c1')?.trim() || cs?.getPropertyValue('--accent')?.trim() || '#081F5C';
+        const c2 = card?.dataset.c2 || cs?.getPropertyValue('--c2')?.trim() || '#2563FF';
+        const sub = card?.dataset.sub || '';
+        const label = card?.dataset.label || cat;
+        return { slug, name, price, cat, href, img, c1, c2, sub, label };
+    };
+    const fallbackCatIcon = (cat) => {
+        const c = (cat || '').toLowerCase();
+        if (c.includes('esim')) return 'ri-sim-card-2-line';
+        if (c.includes('gam')) return 'ri-gamepad-line';
+        if (c.includes('soft') || c.includes('digital')) return 'ri-apps-2-line';
+        if (c.includes('airtime') || c.includes('data')) return 'ri-smartphone-line';
+        if (c.includes('bill')) return 'ri-bill-line';
+        return 'ri-gift-2-line';
+    };
+    const escHtml = (s) => String(s || '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+    const enrichFromCatalog = (item) => {
+        const catMap = window.NV_CATALOG || {};
+        const ref = item && item.slug ? catMap[item.slug] : null;
+        if (!ref) return item;
+        return {
+            ...ref,
+            ...item,
+            name: item.name || ref.name,
+            img: item.img || ref.img,
+            c1: (item.c1 && item.c1 !== '#081F5C') ? item.c1 : ref.c1,
+            c2: (item.c2 && item.c2 !== '#2563FF') ? item.c2 : ref.c2,
+            sub: item.sub || ref.sub,
+            label: (item.label && item.label !== item.cat) ? item.label : ref.label,
+            href: (item.href && item.href !== '#') ? item.href : ref.href,
+            price: item.price > 0 ? item.price : ref.price,
+        };
+    };
+    const renderBrandTile = (item, sizeCls = 'h-12 w-12 rounded-2xl', imgCls = 'h-7 w-7 object-contain') => {
+        const c1 = item.c1 || '#081F5C';
+        const c2 = item.c2 || '#2563FF';
+        const isFlag = (item.img || '').includes('/flags/');
+        const inner = item.img
+            ? `<img src="${escHtml(item.img)}" alt="${escHtml(item.name || '')}" class="${isFlag ? 'h-full w-full object-cover' : imgCls}" loading="lazy">`
+            : `<i class="${fallbackCatIcon(item.cat)} text-lg text-white"></i>`;
+        return `<div class="relative flex shrink-0 items-center justify-center overflow-hidden shadow-sm ${sizeCls}" style="background: linear-gradient(135deg, ${escHtml(c1)} 0%, ${escHtml(c2)} 100%);">${inner}</div>`;
     };
     const addToCart = (item, qty = 1) => {
         const cart = readStore(CART_KEY);
@@ -1047,7 +1089,79 @@ X-Nesvra-Signature: <span class="text-emerald-300">t=1734349200,v1=9f8c2b7e41a0.
     }
 
     // 11. Unified Morphing Glassmorphic Navbar (Scroll Width Contraction, Hover Expansion & Logged-In State)
+    const announceBar = document.getElementById('nv-announce-bar');
     const siteHeader = document.querySelector('[data-site-header]');
+    const syncCampaignOffset = () => {
+        if (!siteHeader) return;
+        if (!announceBar || announceBar.hidden) {
+            siteHeader.style.top = '0px';
+            return;
+        }
+        const h = announceBar.offsetHeight || 0;
+        const offset = Math.max(0, h - window.scrollY);
+        siteHeader.style.top = `${offset}px`;
+    };
+
+    if (announceBar) {
+        let dismissed = false;
+        let customCfg = null;
+        const DISMISS_KEY = 'nv_dismiss_campaign_v1';
+        try {
+            dismissed = !!localStorage.getItem(DISMISS_KEY);
+            customCfg = JSON.parse(localStorage.getItem('nv_cfg_announcement') || 'null');
+        } catch (e) {}
+
+        const now = Date.now();
+        const def = {
+            text: 'Going away? Install a travel eSIM before you fly and land connected in 190+ countries.',
+            link: 'esim',
+            label: 'Shop eSIM plans',
+            active: true,
+        };
+        let cfg = def;
+        if (customCfg && customCfg.text) {
+            const active = customCfg.active !== false
+                && (!customCfg.start || Date.parse(customCfg.start) <= now)
+                && (!customCfg.end || Date.parse(customCfg.end) >= now);
+            cfg = { ...def, ...customCfg, active };
+        }
+
+        if (!cfg.active || dismissed) {
+            announceBar.hidden = true;
+            announceBar.classList.add('hidden');
+            announceBar.classList.remove('block');
+            syncCampaignOffset();
+        } else {
+            const txtEl = announceBar.querySelector('[data-announce-text]');
+            const lnkEl = announceBar.querySelector('[data-announce-link]');
+            if (txtEl) txtEl.textContent = cfg.text;
+            if (lnkEl) {
+                if (cfg.link) {
+                    lnkEl.href = String(cfg.link).replace(/^\//, '').replace(/\.php$/i, '');
+                    const span = lnkEl.querySelector('span');
+                    if (span) span.textContent = cfg.label || 'Learn more';
+                    else lnkEl.textContent = cfg.label || 'Learn more';
+                    lnkEl.hidden = false;
+                } else {
+                    lnkEl.hidden = true;
+                }
+            }
+            announceBar.hidden = false;
+            announceBar.classList.remove('hidden');
+            announceBar.classList.add('block');
+            syncCampaignOffset();
+            window.addEventListener('scroll', syncCampaignOffset, { passive: true });
+            window.addEventListener('resize', syncCampaignOffset, { passive: true });
+        }
+
+        announceBar.querySelector('[data-dismiss-announce]')?.addEventListener('click', () => {
+            announceBar.hidden = true;
+            announceBar.classList.add('hidden');
+            announceBar.classList.remove('block');
+            syncCampaignOffset();
+            try { localStorage.setItem(DISMISS_KEY, '1'); } catch (e) {}
+        });
+    }
     const navShell = document.querySelector('[data-nav-shell]');
     if (siteHeader && navShell) {
         const backdrop = document.querySelector('[data-nav-backdrop]');
@@ -1213,12 +1327,97 @@ X-Nesvra-Signature: <span class="text-emerald-300">t=1734349200,v1=9f8c2b7e41a0.
             if (e.key === 'Escape' && activeKey) closeNav();
         });
 
-        // Locale Preferences Save
+        // Locale Preferences Save (syncs nv_country & nv_currency cookies across landing + dashboards)
+        const localeFlagEl = navShell.querySelector('[data-nav-locale-flag]');
+        const flagOpts = Array.from(navShell.querySelectorAll('[data-nav-flag-opt]'));
+        const COUNTRY_CUR_MAP = {
+            GLOBAL: 'USD', NG: 'NGN', GH: 'GHS', KE: 'KES', ZA: 'ZAR',
+            GB: 'GBP', US: 'USD', CA: 'CAD', AE: 'AED', IN: 'INR', FR: 'EUR', DE: 'EUR'
+        };
+        const setCookie = (name, val) => {
+            document.cookie = `${name}=${encodeURIComponent(val)}; path=/; max-age=7776000; SameSite=Lax`;
+        };
+        const applyCurrencyToPage = (curr) => {
+            const fx = (window.NV_GEO?.currencies || {})[curr] || { symbol: '$', rate: 1, decimals: 2 };
+            const rate = parseFloat(fx.rate) || 1;
+            const dec = Number.isFinite(parseInt(fx.decimals, 10)) ? parseInt(fx.decimals, 10) : 2;
+            const sym = fx.symbol || '$';
+            const fmt = (usd) => `${sym}${(usd * rate).toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec })}`;
+
+            document.querySelectorAll('[data-usd-price]').forEach((el) => {
+                const usd = parseFloat(el.getAttribute('data-usd-price') || '0') || 0;
+                el.textContent = fmt(usd);
+            });
+
+            // Convert standalone USD price elements across cards, cart, favourites & landing sections
+            document.querySelectorAll('main span, main strong, main s, main p, main b, main td').forEach((el) => {
+                if (el.closest('script, style, code, pre, [data-dev-playground]') || el.children.length > 0) return;
+                const orig = el.dataset.nvUsdOrig ?? el.textContent;
+                if (!/^\s*(?:From\s+)?\$\s*[\d,]+(?:\.\d{1,2})?(?:\s*(?:each|\/\s*mo|\/\s*yr))?\s*$/i.test(orig)) return;
+                if (!el.dataset.nvUsdOrig) el.dataset.nvUsdOrig = orig;
+                el.textContent = curr === 'USD'
+                    ? orig
+                    : orig.replace(/\$\s*([\d,]+(?:\.\d{1,2})?)/g, (_, num) => fmt(parseFloat(num.replace(/,/g, '')) || 0));
+            });
+        };
+        window.__nvApplyCurrency = applyCurrencyToPage;
+
+        const renderNavFlag = (country) => {
+            if (!localeFlagEl) return;
+            if (!country || country === 'GLOBAL') {
+                localeFlagEl.innerHTML = '<i class="ri-global-line text-sm leading-none text-royal"></i>';
+            } else {
+                localeFlagEl.innerHTML = `<img src="assets/img/flags/${country.toLowerCase()}.svg" alt="" class="h-full w-full object-cover">`;
+            }
+        };
+        const selectCountryOpt = (code, syncCurrency = false) => {
+            if (countrySel) countrySel.value = code;
+            if (syncCurrency && currencySel && COUNTRY_CUR_MAP[code]) {
+                const mapped = COUNTRY_CUR_MAP[code];
+                if (Array.from(currencySel.options).some((o) => o.value === mapped)) {
+                    currencySel.value = mapped;
+                }
+            }
+            flagOpts.forEach((b) => {
+                const on = b.getAttribute('data-nav-flag-opt') === code;
+                b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                b.className = on
+                    ? 'flex cursor-pointer items-center gap-2 rounded-xl border border-royal bg-[#EEF4FF] px-3 py-2 text-left text-xs font-semibold text-royal transition'
+                    : 'flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-xs font-semibold text-[#1E293B] transition hover:border-royal/40';
+            });
+        };
+        flagOpts.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                selectCountryOpt(btn.getAttribute('data-nav-flag-opt') || 'GLOBAL', true);
+            });
+        });
+
+        const syncGeoLabels = () => {
+            const geo = window.NV_GEO || {};
+            const c = geo.country || 'GLOBAL';
+            const cur = geo.currency || 'USD';
+            selectCountryOpt(c, false);
+            if (currencySel && cur) currencySel.value = cur;
+            renderNavFlag(c);
+            if (localeLabelEl) localeLabelEl.textContent = `${c === 'GLOBAL' ? 'Global' : c} · ${cur}`;
+            if (cur !== 'USD') applyCurrencyToPage(cur);
+        };
+        syncGeoLabels();
+
         saveLocaleBtn?.addEventListener('click', () => {
-            const cName = countrySel?.value || 'Global';
-            const curr = currencySel?.value || 'USD';
-            const shortCountry = cName === 'Global' ? 'Global' : cName.split(' ').map((w) => w[0]).join('').slice(0, 3).toUpperCase();
-            if (localeLabelEl) localeLabelEl.textContent = `${cName === 'Global' ? 'Global' : shortCountry} · ${curr}`;
+            const country = (countrySel?.value || 'GLOBAL').toUpperCase();
+            const curr = (currencySel?.value || 'USD').toUpperCase();
+            setCookie('nv_country', country);
+            setCookie('nv_currency', curr);
+            if (window.NV_GEO) {
+                window.NV_GEO.country = country;
+                window.NV_GEO.currency = curr;
+            }
+            renderNavFlag(country);
+            if (localeLabelEl) localeLabelEl.textContent = `${country === 'GLOBAL' ? 'Global' : country} · ${curr}`;
+
+            applyCurrencyToPage(curr);
+            document.dispatchEvent(new CustomEvent('nv:geo:changed', { detail: { country, currency: curr } }));
             closeNav();
         });
 
@@ -2103,7 +2302,7 @@ X-Nesvra-Signature: <span class="text-emerald-300">t=1734349200,v1=9f8c2b7e41a0.
             if (!c) return;
             rc.operatorIdx = 0;
             if (countrySel) countrySel.value = rc.country;
-            if (flagImg) flagImg.src = `../assets/img/flags/${rc.country.toLowerCase()}.svg`;
+            if (flagImg) flagImg.src = `assets/img/flags/${rc.country.toLowerCase()}.svg`;
             if (dialEl) dialEl.textContent = c.dial;
             if (phoneInput) phoneInput.placeholder = c.example;
             if (phoneHint) phoneHint.textContent = `Enter ${c.len} digits without the leading zero.`;
@@ -2907,7 +3106,7 @@ X-Nesvra-Signature: <span class="text-emerald-300">t=1734349200,v1=9f8c2b7e41a0.
         const clearBtn = favPage.querySelector('[data-fav-clear]');
 
         const renderFavs = () => {
-            const list = readStore(WISH_KEY);
+            const list = readStore(WISH_KEY).map(enrichFromCatalog);
             if (emptyEl) emptyEl.classList.toggle('hidden', list.length > 0);
             if (grid) grid.classList.toggle('hidden', list.length === 0);
             if (clearBtn) {
@@ -2915,39 +3114,108 @@ X-Nesvra-Signature: <span class="text-emerald-300">t=1734349200,v1=9f8c2b7e41a0.
                 clearBtn.classList.toggle('inline-flex', list.length > 0);
             }
             if (!grid) return;
-            grid.innerHTML = list.map((item) => `
-                <article class="flex flex-col justify-between rounded-[24px] border border-slate-200/80 bg-white p-5 shadow-[0_8px_24px_-14px_rgba(8,31,92,0.1)]">
+            grid.innerHTML = '';
+
+            list.forEach((item) => {
+                const aliasSlug = (window.NV_CATALOG?.[item.slug] && !document.querySelector(`template[data-fav-tpl="${CSS.escape(item.slug)}"]`))
+                    ? ({
+                        'gameforge-pc-wallet': 'steam-pc-wallet',
+                        'playvault-console-credit': 'playstation-console-credit',
+                        'legends-arena-gems': 'roblox-digital-credit',
+                        'streamwave-premium': 'spotify-premium',
+                        'secureshield-vpn': 'nordvpn-1-year',
+                        'docflow-office-suite': 'notion-plus-1-year',
+                    }[item.slug] || item.slug)
+                    : item.slug;
+                const tpl = document.querySelector(`template[data-fav-tpl="${CSS.escape(aliasSlug)}"]`);
+                if (tpl) {
+                    const frag = tpl.content.cloneNode(true);
+                    const rootEl = frag.firstElementChild;
+                    if (rootEl) {
+                        rootEl.removeAttribute('data-aos');
+                        rootEl.removeAttribute('data-aos-delay');
+                        rootEl.classList.remove('aos-init', 'aos-animate');
+                    }
+
+                    // Update Details -> View (single line, compact)
+                    frag.querySelectorAll('a[href]').forEach((a) => {
+                        const txt = a.textContent.trim();
+                        if (/^details$/i.test(txt)) {
+                            const span = a.querySelector('span');
+                            if (span) span.textContent = 'View';
+                            else a.textContent = 'View';
+                            a.classList.add('whitespace-nowrap', 'shrink-0');
+                            a.parentElement?.classList.remove('grid', 'grid-cols-2');
+                            a.parentElement?.classList.add('flex', 'items-center', 'gap-2');
+                        }
+                    });
+
+                    // Update Add -> Move to Cart (single line, flex-1)
+                    const addBtn = frag.querySelector('[data-add-cart]');
+                    if (addBtn) {
+                        addBtn.removeAttribute('data-add-cart');
+                        addBtn.setAttribute('data-fav-move', item.slug);
+                        addBtn.classList.add('whitespace-nowrap', 'flex-1');
+                        const span = addBtn.querySelector('span');
+                        if (span) span.textContent = 'Move to Cart';
+                        else addBtn.textContent = 'Move to Cart';
+                    } else {
+                        const cmpInput = frag.querySelector('input[data-compare]');
+                        const cmpLabel = cmpInput?.closest('label');
+                        if (cmpLabel) {
+                            const moveBtn = document.createElement('button');
+                            moveBtn.type = 'button';
+                            moveBtn.setAttribute('data-fav-move', item.slug);
+                            moveBtn.className = 'inline-flex flex-1 whitespace-nowrap cursor-pointer items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-dark transition-all duration-300 hover:border-royal/40 hover:bg-slate-50 hover:text-royal';
+                            moveBtn.textContent = 'Move to Cart';
+                            cmpLabel.replaceWith(moveBtn);
+                        }
+                    }
+
+                    grid.appendChild(frag);
+                    return;
+                }
+
+                // Fallback for items not in catalog templates
+                const c1 = item.c1 || '#081F5C';
+                const c2 = item.c2 || '#2563FF';
+                const cardHtml = `
+                <article class="group flex flex-col justify-between overflow-hidden rounded-[24px] border border-slate-200/80 bg-white shadow-[0_10px_28px_-14px_rgba(8,31,92,0.14)]">
                     <div>
-                        <div class="flex items-start justify-between gap-3">
-                            <span class="rounded-full bg-[#F5F6F9] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-soft">${item.cat || 'saved'}</span>
-                            <button type="button" data-fav-remove="${item.slug}" aria-label="Remove favourite" class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-rose-50 text-rose-500 transition hover:bg-rose-500 hover:text-white">
+                        <div class="relative flex h-32 items-center justify-center overflow-hidden px-5" style="background: linear-gradient(135deg, ${escHtml(c1)} 0%, ${escHtml(c2)} 100%);">
+                            <span class="absolute top-3 left-3 rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md">${escHtml(item.label || item.cat || 'saved')}</span>
+                            <button type="button" data-wish="${escHtml(item.slug)}" aria-label="Remove favourite" class="absolute top-3 right-3 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/90 text-rose-500 shadow-sm transition hover:bg-rose-500 hover:text-white">
                                 <i class="ri-heart-3-fill text-sm leading-none"></i>
                             </button>
+                            <i class="${fallbackCatIcon(item.cat)} text-3xl text-white/90"></i>
                         </div>
-                        <h2 class="mt-3 font-heading text-base font-bold text-dark">${item.name || item.slug}</h2>
-                        ${item.price > 0 ? `<p class="mt-1 font-heading text-xl font-bold text-royal">$${Number(item.price).toFixed(2)}</p>` : ''}
+                        <div class="p-5 pb-3">
+                            <h2 class="font-heading text-base font-bold text-dark">${escHtml(item.name || item.slug)}</h2>
+                            ${item.price > 0 ? `<p class="mt-2 font-heading text-xl font-bold text-royal">$${Number(item.price).toFixed(2)}</p>` : ''}
+                        </div>
                     </div>
-                    <div class="mt-5 flex items-center gap-2">
-                        <button type="button" data-fav-move="${item.slug}" class="flex-1 cursor-pointer rounded-full bg-dark px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-orange">Move to cart</button>
-                        <a href="${item.href || '#'}" class="rounded-full border border-slate-200 px-3.5 py-2 text-xs font-semibold text-dark transition hover:bg-slate-50">View</a>
+                    <div class="flex items-center gap-2 px-5 pb-5 pt-2">
+                        <button type="button" data-fav-move="${escHtml(item.slug)}" class="flex-1 cursor-pointer rounded-full bg-dark px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-brand-orange">Move to Cart</button>
+                        <a href="${escHtml(item.href || '#')}" class="rounded-full border border-slate-200 px-4 py-2.5 text-xs font-semibold text-dark transition hover:bg-slate-50">View</a>
                     </div>
-                </article>
-            `).join('');
-            grid.querySelectorAll('[data-fav-remove]').forEach((b) => {
-                b.addEventListener('click', () => {
-                    const slug = b.dataset.favRemove || '';
-                    writeStore(WISH_KEY, readStore(WISH_KEY).filter((i) => i.slug !== slug));
-                    renderFavs();
-                    syncNavBadges();
-                });
+                </article>`;
+                grid.insertAdjacentHTML('beforeend', cardHtml);
             });
+
+            hydrateHeartIcons();
             grid.querySelectorAll('[data-fav-move]').forEach((b) => {
                 b.addEventListener('click', () => {
                     const slug = b.dataset.favMove || '';
-                    const item = readStore(WISH_KEY).find((i) => i.slug === slug);
+                    const rawItem = readStore(WISH_KEY).find((i) => i.slug === slug);
+                    const item = rawItem ? enrichFromCatalog(rawItem) : enrichFromCatalog({ slug });
                     if (item) addToCart(item, 1);
-                    b.textContent = 'Added to cart';
-                    setTimeout(() => { b.textContent = 'Move to cart'; }, 1200);
+                    const span = b.querySelector('span');
+                    if (span) span.textContent = 'Added to cart';
+                    else b.textContent = 'Added to cart';
+                    setTimeout(() => {
+                        if (span) span.textContent = 'Move to Cart';
+                        else b.textContent = 'Move to Cart';
+                    }, 1200);
                 });
             });
         };
@@ -2983,17 +3251,24 @@ X-Nesvra-Signature: <span class="text-emerald-300">t=1734349200,v1=9f8c2b7e41a0.
             if (!has) return;
 
             if (itemsEl) {
-                itemsEl.innerHTML = cart.map((item) => {
+                itemsEl.innerHTML = cart.map((rawItem) => {
+                    const item = enrichFromCatalog(rawItem);
                     const qty = parseInt(item.qty, 10) || 1;
                     const price = parseFloat(item.price || '0') || 0;
+                    const titleHref = item.href && item.href !== '#' ? item.href : '';
                     return `
                         <article class="flex flex-col justify-between gap-4 rounded-[24px] border border-slate-200/80 bg-white p-5 shadow-[0_8px_24px_-14px_rgba(8,31,92,0.08)] sm:flex-row sm:items-center">
-                            <div>
-                                <span class="rounded-full bg-[#F5F6F9] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-soft">${item.cat || 'item'}</span>
-                                <h2 class="mt-2 font-heading text-base font-bold text-dark">${item.name || item.slug}</h2>
-                                <p class="mt-0.5 text-xs text-soft">$${price.toFixed(2)} each</p>
+                            <div class="flex items-center gap-4 min-w-0">
+                                ${renderBrandTile(item, 'h-13 w-13 rounded-2xl p-2', 'h-7 w-7 object-contain')}
+                                <div class="min-w-0">
+                                    <span class="rounded-full bg-[#F5F6F9] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-soft">${escHtml(item.label || item.cat || 'item')}</span>
+                                    <h2 class="mt-1.5 font-heading text-base font-bold text-dark truncate">
+                                        ${titleHref ? `<a href="${escHtml(titleHref)}" class="transition hover:text-royal">${escHtml(item.name || item.slug)}</a>` : escHtml(item.name || item.slug)}
+                                    </h2>
+                                    <p class="mt-0.5 text-xs text-soft">$${price.toFixed(2)} each${item.sub ? ` &middot; ${escHtml(item.sub)}` : ''}</p>
+                                </div>
                             </div>
-                            <div class="flex flex-wrap items-center gap-3">
+                            <div class="flex flex-wrap items-center gap-3 shrink-0">
                                 <div class="inline-flex items-center rounded-full border border-slate-200 bg-[#F9F9FA] p-1">
                                     <button type="button" data-c-dec="${item.slug}" aria-label="Decrease quantity" class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-dark hover:bg-white">-</button>
                                     <span class="min-w-8 text-center text-sm font-bold text-dark">${qty}</span>

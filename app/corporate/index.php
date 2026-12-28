@@ -45,14 +45,14 @@ $nvWorkspace = [
     'titleSuffix'      => 'NESVRA Corporate',
     'navAriaLabel'     => 'Corporate dashboard navigation',
     'assetBase'        => '../dashboard/assets/',
-    'brandBase'        => '../../assets/img/brand/',
-    'homeHref'         => '../index.php',
-    'signoutHref'      => '../login.php',
+    'brandBase'        => '../assets/img/brand/',
+    'homeHref'         => '../',
+    'signoutHref'      => '../login',
     'nav'              => $dashNav,
     'aliases'          => $nvCorpAliases,
     'extraTitles'      => [],
     'showCart'         => false,
-    'notifHref'        => 'index.php?page=notifications',
+    'notifHref'        => './?page=notifications',
     'notifications'    => $nvCorpNotifs,
     'user'             => [
         'name'   => $nvCorpProfile['trading'],
@@ -65,15 +65,15 @@ $nvWorkspace = [
     'spotlight'        => [
         'title' => '4 requests awaiting approval',
         'sub'   => 'Open approval inbox',
-        'href'  => 'index.php?page=approvals',
+        'href'  => './?page=approvals',
         'aria'  => 'Open approval inbox',
     ],
-    'profileHref'      => 'index.php?page=organisation',
+    'profileHref'      => './?page=organisation',
     'profileMenu'      => [
-        ['label' => 'Organisation & KYB', 'href' => 'index.php?page=organisation', 'svg' => '<path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/>'],
-        ['label' => 'Employees',          'href' => 'index.php?page=employees',    'svg' => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'],
-        ['label' => 'Dashboard access',   'href' => 'index.php?page=staff',        'svg' => '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>'],
-        ['label' => 'Security',           'href' => 'index.php?page=security',     'svg' => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'],
+        ['label' => 'Organisation & KYB', 'href' => './?page=organisation', 'svg' => '<path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/>'],
+        ['label' => 'Employees',          'href' => './?page=employees',    'svg' => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'],
+        ['label' => 'Dashboard access',   'href' => './?page=staff',        'svg' => '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>'],
+        ['label' => 'Security',           'href' => './?page=security',     'svg' => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'],
     ],
 ];
 
@@ -89,7 +89,7 @@ if (preg_match('/^[a-z0-9-]+$/', $activeSlug) && is_file($pageFile)) {
     <span class="nv-stage-blank__badge"><?= htmlspecialchars($activeGroup . ' / ' . $activeLabel, ENT_QUOTES, 'UTF-8') ?></span>
     <h2><?= htmlspecialchars($activeLabel, ENT_QUOTES, 'UTF-8') ?></h2>
     <p>This Corporate module is queued in the next build phase. Use the sidebar to return to <strong>Organisation overview</strong>.</p>
-    <a href="index.php?page=overview" class="nv-pbtn nv-pbtn--add" style="margin-top:14px;height:40px;padding:0 18px">Back to overview</a>
+    <a href="./?page=overview" class="nv-pbtn nv-pbtn--add" style="margin-top:14px;height:40px;padding:0 18px">Back to overview</a>
 </div>
 <?php
 }

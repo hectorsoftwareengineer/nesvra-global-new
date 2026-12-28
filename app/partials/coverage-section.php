@@ -140,7 +140,7 @@ $marketCount = count($markets);
                 </details>
 
                 <div class="mt-10" data-aos="fade-up" data-aos-delay="225">
-                    <a href="country-guides.php" class="group btn-primary">
+                    <a href="country-guides" class="group btn-primary">
                         <span>See countries and coverage</span>
                         <i class="ri-arrow-right-s-line"></i>
                     </a>

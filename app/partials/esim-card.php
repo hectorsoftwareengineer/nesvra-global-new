@@ -24,7 +24,7 @@ $speedBadge = $fiveG ? '5G' : '4G';
 $speedNote = $fiveG ? '5G where available' : '4G LTE';
 $networksLine = implode(' · ', (array) ($plan['networks'] ?? []));
 $flagPath = ($plan['scope'] ?? '') === 'country'
-    ? '../assets/img/flags/' . strtolower((string) ($plan['target'] ?? '')) . '.svg'
+    ? 'assets/img/flags/' . strtolower((string) ($plan['target'] ?? '')) . '.svg'
     : '';
 $slug = htmlspecialchars((string) ($plan['slug'] ?? ''), ENT_QUOTES, 'UTF-8');
 $planHref = htmlspecialchars((string) ($plan['href'] ?? ('#esim-' . ($plan['slug'] ?? ''))), ENT_QUOTES, 'UTF-8');
@@ -35,8 +35,12 @@ $delay = ((int) ($index ?? 0)) * 75;
         data-card
         data-name="<?= htmlspecialchars((string) ($plan['name'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
         data-price="<?= htmlspecialchars((string) ($plan['price'] ?? '0'), ENT_QUOTES, 'UTF-8') ?>"
-        data-sub="<?= htmlspecialchars((string) ($plan['scope'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+        data-sub="<?= htmlspecialchars($dataLabel . ' · ' . (int) ($plan['days'] ?? 0) . ' days · ' . $speedBadge, ENT_QUOTES, 'UTF-8') ?>"
         data-cat="esim"
+        data-img="<?= htmlspecialchars($flagPath, ENT_QUOTES, 'UTF-8') ?>"
+        data-c1="<?= $isGlobal ? '#081F5C' : '#2563FF' ?>"
+        data-c2="<?= $isGlobal ? '#2563FF' : '#081F5C' ?>"
+        data-label="<?= htmlspecialchars($scopeLabel, ENT_QUOTES, 'UTF-8') ?>"
         class="sim <?= $isGlobal ? 'sim--global text-white' : 'sim--country text-dark' ?> group flex w-full flex-col justify-between overflow-hidden rounded-[22px] p-5"
     >
         <!-- Card finishing layers -->

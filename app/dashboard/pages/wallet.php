@@ -284,9 +284,9 @@ $activeWlTab = (($_GET['tab'] ?? '') === 'activity') ? 'activity' : 'overview';
                 $wbMode         = 'hero';
                 $wbFill         = true;
                 $wbLinks        = [
-                    'deposit'  => 'index.php?page=deposits&cur=' . urlencode($activeCode),
-                    'fund'     => 'index.php?page=exchange&from=' . urlencode($activeCode),
-                    'activity' => 'index.php?page=activity&cur=' . urlencode($activeCode),
+                    'deposit'  => './?page=deposits&cur=' . urlencode($activeCode),
+                    'fund'     => './?page=exchange&from=' . urlencode($activeCode),
+                    'activity' => './?page=activity&cur=' . urlencode($activeCode),
                 ];
                 $wbLabels       = [
                     'deposit'        => 'Deposit',
@@ -314,19 +314,19 @@ $activeWlTab = (($_GET['tab'] ?? '') === 'activity') ? 'activity' : 'overview';
                         </div>
 
                         <div class="nv-wl-acts">
-                            <a id="nv-wl-go-dep" href="index.php?page=deposits&amp;cur=<?= urlencode($activeCode) ?>" class="nv-wl-actbtn nv-wl-actbtn--primary">
+                            <a id="nv-wl-go-dep" href="./?page=deposits&amp;cur=<?= urlencode($activeCode) ?>" class="nv-wl-actbtn nv-wl-actbtn--primary">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                                 Add money
                             </a>
-                            <a id="nv-wl-go-fx" href="index.php?page=exchange&amp;from=<?= urlencode($activeCode) ?>" class="nv-wl-actbtn">
+                            <a id="nv-wl-go-fx" href="./?page=exchange&amp;from=<?= urlencode($activeCode) ?>" class="nv-wl-actbtn">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/></svg>
                                 Exchange
                             </a>
-                            <a id="nv-wl-go-send" href="index.php?page=send&amp;cur=<?= urlencode($activeCode) ?>" class="nv-wl-actbtn">
+                            <a id="nv-wl-go-send" href="./?page=send&amp;cur=<?= urlencode($activeCode) ?>" class="nv-wl-actbtn">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
                                 Send
                             </a>
-                            <a id="nv-wl-go-wdr" href="index.php?page=withdraw&amp;cur=<?= urlencode($activeCode) ?>" class="nv-wl-actbtn">
+                            <a id="nv-wl-go-wdr" href="./?page=withdraw&amp;cur=<?= urlencode($activeCode) ?>" class="nv-wl-actbtn">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                                 Withdraw
                             </a>
@@ -334,7 +334,7 @@ $activeWlTab = (($_GET['tab'] ?? '') === 'activity') ? 'activity' : 'overview';
                     </div>
 
                     <div class="nv-wl-manage">
-                        <a id="nv-wl-go-stmt" href="index.php?page=activity&amp;tab=statements" class="nv-link-pill" style="height:34px;font-size:12px">
+                        <a id="nv-wl-go-stmt" href="./?page=activity&amp;tab=statements" class="nv-link-pill" style="height:34px;font-size:12px">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                             Statements
                         </a>
@@ -367,8 +367,8 @@ $activeWlTab = (($_GET['tab'] ?? '') === 'activity') ? 'activity' : 'overview';
                 </p>
             </div>
             <div class="nv-wl-limit__acts">
-                <a href="index.php?page=limits" class="nv-link-pill" style="height:40px;padding:0 18px">View limits</a>
-                <a href="index.php?page=verify" class="nv-pbtn nv-pbtn--add" style="height:40px;padding:0 18px">Upgrade KYC</a>
+                <a href="./?page=limits" class="nv-link-pill" style="height:40px;padding:0 18px">View limits</a>
+                <a href="./?page=verify" class="nv-pbtn nv-pbtn--add" style="height:40px;padding:0 18px">Upgrade KYC</a>
             </div>
         </section>
     </div>
@@ -512,9 +512,9 @@ $activeWlTab = (($_GET['tab'] ?? '') === 'activity') ? 'activity' : 'overview';
                 $extraWallets = [
                     ['code' => 'CAD', 'name' => 'Canadian Dollar',    'symbol' => 'CA$', 'decimals' => 2, 'rate' => 1.37,  'flag' => 'ca'],
                     ['code' => 'ZAR', 'name' => 'South African Rand', 'symbol' => 'R',   'decimals' => 2, 'rate' => 18.2,  'flag' => 'za'],
-                    ['code' => 'INR', 'name' => 'Indian Rupee',       'symbol' => '₹',   'decimals' => 0, 'rate' => 84.1,  'flag' => 'in'],
+                    ['code' => 'INR', 'name' => 'Indian Rupee',       'symbol' => 'â‚¹',   'decimals' => 0, 'rate' => 84.1,  'flag' => 'in'],
                     ['code' => 'AED', 'name' => 'UAE Dirham',         'symbol' => 'AED ','decimals' => 2, 'rate' => 3.67,  'flag' => 'ae'],
-                    ['code' => 'JPY', 'name' => 'Japanese Yen',       'symbol' => '¥',   'decimals' => 0, 'rate' => 151.0, 'flag' => 'jp'],
+                    ['code' => 'JPY', 'name' => 'Japanese Yen',       'symbol' => 'Â¥',   'decimals' => 0, 'rate' => 151.0, 'flag' => 'jp'],
                     ['code' => 'BRL', 'name' => 'Brazilian Real',     'symbol' => 'R$',  'decimals' => 2, 'rate' => 5.6,   'flag' => 'br'],
                 ];
                 foreach ($extraWallets as $idx => $ew): ?>
@@ -633,10 +633,10 @@ $activeWlTab = (($_GET['tab'] ?? '') === 'activity') ? 'activity' : 'overview';
         if (activeLine) {
             activeLine.innerHTML = 'Active: <b style="color:var(--nv-ink)">' + d.code + '</b> &middot; ' + fmtNative(d.avail, d.symbol, d.decimals);
         }
-        document.getElementById('nv-wl-go-dep').href = 'index.php?page=deposits&cur=' + encodeURIComponent(d.code);
-        document.getElementById('nv-wl-go-fx').href = 'index.php?page=exchange&from=' + encodeURIComponent(d.code);
-        document.getElementById('nv-wl-go-send').href = 'index.php?page=send&cur=' + encodeURIComponent(d.code);
-        document.getElementById('nv-wl-go-wdr').href = 'index.php?page=withdraw&cur=' + encodeURIComponent(d.code);
+        document.getElementById('nv-wl-go-dep').href = './?page=deposits&cur=' + encodeURIComponent(d.code);
+        document.getElementById('nv-wl-go-fx').href = './?page=exchange&from=' + encodeURIComponent(d.code);
+        document.getElementById('nv-wl-go-send').href = './?page=send&cur=' + encodeURIComponent(d.code);
+        document.getElementById('nv-wl-go-wdr').href = './?page=withdraw&cur=' + encodeURIComponent(d.code);
         if (delBtn && delLbl) {
             const isPrimary = d.code === 'USD';
             delBtn.disabled = isPrimary;
@@ -707,8 +707,8 @@ $activeWlTab = (($_GET['tab'] ?? '') === 'activity') ? 'activity' : 'overview';
         if (hasFunds) {
             delTitle.textContent = d.code + ' wallet still has funds';
             delMsg.textContent = 'Your ' + d.code + ' wallet holds ' + fmtNative(d.avail, d.symbol, d.decimals) + ' (plus any pending/reserved funds). Convert or withdraw the balance to ' + fmtNative(0, d.symbol, d.decimals) + ' before closing this wallet.';
-            delActions.innerHTML = '<a href="index.php?page=exchange&from=' + encodeURIComponent(d.code) + '" class="nv-pbtn nv-pbtn--add" style="flex:1;height:40px">Convert balance</a>'
-                + '<a href="index.php?page=withdraw&cur=' + encodeURIComponent(d.code) + '" class="nv-pbtn nv-pbtn--ghost" style="flex:1;height:40px">Withdraw</a>';
+            delActions.innerHTML = '<a href="./?page=exchange&from=' + encodeURIComponent(d.code) + '" class="nv-pbtn nv-pbtn--add" style="flex:1;height:40px">Convert balance</a>'
+                + '<a href="./?page=withdraw&cur=' + encodeURIComponent(d.code) + '" class="nv-pbtn nv-pbtn--ghost" style="flex:1;height:40px">Withdraw</a>';
         } else {
             delTitle.textContent = 'Delete ' + d.code + ' wallet?';
             delMsg.textContent = 'This will remove the empty ' + d.code + ' (' + d.name + ') sub-account from your wallet list. Past ledger statements remain archived.';

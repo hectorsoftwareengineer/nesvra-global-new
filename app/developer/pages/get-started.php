@@ -103,7 +103,7 @@ html[data-theme="dark"] .nv-dgs-pill--done { color: #6ee7b7; }
                         Follow this guided path from test key to live traffic. Every step completes automatically from real activity, never manual checkboxes.
                     </p>
                 </div>
-                <a href="index.php?page=console" class="nv-dgs-primary">
+                <a href="./?page=console" class="nv-dgs-primary">
                     Open Test console
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                 </a>
@@ -126,14 +126,14 @@ html[data-theme="dark"] .nv-dgs-pill--done { color: #6ee7b7; }
                 <h2 class="nv-dgs-card__title" id="nv-dgs-steps-h">Six steps to go live</h2>
                 <p class="nv-dgs-card__sub">Each milestone ticks strictly from real activity in Test mode.</p>
             </div>
-            <a href="index.php?page=docs" class="nv-dgs-btn">Read API docs</a>
+            <a href="./?page=docs" class="nv-dgs-btn">Read API docs</a>
         </div>
 
         <div>
             <?php foreach ($dgsChecklist as $item): ?>
                 <?php
                 $isDone = !empty($item['done']);
-                $href = 'index.php?page=' . urlencode((string) ($item['page'] ?? 'get-started'));
+                $href = './?page=' . urlencode((string) ($item['page'] ?? 'get-started'));
                 if (!empty($item['tab'])) $href .= '&tab=' . urlencode((string) $item['tab']);
                 ?>
                 <div class="nv-dgs-step<?= $isDone ? ' is-done' : '' ?>" data-dgs-step-id="<?= $dgsE($item['id']) ?>">

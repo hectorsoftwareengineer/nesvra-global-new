@@ -8,7 +8,7 @@ require __DIR__ . '/partials/auth-layout.php';
 ?>
 
 <form
-    onsubmit="event.preventDefault(); var p1 = document.getElementById('rs-pw').value; var p2 = document.getElementById('rs-pw2').value; if (p1 !== p2) { document.getElementById('rs-err').classList.remove('hidden'); return; } window.location.href = 'login.php?reset=1';"
+    onsubmit="event.preventDefault(); var p1 = document.getElementById('rs-pw').value; var p2 = document.getElementById('rs-pw2').value; if (p1 !== p2) { document.getElementById('rs-err').classList.remove('hidden'); return; } window.location.href = 'login?reset=1';"
     class="space-y-3.5"
 >
     <div>
@@ -41,7 +41,7 @@ require __DIR__ . '/partials/auth-layout.php';
 </form>
 
 <p class="mt-5 text-center text-[13px] text-[#64748B]">
-    <a href="login.php" class="font-semibold text-[#111827] underline decoration-slate-300 underline-offset-4 transition hover:text-[#0B57D0]">Back to sign in</a>
+    <a href="login" class="font-semibold text-[#111827] underline decoration-slate-300 underline-offset-4 transition hover:text-[#0B57D0]">Back to sign in</a>
 </p>
 
 <?php require __DIR__ . '/partials/auth-layout-end.php'; ?>

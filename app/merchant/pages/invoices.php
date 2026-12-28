@@ -242,7 +242,7 @@ $statusCls = static fn(string $s): string => match ($s) {
                 <p class="nv-muted" style="margin:2px 0 0;font-size:13px">Platform fees, payout rails, and plan statements billed by NESVRA to Brightpath Retail Ltd.</p>
             </div>
             <div class="nv-tablehead__right">
-                <a href="index.php?page=pricing&amp;tab=fees" class="nv-btn-ghost" style="height:36px;padding:0 14px;display:inline-flex;align-items:center;font-size:13px">View fee schedule</a>
+                <a href="./?page=pricing&amp;tab=fees" class="nv-btn-ghost" style="height:36px;padding:0 14px;display:inline-flex;align-items:center;font-size:13px">View fee schedule</a>
             </div>
         </div>
 

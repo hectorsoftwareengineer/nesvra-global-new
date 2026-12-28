@@ -212,7 +212,7 @@ $nvTierRows = [
                         <p>Email and phone verified. All limits below apply to your single-USD wallet and reset automatically.</p>
                     </div>
                 </div>
-                <a href="index.php?page=verify" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px;white-space:nowrap">
+                <a href="./?page=verify" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px;white-space:nowrap">
                     Upgrade to Level 2
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                 </a>
@@ -260,7 +260,7 @@ $nvTierRows = [
                     <h2 style="margin:0;font-size:16.5px;font-weight:600;letter-spacing:-0.02em;color:var(--nv-ink)">Tier comparison</h2>
                     <small style="font-size:12.5px;color:var(--nv-muted)">Compare spending, transfer and withdrawal limits across verification levels (USD)</small>
                 </div>
-                <a href="index.php?page=verify" class="nv-pbtn nv-pbtn--add" style="height:36px;padding:0 15px;font-size:12.5px;white-space:nowrap">
+                <a href="./?page=verify" class="nv-pbtn nv-pbtn--add" style="height:36px;padding:0 15px;font-size:12.5px;white-space:nowrap">
                     Upgrade to Level 2
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                 </a>

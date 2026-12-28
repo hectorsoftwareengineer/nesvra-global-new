@@ -18,12 +18,12 @@ $values = [
 ];
 
 $links = [
-    ['How NESVRA works', 'From search to verified delivery in four clear steps.', 'index.php#how-it-works'],
-    ['Our eight services', 'eSIM, airtime, data, gift cards, gaming, software, travel and bills.', 'marketplace.php'],
-    ['Countries & coverage', 'Check exact availability across markets before buying or integrating.', 'country-guides.php'],
-    ['Trust & security', 'How we protect accounts, payments and API traffic.', 'security.php'],
-    ['Partnerships', 'Direct supply, reseller distribution and white-label launches.', 'business-partners.php'],
-    ['Careers', 'Join our remote-first team building cross-border digital commerce.', 'careers.php'],
+    ['How NESVRA works', 'From search to verified delivery in four clear steps.', './#how-it-works'],
+    ['Our eight services', 'eSIM, airtime, data, gift cards, gaming, software, travel and bills.', 'marketplace'],
+    ['Countries & coverage', 'Check exact availability across markets before buying or integrating.', 'country-guides'],
+    ['Trust & security', 'How we protect accounts, payments and API traffic.', 'security'],
+    ['Partnerships', 'Direct supply, reseller distribution and white-label launches.', 'business-partners'],
+    ['Careers', 'Join our remote-first team building cross-border digital commerce.', 'careers'],
 ];
 
 require __DIR__ . '/partials/head.php';
@@ -51,7 +51,7 @@ require __DIR__ . '/partials/head.php';
                 <!-- Atmospheric Visual Break -->
                 <div class="mt-14 overflow-hidden rounded-[28px] bg-[#F1F5F9]" data-aos="fade-up" data-aos-delay="80">
                     <img
-                        src="../assets/img/media/cta-wide.webp"
+                        src="assets/img/media/cta-wide.webp"
                         alt="NESVRA global digital commerce"
                         class="h-[280px] w-full object-cover object-center sm:h-[400px] lg:h-[460px]"
                     >

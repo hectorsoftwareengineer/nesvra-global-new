@@ -119,7 +119,7 @@ $initOffboarded = count(array_filter($nvCorpEmployees, static fn($e) => ($e['sta
                 <strong>Registered employees do not need a NESVRA login.</strong> Add them by department so HR and admins can send gift cards, airtime, data, and automated birthday rewards.
             </p>
         </div>
-        <a class="nv-cemp-helper__link" href="index.php?page=staff">Dashboard access &rarr;</a>
+        <a class="nv-cemp-helper__link" href="./?page=staff">Dashboard access &rarr;</a>
     </div>
 
     <section class="nv-tstats" aria-label="Employee summary metrics">
@@ -465,7 +465,7 @@ $initOffboarded = count(array_filter($nvCorpEmployees, static fn($e) => ($e['sta
             toast('Unable to prepare reward batch in browser storage.', 'bad');
             return;
         }
-        window.location.href = 'index.php?page=bulk&tab=manual&from=employees';
+        window.location.href = './?page=bulk&tab=manual&from=employees';
     }
 
     function nextEmpId() {

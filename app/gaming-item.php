@@ -153,9 +153,9 @@ require __DIR__ . '/partials/head.php';
             </div>
             <div class="relative z-10 mx-auto max-w-[1280px] px-6 sm:px-10 lg:px-16">
                 <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-white/75">
-                    <a href="index.php" class="transition hover:text-white">Home</a>
+                    <a href="./" class="transition hover:text-white">Home</a>
                     <i class="ri-arrow-right-s-line text-sm"></i>
-                    <a href="gaming.php" class="transition hover:text-white">Gaming</a>
+                    <a href="gaming" class="transition hover:text-white">Gaming</a>
                     <i class="ri-arrow-right-s-line text-sm"></i>
                     <span class="text-[#C8F03C]"><?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?></span>
                 </nav>
@@ -172,7 +172,7 @@ require __DIR__ . '/partials/head.php';
                             <?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?>
                         </h1>
                     </div>
-                    <a href="gaming.php" class="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/95 px-4 py-2 text-xs font-semibold text-[#1D1B2E] transition hover:bg-white">
+                    <a href="gaming" class="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/95 px-4 py-2 text-xs font-semibold text-[#1D1B2E] transition hover:bg-white">
                         <i class="ri-arrow-left-line"></i>
                         <span>All gaming</span>
                     </a>

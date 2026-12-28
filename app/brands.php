@@ -61,9 +61,9 @@ require __DIR__ . '/partials/head.php';
                 <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
                     <div class="text-left lg:col-span-7" data-aos="fade-up">
                         <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs font-semibold text-[#1D1B2E]/65">
-                            <a href="index.php" class="transition hover:text-[#1D1B2E]">Home</a>
+                            <a href="./" class="transition hover:text-[#1D1B2E]">Home</a>
                             <i class="ri-arrow-right-s-line text-sm"></i>
-                            <a href="gift-cards.php" class="transition hover:text-[#1D1B2E]">Gift cards</a>
+                            <a href="gift-cards" class="transition hover:text-[#1D1B2E]">Gift cards</a>
                             <i class="ri-arrow-right-s-line text-sm"></i>
                             <span class="text-[#E8553D]">Brands</span>
                         </nav>
@@ -89,7 +89,7 @@ require __DIR__ . '/partials/head.php';
                                     placeholder="Filter brands (Amazon, Netflix, Apple...)"
                                     class="w-full bg-transparent px-3 py-2.5 text-sm font-medium text-dark placeholder:text-slate-400 focus:outline-none sm:text-base"
                                 >
-                                <a href="gift-cards.php" class="shrink-0 rounded-full bg-[#1D1B2E] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#E8553D] sm:px-6 sm:text-sm">
+                                <a href="gift-cards" class="shrink-0 rounded-full bg-[#1D1B2E] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#E8553D] sm:px-6 sm:text-sm">
                                     All cards
                                 </a>
                             </div>
@@ -123,7 +123,7 @@ require __DIR__ . '/partials/head.php';
                     <p class="text-sm text-soft">
                         <strong data-gc-count class="font-bold text-dark"><?= count($brands) ?></strong> brands
                     </p>
-                    <a href="gift-cards.php" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D1B2E] transition hover:text-[#E8553D] sm:text-sm">
+                    <a href="gift-cards" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D1B2E] transition hover:text-[#E8553D] sm:text-sm">
                         <span>Browse all gift cards</span>
                         <i class="ri-arrow-right-line"></i>
                     </a>
@@ -138,7 +138,7 @@ require __DIR__ . '/partials/head.php';
                         $hay = strtolower($b['name'] . ' ' . $b['category'] . ' ' . $b['region']);
                         ?>
                         <a
-                            href="gift-cards.php?brand=<?= urlencode($b['slug']) ?>"
+                            href="gift-cards?brand=<?= urlencode($b['slug']) ?>"
                             data-gc-item
                             data-sub="all"
                             data-price="0"

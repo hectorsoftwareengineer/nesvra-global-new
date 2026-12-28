@@ -13,7 +13,7 @@
  *   $wbDefaultCur string  (defaults to 'USD')
  *   $wbFill       bool    (true = fill container width cleanly)
  *   $wbMode       string  ('compact' | 'hero', defaults to 'compact')
- *   $wbWalletHref string  (compact-mode right pill link, defaults to 'index.php?page=wallet')
+ *   $wbWalletHref string  (compact-mode right pill link, defaults to './?page=wallet')
  */
 require_once __DIR__ . '/wallets-data.php';
 
@@ -24,9 +24,9 @@ $wbRows = (isset($wbWallets) && is_array($wbWallets) && !empty($wbWallets))
     : nv_get_wallets();
 
 $wbLinksUse = array_merge([
-    'deposit'  => 'index.php?page=deposits',
-    'fund'     => 'index.php?page=exchange',
-    'activity' => 'index.php?page=activity',
+    'deposit'  => './?page=deposits',
+    'fund'     => './?page=exchange',
+    'activity' => './?page=activity',
 ], (isset($wbLinks) && is_array($wbLinks)) ? $wbLinks : []);
 
 $wbLabelsUse = array_merge([
@@ -37,7 +37,7 @@ $wbLabelsUse = array_merge([
 ], (isset($wbLabels) && is_array($wbLabels)) ? $wbLabels : []);
 
 $wbModeUse    = (isset($wbMode) && $wbMode === 'hero') ? 'hero' : 'compact';
-$wbWalletUrl  = (string) ($wbWalletHref ?? 'index.php?page=wallet');
+$wbWalletUrl  = (string) ($wbWalletHref ?? './?page=wallet');
 $wbDefCur     = strtoupper((string) ($wbDefaultCur ?? ($wbRows[0]['code'] ?? 'USD')));
 $wbIsFill     = !empty($wbFill);
 $wbActiveIdx  = 0;
@@ -512,7 +512,7 @@ $GLOBALS['__nv_wb_css_done'] = true;
         function updateLinks(code) {
             root.querySelectorAll('[data-wb-link]').forEach(function (a) {
                 if (!a.dataset.baseHref) a.dataset.baseHref = a.getAttribute('href');
-                if (a.dataset.baseHref && a.dataset.baseHref.indexOf('index.php?page=') === 0) {
+                if (a.dataset.baseHref && a.dataset.baseHref.indexOf('./?page=') === 0) {
                     a.setAttribute('href', setCurQuery(a.dataset.baseHref, code));
                 }
             });

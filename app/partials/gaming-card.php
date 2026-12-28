@@ -30,6 +30,11 @@ $delay = ((int) ($index ?? 0)) * 75;
         data-name="<?= $name ?>"
         data-price="<?= number_format($priceFrom, 2, '.', '') ?>"
         data-cat="gaming"
+        data-img="<?= $logo ?>"
+        data-c1="<?= $c1 ?>"
+        data-c2="<?= $c2 ?>"
+        data-sub="<?= $category . ' · ' . $region ?>"
+        data-label="Gaming"
         class="gm-card group relative flex w-full flex-col justify-between text-[#2b2218]"
         style="--accent: <?= $c1 ?>;"
     >

@@ -57,12 +57,11 @@ if (!$nvShopComparePlans) {
     ];
 }
 
-$nvShopOffers = [
-    ['code' => 'NESVRA10',  'badge' => '10% OFF', 'type' => 'pct',   'val' => 10, 'min' => 25, 'title' => '10% off gift cards & gaming',   'desc' => 'Applies to orders of $25.00 or more across Gift cards and Gaming.', 'ends' => 'Dec 31, 2026', 'status' => 'Active',        'terms' => 'Valid once per customer on orders of $25.00 USD or above. Cannot be combined with another promo code.'],
-    ['code' => 'ESIM5',     'badge' => '$5 OFF',  'type' => 'fixed', 'val' => 5,  'min' => 12, 'title' => 'Save $5 on any Travel eSIM',    'desc' => 'Instant $5.00 discount on any regional or global eSIM plan.',       'ends' => 'Jan 15, 2027', 'status' => 'Active',        'terms' => 'Valid on eSIM plans priced at $12.00 USD or more. Automatically deducted at checkout.'],
-    ['code' => 'WELCOME5',  'badge' => '$5 OFF',  'type' => 'fixed', 'val' => 5,  'min' => 15, 'title' => 'Member appreciation credit',    'desc' => 'Flat $5.00 off software licences or digital gift bundles.',         'ends' => 'Nov 30, 2026', 'status' => 'Expiring soon', 'terms' => 'Minimum cart subtotal of $15.00 USD required. Expires Nov 30, 2026 at 23:59 UTC.'],
-    ['code' => 'GAMING15',  'badge' => '15% OFF', 'type' => 'pct',   'val' => 15, 'min' => 40, 'title' => 'Weekend Gaming Wallet Boost',   'desc' => '15% off PlayStation, Steam, and Roblox top-ups over $40.',          'ends' => 'Dec 28, 2026', 'status' => 'Active',        'terms' => 'Applies to Gaming orders of $40.00 USD or more. Maximum discount $15.00 USD.'],
-];
+$nvShopOffers = [];
+if (is_file(dirname(__DIR__, 2) . '/data/promotions.php')) {
+    require_once dirname(__DIR__, 2) . '/data/promotions.php';
+    $nvShopOffers = nv_data_promotions();
+}
 
 $nvRewardsSeed = [
     'points'   => 1240,

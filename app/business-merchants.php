@@ -7,9 +7,9 @@ $biz = [
     'eyebrow'    => 'Merchants',
     'title'      => 'Add digital products to your store, app or website',
     'lead'       => 'One catalogue and one balance for gift cards, recharge, eSIM and more. Order from the portal, in bulk or through the REST API.',
-    'image'      => '../assets/img/media/phone-hand.webp',
-    'cta'        => ['Apply as a merchant', 'business-contact.php?topic=merchants'],
-    'secondary'  => ['View API docs', 'developers.php'],
+    'image'      => 'assets/img/media/phone-hand.webp',
+    'cta'        => ['Apply as a merchant', 'business-contact?topic=merchants'],
+    'secondary'  => ['View API docs', 'developers'],
     'benefits_title' => 'What you get as a merchant',
     'benefits' => [
         ['ri-price-tag-3-line',  'Wholesale pricing', 'Buy below retail and see your cost, retail price and margin per product.'],

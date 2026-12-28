@@ -16,7 +16,7 @@ $nvNotifications = [
         'group'    => 'Today',
         'unread'   => true,
         'cta'      => 'View order',
-        'href'     => 'index.php?page=orders',
+        'href'     => './?page=orders',
     ],
     [
         'id'       => 'NTF-9409',
@@ -29,7 +29,7 @@ $nvNotifications = [
         'group'    => 'Today',
         'unread'   => true,
         'cta'      => 'Review sign-in',
-        'href'     => 'index.php?page=security',
+        'href'     => './?page=security',
     ],
     [
         'id'       => 'NTF-9404',
@@ -42,7 +42,7 @@ $nvNotifications = [
         'group'    => 'Today',
         'unread'   => true,
         'cta'      => 'Open ticket',
-        'href'     => 'index.php?page=tickets',
+        'href'     => './?page=tickets',
     ],
     [
         'id'       => 'NTF-9398',
@@ -55,7 +55,7 @@ $nvNotifications = [
         'group'    => 'Yesterday',
         'unread'   => false,
         'cta'      => 'Browse eSIMs',
-        'href'     => 'index.php?page=esims',
+        'href'     => './?page=esims',
     ],
     [
         'id'       => 'NTF-9391',
@@ -68,7 +68,7 @@ $nvNotifications = [
         'group'    => 'Yesterday',
         'unread'   => false,
         'cta'      => 'View wallet',
-        'href'     => 'index.php?page=wallet',
+        'href'     => './?page=wallet',
     ],
     [
         'id'       => 'NTF-9382',
@@ -81,7 +81,7 @@ $nvNotifications = [
         'group'    => 'Earlier',
         'unread'   => false,
         'cta'      => 'Check status',
-        'href'     => 'index.php?page=verify',
+        'href'     => './?page=verify',
     ],
     [
         'id'       => 'NTF-9375',
@@ -94,7 +94,7 @@ $nvNotifications = [
         'group'    => 'Earlier',
         'unread'   => false,
         'cta'      => 'View receipts',
-        'href'     => 'index.php?page=receipts',
+        'href'     => './?page=receipts',
     ],
 ];
 

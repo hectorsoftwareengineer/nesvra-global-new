@@ -52,7 +52,7 @@ require __DIR__ . '/partials/head.php';
 
             <div class="relative z-10 mx-auto max-w-[960px] px-4 sm:px-8">
                 <div class="flex flex-wrap items-center justify-between gap-4">
-                    <a href="flights.php" class="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-4 py-2 text-xs font-semibold text-dark shadow-sm backdrop-blur-sm transition hover:bg-white">
+                    <a href="flights" class="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-4 py-2 text-xs font-semibold text-dark shadow-sm backdrop-blur-sm transition hover:bg-white">
                         <i class="ri-arrow-left-line text-sm"></i>
                         <span>Change search</span>
                     </a>
@@ -107,7 +107,7 @@ require __DIR__ . '/partials/head.php';
             <div data-fr-list class="space-y-4<?= $forceEmpty ? ' hidden' : '' ?>">
                 <?php foreach ($offers as $o): ?>
                     <?php
-                    $bookUrl = 'flight-booking.php?' . http_build_query([
+                    $bookUrl = 'flight-booking?' . http_build_query([
                         'from' => $from, 'to' => $to, 'airline' => $o['airline'], 'code' => $o['code'],
                         'dep' => $o['dep'], 'arr' => $o['arr'], 'dur' => $o['dur'], 'stops' => $o['stops'],
                         'price' => $o['price'], 'cabin' => $cabin, 'seats' => $seats, 'depart' => $depart,
@@ -207,7 +207,7 @@ require __DIR__ . '/partials/head.php';
                     <button type="button" data-fr-reset class="btn-primary px-6 py-2.5 text-sm<?= $forceEmpty ? ' hidden' : '' ?>">
                         <span>Show all flights</span>
                     </button>
-                    <a href="flights.php" class="btn-secondary bg-white px-6 py-2.5 text-sm">
+                    <a href="flights" class="btn-secondary bg-white px-6 py-2.5 text-sm">
                         <i class="ri-search-line text-sm"></i>
                         <span>Change search</span>
                     </a>
@@ -219,7 +219,7 @@ require __DIR__ . '/partials/head.php';
                         <div class="mt-3.5 flex flex-wrap items-center justify-center gap-2.5">
                             <?php foreach ($travelPopularFlights as $pf): ?>
                                 <a
-                                    href="flight-results.php?from=<?= urlencode($pf['from']) ?>&to=<?= urlencode($pf['to']) ?>&cabin=<?= urlencode($pf['cabin']) ?>&seats=<?= $seats ?>"
+                                    href="flight-results?from=<?= urlencode($pf['from']) ?>&to=<?= urlencode($pf['to']) ?>&cabin=<?= urlencode($pf['cabin']) ?>&seats=<?= $seats ?>"
                                     class="rounded-full bg-white px-4 py-2 text-xs font-semibold text-dark shadow-xs ring-1 ring-slate-200/80 transition hover:bg-brand-orange hover:text-white hover:ring-brand-orange"
                                 >
                                     <?= htmlspecialchars($pf['from'] . ' → ' . $pf['to'] . ' · ' . $pf['city'], ENT_QUOTES, 'UTF-8') ?>

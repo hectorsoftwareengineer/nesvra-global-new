@@ -243,7 +243,7 @@ html[data-theme="dark"] .nv-wa-attach { background: var(--nv-card-2); }
 <div class="nv-ops-sup" id="nv-ops-case-view">
     <div class="nv-chat-top">
         <div class="nv-chat-top__l">
-            <a href="index.php?page=inbox" class="nv-pbtn nv-pbtn--ghost" style="height:32px;padding:0 12px;font-size:12px">&larr; All cases</a>
+            <a href="./?page=inbox" class="nv-pbtn nv-pbtn--ghost" style="height:32px;padding:0 12px;font-size:12px">&larr; All cases</a>
             <b class="nv-mono" style="font-size:14px;color:var(--nv-ink)"><?= $inE($tId) ?></b>
             <span class="nv-pill <?= $inE($inPrioClass((string) $inActiveTicket['priority'])) ?>"><?= $inE($inActiveTicket['priority']) ?></span>
             <span class="nv-pill <?= $inE($inStClass((string) $inActiveTicket['status'])) ?>" id="nv-case-status-pill"><?= $inE($inActiveTicket['status']) ?></span>
@@ -410,7 +410,7 @@ html[data-theme="dark"] .nv-wa-attach { background: var(--nv-card-2); }
                 (isEsimOrGift ? '<button type="button" class="nv-pbtn nv-pbtn--ghost" id="nv-sb-resend">Resend eSIM QR / Receipt</button>' : '') +
                 '<button type="button" class="nv-pbtn nv-pbtn--ghost" id="nv-sb-retry"' + ((!data.canRetry || locked) ? ' disabled title="Run provider status check first"' : '') + '>Retry / Redeliver order</button>' +
                 '<button type="button" class="nv-pbtn nv-pbtn--ghost" id="nv-sb-refund"' + ((!data.canRetry || locked) ? ' disabled title="Run provider status check first"' : '') + '>Refund to customer wallet</button>' +
-                '<a class="nv-pbtn nv-pbtn--ghost" href="index.php?page=investigate&amp;q=' + encodeURIComponent(order.id) + '">Open 360 Investigation</a>' +
+                '<a class="nv-pbtn nv-pbtn--ghost" href="./?page=investigate&amp;q=' + encodeURIComponent(order.id) + '">Open 360 Investigation</a>' +
             '</div>';
 
         document.getElementById('nv-sb-check')?.addEventListener('click', async (e) => {
@@ -639,7 +639,7 @@ html[data-theme="dark"] .nv-wa-attach { background: var(--nv-card-2); }
                             <td data-label="Assignee"><?= $inE($tk['assignee']) ?></td>
                             <td data-label="Status"><span class="nv-pill <?= $inE($inStClass((string) $tk['status'])) ?>"><?= $inE($tk['status']) ?></span></td>
                             <td class="is-right" data-label="Action">
-                                <a href="index.php?page=inbox&amp;case=<?= urlencode($tId) ?>" class="nv-pbtn nv-pbtn--add" style="height:32px;padding:0 14px;font-size:12px;white-space:nowrap">Open case &rarr;</a>
+                                <a href="./?page=inbox&amp;case=<?= urlencode($tId) ?>" class="nv-pbtn nv-pbtn--add" style="height:32px;padding:0 14px;font-size:12px;white-space:nowrap">Open case &rarr;</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>

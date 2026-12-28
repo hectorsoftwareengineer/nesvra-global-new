@@ -7,54 +7,18 @@
  *   $promoBanners          array  Slides: tag, title, sub, off, code, cta, href, theme, art
  *   $promoBannerIntervalMs int    Auto-advance in ms (defaults to 5000; 0 disables auto-scroll)
  */
+$nvPromoCentral = [];
+if (is_file(dirname(__DIR__, 2) . '/data/promotions.php')) {
+    require_once dirname(__DIR__, 2) . '/data/promotions.php';
+    foreach (nv_data_banners() as $b) {
+        if (!empty($b['active']) && (($b['placement'] ?? 'Customer dashboard') === 'Customer dashboard')) {
+            $nvPromoCentral[] = $b;
+        }
+    }
+}
 $nvPromoSlides = (isset($promoBanners) && is_array($promoBanners) && !empty($promoBanners))
     ? array_values($promoBanners)
-    : [
-        [
-            'tag'   => 'Gift cards & gaming',
-            'title' => '10% off gift cards & gaming',
-            'sub'   => 'Orders of $25.00+ across Gift cards and Gaming.',
-            'off'   => '10% OFF',
-            'code'  => 'NESVRA10',
-            'cta'   => 'Apply to cart',
-            'href'  => 'index.php?page=cart',
-            'theme' => 'cream',
-            'art'   => 'gift',
-        ],
-        [
-            'tag'   => 'Travel eSIM',
-            'title' => 'Save $5 on any Travel eSIM',
-            'sub'   => 'Instant $5.00 off regional or global eSIM plans.',
-            'off'   => '$5 OFF',
-            'code'  => 'ESIM5',
-            'cta'   => 'Apply to cart',
-            'href'  => 'index.php?page=cart',
-            'theme' => 'blue',
-            'art'   => 'sim',
-        ],
-        [
-            'tag'   => 'Member credit',
-            'title' => 'Member appreciation credit',
-            'sub'   => 'Flat $5.00 off software licences or digital bundles.',
-            'off'   => '$5 OFF',
-            'code'  => 'WELCOME5',
-            'cta'   => 'Apply to cart',
-            'href'  => 'index.php?page=cart',
-            'theme' => 'mint',
-            'art'   => 'key',
-        ],
-        [
-            'tag'   => 'Gaming',
-            'title' => 'Weekend Gaming Wallet Boost',
-            'sub'   => '15% off PlayStation, Steam, and Roblox top-ups over $40.',
-            'off'   => '15% OFF',
-            'code'  => 'GAMING15',
-            'cta'   => 'Apply to cart',
-            'href'  => 'index.php?page=cart',
-            'theme' => 'purple',
-            'art'   => 'pad',
-        ],
-    ];
+    : $nvPromoCentral;
 
 $nvPromoInterval = isset($promoBannerIntervalMs) ? max(0, (int) $promoBannerIntervalMs) : 5000;
 $nvPromoEsc = static fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');

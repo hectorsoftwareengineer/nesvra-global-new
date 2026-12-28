@@ -19,7 +19,7 @@ foreach ($allEsimPlans as $pl) {
             'name' => $pl['destination'],
             'min_price' => $pl['price'],
             'count' => 1,
-            'flag' => '../assets/img/flags/' . strtolower($cc) . '.svg',
+            'flag' => 'assets/img/flags/' . strtolower($cc) . '.svg',
         ];
     } else {
         $esimCountries[$cc]['min_price'] = min($esimCountries[$cc]['min_price'], $pl['price']);
@@ -132,7 +132,7 @@ $scopeLabels = [
                     <div class="text-left lg:col-span-7">
                         <!-- Breadcrumb -->
                         <div class="flex items-center gap-2 text-xs font-semibold text-white/75">
-                            <a href="index.php" class="transition hover:text-white">Home</a>
+                            <a href="./" class="transition hover:text-white">Home</a>
                             <i class="ri-arrow-right-s-line text-sm"></i>
                             <span class="text-[#FFD23F]">Travel eSIM</span>
                         </div>
@@ -198,7 +198,7 @@ $scopeLabels = [
                                 <?php endforeach; ?>
 
                                 <a
-                                    href="esim-setup.php?tab=compatibility"
+                                    href="esim-setup?tab=compatibility"
                                     class="inline-flex items-center gap-1 rounded-full bg-[#FFD23F] px-3.5 py-1.5 text-xs font-bold text-[#0B1B3F] transition hover:brightness-105"
                                 >
                                     <i class="ri-smartphone-line text-xs"></i>
@@ -393,7 +393,7 @@ $scopeLabels = [
                 >
                     <?php foreach ($allEsimPlans as $index => $plan): ?>
                         <?php
-                        $plan['href'] = 'esim-plan.php?plan=' . urlencode($plan['slug']);
+                        $plan['href'] = 'esim-plan?plan=' . urlencode($plan['slug']);
                         $searchText = strtolower($plan['name'] . ' ' . $plan['destination'] . ' ' . $plan['scope'] . ' ' . $plan['target'] . ' ' . implode(' ', $plan['networks']));
                         $isVisibleInitially = ($initialScope === 'all' || $plan['scope'] === $initialScope)
                             && ($initialTarget === '' || strtoupper($plan['target']) === strtoupper($initialTarget));

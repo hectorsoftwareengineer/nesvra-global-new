@@ -21,67 +21,67 @@ $allSoftwareCards = [
         'slug' => 'streamwave-premium', 'brand' => 'Spotify', 'name' => 'Spotify Premium Membership',
         'sub' => 'memberships', 'category' => 'Streaming and memberships', 'region' => 'Global', 'available' => true,
         'price_from' => 12.00, 'discount' => 0, 'logo' => 'assets/images/brands/spotify.svg',
-        'colors' => ['#1DB954', '#128C3D'], 'href' => 'software-item.php?slug=streamwave-premium', 'pop' => 89,
+        'colors' => ['#1DB954', '#128C3D'], 'href' => 'software-item?slug=streamwave-premium', 'pop' => 89,
     ],
     [
         'slug' => 'secureshield-vpn', 'brand' => 'NordVPN', 'name' => 'NordVPN, 1 year',
         'sub' => 'software', 'category' => 'Software licences', 'region' => 'Global', 'available' => true,
         'price_from' => 31.20, 'discount' => 20, 'original_price' => 39.00, 'logo' => 'assets/images/brands/nordvpn.svg',
-        'colors' => ['#4687FF', '#1E40AF'], 'href' => 'software-item.php?slug=secureshield-vpn', 'pop' => 87,
+        'colors' => ['#4687FF', '#1E40AF'], 'href' => 'software-item?slug=secureshield-vpn', 'pop' => 87,
     ],
     [
         'slug' => 'docflow-office-suite', 'brand' => 'Notion', 'name' => 'Notion Plus, 1 year',
         'sub' => 'productivity', 'category' => 'Productivity tools', 'region' => 'Global', 'available' => true,
         'price_from' => 58.65, 'discount' => 15, 'original_price' => 69.00, 'logo' => 'assets/images/brands/notion.svg',
-        'colors' => ['#1F2937', '#0F172A'], 'href' => 'software-item.php?slug=docflow-office-suite', 'pop' => 82,
+        'colors' => ['#1F2937', '#0F172A'], 'href' => 'software-item?slug=docflow-office-suite', 'pop' => 82,
     ],
     [
         'slug' => 'canvasly-pro', 'brand' => 'Figma', 'name' => 'Figma Pro, 1 year',
         'sub' => 'design', 'category' => 'Design tools', 'region' => 'Global', 'available' => true,
         'price_from' => 107.10, 'discount' => 10, 'original_price' => 119.00, 'logo' => 'assets/images/brands/figma.svg',
-        'colors' => ['#A259FF', '#6D28D9'], 'href' => 'software-item.php?slug=canvasly-pro', 'pop' => 77,
+        'colors' => ['#A259FF', '#6D28D9'], 'href' => 'software-item?slug=canvasly-pro', 'pop' => 77,
     ],
     [
         'slug' => 'cloudkeep-storage', 'brand' => 'CloudKeep', 'name' => 'CloudKeep Storage 2 TB, 1 year',
         'sub' => 'cloud', 'category' => 'Cloud services', 'region' => 'Global', 'available' => true,
         'price_from' => 94.05, 'discount' => 5, 'original_price' => 99.00, 'logo' => '',
-        'colors' => ['#0284C7', '#4338CA'], 'href' => 'software-item.php?slug=cloudkeep-storage', 'pop' => 69,
+        'colors' => ['#0284C7', '#4338CA'], 'href' => 'software-item?slug=cloudkeep-storage', 'pop' => 69,
     ],
     [
         'slug' => 'guardwise-antivirus', 'brand' => 'GuardWise', 'name' => 'GuardWise Antivirus, 3 devices',
         'sub' => 'software', 'category' => 'Software licences', 'region' => 'Global', 'available' => true,
         'price_from' => 29.00, 'discount' => 0, 'logo' => '',
-        'colors' => ['#0F9D75', '#0B2A22'], 'href' => 'software-item.php?slug=guardwise-antivirus', 'pop' => 63,
+        'colors' => ['#0F9D75', '#0B2A22'], 'href' => 'software-item?slug=guardwise-antivirus', 'pop' => 63,
     ],
     [
         'slug' => 'learnloop-academy', 'brand' => 'LearnLoop', 'name' => 'LearnLoop Academy, 6 months',
         'sub' => 'education', 'category' => 'Education', 'region' => 'Global', 'available' => true,
         'price_from' => 59.00, 'discount' => 0, 'logo' => '',
-        'colors' => ['#D97706', '#6D28D9'], 'href' => 'software-item.php?slug=learnloop-academy', 'pop' => 57,
+        'colors' => ['#D97706', '#6D28D9'], 'href' => 'software-item?slug=learnloop-academy', 'pop' => 57,
     ],
     [
         'slug' => 'photocraft-studio', 'brand' => 'PhotoCraft', 'name' => 'PhotoCraft Studio Licence',
         'sub' => 'design', 'category' => 'Design tools', 'region' => 'Global', 'available' => true,
         'price_from' => 49.00, 'discount' => 0, 'logo' => '',
-        'colors' => ['#7C3AED', '#EA580C'], 'href' => 'software-item.php?slug=photocraft-studio', 'pop' => 46,
+        'colors' => ['#7C3AED', '#EA580C'], 'href' => 'software-item?slug=photocraft-studio', 'pop' => 46,
     ],
     [
         'slug' => 'codenest-ide-licence', 'brand' => 'CodeNest', 'name' => 'CodeNest IDE Licence',
         'sub' => 'software', 'category' => 'Software licences', 'region' => 'Global', 'available' => true,
         'price_from' => 89.00, 'discount' => 0, 'logo' => '',
-        'colors' => ['#0F172A', '#0F9D75'], 'href' => 'software-item.php?slug=codenest-ide-licence', 'pop' => 41,
+        'colors' => ['#0F172A', '#0F9D75'], 'href' => 'software-item?slug=codenest-ide-licence', 'pop' => 41,
     ],
     [
         'slug' => 'keyhub-activation-code', 'brand' => 'KeyHub', 'name' => 'KeyHub Activation Code',
         'sub' => 'activation-codes', 'category' => 'Activation codes', 'region' => 'Global', 'available' => true,
         'price_from' => 15.00, 'discount' => 0, 'logo' => '',
-        'colors' => ['#0D9488', '#0284C7'], 'href' => 'software-item.php?slug=keyhub-activation-code', 'pop' => 38,
+        'colors' => ['#0D9488', '#0284C7'], 'href' => 'software-item?slug=keyhub-activation-code', 'pop' => 38,
     ],
     [
         'slug' => 'fontory-type-pack', 'brand' => 'Fontory', 'name' => 'Fontory Type Pack',
         'sub' => 'downloads', 'category' => 'Downloads', 'region' => 'Global', 'available' => true,
         'price_from' => 19.00, 'discount' => 0, 'logo' => '',
-        'colors' => ['#1E293B', '#BE185D'], 'href' => 'software-item.php?slug=fontory-type-pack', 'pop' => 33,
+        'colors' => ['#1E293B', '#BE185D'], 'href' => 'software-item?slug=fontory-type-pack', 'pop' => 33,
     ],
 ];
 
@@ -142,7 +142,7 @@ require __DIR__ . '/partials/head.php';
                 <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
                     <div class="text-left lg:col-span-7" data-aos="fade-up">
                         <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs font-semibold text-[#0B2A22]/65">
-                            <a href="index.php" class="transition hover:text-[#0B2A22]">Home</a>
+                            <a href="./" class="transition hover:text-[#0B2A22]">Home</a>
                             <i class="ri-arrow-right-s-line text-sm"></i>
                             <span class="text-[#0F9D75]">Software</span>
                         </nav>

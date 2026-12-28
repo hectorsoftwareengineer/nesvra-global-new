@@ -175,7 +175,7 @@ if (!function_exists('nv_platform_telecom')) {
 
         $hydrate = static function (array $country) use ($brands, $appPrefix): array {
             $flagFile = (string) ($country['flag_file'] ?? (strtolower((string) $country['code']) . '.svg'));
-            $country['flag'] = nv_platform_asset_url('../assets/img/flags/' . $flagFile, $appPrefix);
+            $country['flag'] = nv_platform_asset_url('assets/img/flags/' . $flagFile, $appPrefix);
             $ops = [];
             foreach (($country['operators'] ?? []) as $op) {
                 $bid = (string) ($op['brand_id'] ?? '');

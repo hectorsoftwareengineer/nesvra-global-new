@@ -362,3 +362,10 @@ faq_jsonld($homeFaqs);
     <div class="flex wrap gap-12"><a class="btn btn-white btn-lg" href="<?= url('/register') ?>"><?= e(t('act.register')) ?></a><a class="btn btn-outline-white btn-lg" href="<?= url('/business/contact') ?>"><?= e(tt('home.final_biz', 'Talk to our business team')) ?></a></div>
   </div></div>
 </section>
+<?php
+$nvRootSitePopup = dirname(__DIR__, 3) . '/app/partials/site-popup.php';
+if (is_file($nvRootSitePopup)) {
+    $sitePopupAssetPrefix = 'app/';
+    require $nvRootSitePopup;
+}
+?>

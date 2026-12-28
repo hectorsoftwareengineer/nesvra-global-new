@@ -18,14 +18,14 @@ $ovTickets   = nv_ops_get_tickets();
 $ovRoleKey   = (string) ($ovProfile['role_key'] ?? 'supervisor');
 
 $ovQueues = [
-    ['label' => 'Pending fulfilment', 'count' => (int) ($ovCounts['pending'] ?? 0),        'href' => 'index.php?page=fulfilment&tab=pending',      'tone' => 'amber',   'icon' => '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>'],
-    ['label' => 'Unknown status',     'count' => (int) ($ovCounts['unknown'] ?? 0),        'href' => 'index.php?page=fulfilment&tab=unknown',      'tone' => 'rose',    'icon' => '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>'],
-    ['label' => 'Provider timeouts',  'count' => (int) ($ovCounts['timeouts'] ?? 0),       'href' => 'index.php?page=fulfilment&tab=timeout',      'tone' => 'rose',    'icon' => '<polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>'],
-    ['label' => 'Manual fulfilment',  'count' => (int) ($ovCounts['manual'] ?? 0),         'href' => 'index.php?page=fulfilment&tab=manual',       'tone' => 'violet',  'icon' => '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>'],
-    ['label' => 'Refund reviews',     'count' => (int) ($ovCounts['refunds'] ?? 0),        'href' => 'index.php?page=approvals&tab=refund',        'tone' => 'blue',    'icon' => '<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>'],
-    ['label' => 'Dual approvals',     'count' => (int) ($ovCounts['dual_approvals'] ?? 0), 'href' => 'index.php?page=approvals&tab=dual_approval', 'tone' => 'emerald', 'icon' => '<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'],
-    ['label' => 'Unassigned tickets', 'count' => (int) ($ovCounts['unassigned'] ?? 0),     'href' => 'index.php?page=inbox&tab=unassigned',        'tone' => 'amber',   'icon' => '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'],
-    ['label' => 'Rihana handovers',   'count' => (int) ($ovCounts['handovers'] ?? 0),      'href' => 'index.php?page=inbox&tab=handover',          'tone' => 'violet',  'icon' => '<rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16.01"/><line x1="16" y1="16" x2="16" y2="16.01"/>'],
+    ['label' => 'Pending fulfilment', 'count' => (int) ($ovCounts['pending'] ?? 0),        'href' => './?page=fulfilment&tab=pending',      'tone' => 'amber',   'icon' => '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>'],
+    ['label' => 'Unknown status',     'count' => (int) ($ovCounts['unknown'] ?? 0),        'href' => './?page=fulfilment&tab=unknown',      'tone' => 'rose',    'icon' => '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>'],
+    ['label' => 'Provider timeouts',  'count' => (int) ($ovCounts['timeouts'] ?? 0),       'href' => './?page=fulfilment&tab=timeout',      'tone' => 'rose',    'icon' => '<polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>'],
+    ['label' => 'Manual fulfilment',  'count' => (int) ($ovCounts['manual'] ?? 0),         'href' => './?page=fulfilment&tab=manual',       'tone' => 'violet',  'icon' => '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>'],
+    ['label' => 'Refund reviews',     'count' => (int) ($ovCounts['refunds'] ?? 0),        'href' => './?page=approvals&tab=refund',        'tone' => 'blue',    'icon' => '<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>'],
+    ['label' => 'Dual approvals',     'count' => (int) ($ovCounts['dual_approvals'] ?? 0), 'href' => './?page=approvals&tab=dual_approval', 'tone' => 'emerald', 'icon' => '<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'],
+    ['label' => 'Unassigned tickets', 'count' => (int) ($ovCounts['unassigned'] ?? 0),     'href' => './?page=inbox&tab=unassigned',        'tone' => 'amber',   'icon' => '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'],
+    ['label' => 'Rihana handovers',   'count' => (int) ($ovCounts['handovers'] ?? 0),      'href' => './?page=inbox&tab=handover',          'tone' => 'violet',  'icon' => '<rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16.01"/><line x1="16" y1="16" x2="16" y2="16.01"/>'],
 ];
 
 // Priority action rows (non-delivered orders needing operator attention)
@@ -219,7 +219,7 @@ html[data-theme="dark"] .nv-ops-witem { background: var(--nv-card-2); }
                     <h2>SLA &amp; incident watch</h2>
                     <small>Live supplier alerts and urgent handovers</small>
                 </div>
-                <a href="index.php?page=providers" class="nv-link-pill">Health board</a>
+                <a href="./?page=providers" class="nv-link-pill">Health board</a>
             </div>
             <div class="nv-ops-watchlist">
                 <?php foreach ($ovIncidents as $inc): ?>
@@ -251,7 +251,7 @@ html[data-theme="dark"] .nv-ops-witem { background: var(--nv-card-2); }
                 <h2>Priority action queue</h2>
                 <small>Orders currently awaiting status verification, manual vault delivery, or retry decision</small>
             </div>
-            <a href="index.php?page=fulfilment" class="nv-pbtn nv-pbtn--ghost" style="height:34px;padding:0 14px;font-size:12.5px">Open fulfilment queues</a>
+            <a href="./?page=fulfilment" class="nv-pbtn nv-pbtn--ghost" style="height:34px;padding:0 14px;font-size:12.5px">Open fulfilment queues</a>
         </div>
         <div class="nv-table-wrap">
             <table class="nv-table">
@@ -282,7 +282,7 @@ html[data-theme="dark"] .nv-ops-witem { background: var(--nv-card-2); }
                             <td class="is-right nv-mono" data-label="Amount"><b><?= $ovE(nv_ops_fmt((float) $t['amount_usd'])) ?></b></td>
                             <td data-label="Status"><span class="nv-pill <?= $ovE($ovStatusClass((string) $t['status'])) ?>"><?= $ovE($t['status']) ?></span></td>
                             <td class="is-right" data-label="Action">
-                                <a href="index.php?page=investigate&amp;q=<?= urlencode((string) $t['id']) ?>" class="nv-pbtn nv-pbtn--ghost" style="height:30px;padding:0 12px;font-size:12px">Inspect</a>
+                                <a href="./?page=investigate&amp;q=<?= urlencode((string) $t['id']) ?>" class="nv-pbtn nv-pbtn--ghost" style="height:30px;padding:0 12px;font-size:12px">Inspect</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>

@@ -37,7 +37,7 @@ $fallbackSvg = static fn(string $g): string => match ($g) {
             </div>
             <div class="nv-tablehead__right" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
                 <select id="nv-ro-wallet" class="nv-mkt-sort" style="height:38px" aria-label="Pay from wallet"></select>
-                <a href="index.php?page=marketplace" class="nv-link-pill"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Browse marketplace</a>
+                <a href="./?page=marketplace" class="nv-link-pill"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Browse marketplace</a>
             </div>
         </div>
 

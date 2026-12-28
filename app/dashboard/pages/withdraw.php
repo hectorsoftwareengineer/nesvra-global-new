@@ -327,7 +327,7 @@ $activeWdrTab = (($_GET['tab'] ?? '') === 'history') ? 'history' : 'withdraw';
                 <div class="nv-wdr-field">
                     <label class="nv-wdr-label" for="nv-wdr-dest">
                         <span>Destination account</span>
-                        <a href="index.php?page=payment-methods" style="font-weight:600;color:var(--nv-accent-text);font-size:12px">Manage</a>
+                        <a href="./?page=payment-methods" style="font-weight:600;color:var(--nv-accent-text);font-size:12px">Manage</a>
                     </label>
                     <select class="nv-wdr-select" id="nv-wdr-dest" name="destination">
                         <?php foreach ($nvDestinations as $d): ?>

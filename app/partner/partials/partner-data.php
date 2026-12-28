@@ -213,7 +213,7 @@ $nvPartProgrammes = [
         'summary' => 'Share tracked links and earn 2.5% to 8% commission on attributed orders with zero inventory risk.',
         'perks'   => ['Custom UTM link builder', '30-day attribution window', 'Automated monthly payouts'],
         'cta'     => 'Manage links',
-        'href'    => 'index.php?page=links',
+        'href'    => './?page=links',
     ],
     [
         'id'      => 'white_label',
@@ -222,7 +222,7 @@ $nvPartProgrammes = [
         'summary' => 'Launch a branded storefront (Coral Gifts) on your own domain powered by NESVRA fulfilment.',
         'perks'   => ['Custom domain & SSL', 'Live branding customizer', '7 approved product divisions'],
         'cta'     => $nvPartWlStatus === 'Approved' ? 'Open storefront' : 'Verify DNS domain',
-        'href'    => $nvPartWlStatus === 'Approved' ? 'index.php?page=tenant' : 'index.php?page=domain',
+        'href'    => $nvPartWlStatus === 'Approved' ? './?page=tenant' : './?page=domain',
     ],
     [
         'id'      => 'reseller',
@@ -245,7 +245,7 @@ $nvPartTimeline = [
         'meta'  => $nvPartWlStatus === 'Approved' ? 'Verified' : ($nvPartWlStatus === 'More info needed' ? 'Action needed' : 'Waiting for DNS record'),
         'state' => $nvPartWlStatus === 'Approved' ? 'done' : 'current',
         'desc'  => 'Add CNAME and TXT records for shop.coralmedia.com to issue HTTPS certificates.',
-        'href'  => 'index.php?page=domain',
+        'href'  => './?page=domain',
     ],
     [
         'step'  => 5,
@@ -400,12 +400,12 @@ $nvPartUsage = [
 
 // Partner Alerts & Notifications
 $nvPartNotifs = [
-    ['id' => 'PNF-101', 'cat' => 'commissions', 'tone' => 'emerald', 'href' => 'index.php?page=conversions', 'title' => 'New attributed conversion ORD-****841',           'msg' => 'Newsletter gift guide generated a ' . nv_part_fmt(4.00) . ' pending commission.',    'ref' => 'CNV-908', 'time' => '18 mins ago', 'unread' => true],
-    ['id' => 'PNF-102', 'cat' => 'white_label', 'tone' => 'amber',   'href' => 'index.php?page=domain',      'title' => 'Custom domain DNS check still pending',           'msg' => 'Add the CNAME and TXT records for shop.coralmedia.com to issue HTTPS certificates.', 'ref' => 'TNT-010372', 'time' => '2 hours ago', 'unread' => true],
-    ['id' => 'PNF-103', 'cat' => 'payouts',     'tone' => 'blue',    'href' => 'index.php?page=payouts',     'title' => 'Payout PAY-P301 queued for processing',           'msg' => nv_part_fmt(190.00) . ' is scheduled for settlement to Wise Business ****4821.',    'ref' => 'PAY-P301', 'time' => 'Yesterday',   'unread' => true],
-    ['id' => 'PNF-104', 'cat' => 'payouts',     'tone' => 'emerald', 'href' => 'index.php?page=payouts',     'title' => 'December payout PAY-P304 completed',              'msg' => nv_part_fmt(420.00) . ' was settled successfully. Receipt available.',              'ref' => 'PAY-P304', 'time' => 'Dec 01',      'unread' => false],
-    ['id' => 'PNF-105', 'cat' => 'commissions', 'tone' => 'orange',  'href' => 'index.php?page=commissions', 'title' => 'Commission CNV-902 reversed (customer refund)',   'msg' => 'Order ORD-****835 was refunded within the 14-day hold window.',                      'ref' => 'CNV-902', 'time' => 'Dec 24',      'unread' => false],
-    ['id' => 'PNF-106', 'cat' => 'white_label', 'tone' => 'blue',    'href' => 'index.php?page=branding',    'title' => 'White-label Branding studio updated',             'msg' => 'Live gift card and eSIM SVG previews are ready to test before launch.',              'ref' => 'BRN-01',  'time' => 'Dec 20',      'unread' => false],
+    ['id' => 'PNF-101', 'cat' => 'commissions', 'tone' => 'emerald', 'href' => './?page=conversions', 'title' => 'New attributed conversion ORD-****841',           'msg' => 'Newsletter gift guide generated a ' . nv_part_fmt(4.00) . ' pending commission.',    'ref' => 'CNV-908', 'time' => '18 mins ago', 'unread' => true],
+    ['id' => 'PNF-102', 'cat' => 'white_label', 'tone' => 'amber',   'href' => './?page=domain',      'title' => 'Custom domain DNS check still pending',           'msg' => 'Add the CNAME and TXT records for shop.coralmedia.com to issue HTTPS certificates.', 'ref' => 'TNT-010372', 'time' => '2 hours ago', 'unread' => true],
+    ['id' => 'PNF-103', 'cat' => 'payouts',     'tone' => 'blue',    'href' => './?page=payouts',     'title' => 'Payout PAY-P301 queued for processing',           'msg' => nv_part_fmt(190.00) . ' is scheduled for settlement to Wise Business ****4821.',    'ref' => 'PAY-P301', 'time' => 'Yesterday',   'unread' => true],
+    ['id' => 'PNF-104', 'cat' => 'payouts',     'tone' => 'emerald', 'href' => './?page=payouts',     'title' => 'December payout PAY-P304 completed',              'msg' => nv_part_fmt(420.00) . ' was settled successfully. Receipt available.',              'ref' => 'PAY-P304', 'time' => 'Dec 01',      'unread' => false],
+    ['id' => 'PNF-105', 'cat' => 'commissions', 'tone' => 'orange',  'href' => './?page=commissions', 'title' => 'Commission CNV-902 reversed (customer refund)',   'msg' => 'Order ORD-****835 was refunded within the 14-day hold window.',                      'ref' => 'CNV-902', 'time' => 'Dec 24',      'unread' => false],
+    ['id' => 'PNF-106', 'cat' => 'white_label', 'tone' => 'blue',    'href' => './?page=branding',    'title' => 'White-label Branding studio updated',             'msg' => 'Live gift card and eSIM SVG previews are ready to test before launch.',              'ref' => 'BRN-01',  'time' => 'Dec 20',      'unread' => false],
 ];
 
 // Shared Security & Support configs (for Phase 4)

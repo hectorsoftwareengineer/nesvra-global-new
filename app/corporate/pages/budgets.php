@@ -362,7 +362,7 @@ $seedAudit = $nvCorpBudgetAudit;
         </div>
 
         <div class="nv-cbud-ros-foot">
-            <a class="nv-btn-ghost" id="nv-cbud-ros-manage" href="index.php?page=employees" style="height:36px;padding:0 14px;font-size:12.5px;display:inline-flex;align-items:center;text-decoration:none">Open in Employees &rarr;</a>
+            <a class="nv-btn-ghost" id="nv-cbud-ros-manage" href="./?page=employees" style="height:36px;padding:0 14px;font-size:12.5px;display:inline-flex;align-items:center;text-decoration:none">Open in Employees &rarr;</a>
             <button type="button" class="nv-btn-ghost" data-cbud-close="roster" style="height:36px;padding:0 16px;font-size:12.5px">Close</button>
         </div>
     </div>

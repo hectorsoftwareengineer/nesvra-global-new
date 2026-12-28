@@ -80,6 +80,11 @@ while ($bx < 100) {
         data-name="<?= $name ?>"
         data-price="<?= number_format($priceFrom, 2, '.', '') ?>"
         data-cat="digital-products"
+        data-img="<?= $logo ?>"
+        data-c1="<?= $c1 ?>"
+        data-c2="<?= $c2 ?>"
+        data-sub="<?= $category . ' · ' . $region ?>"
+        data-label="Software"
         class="sw-ticket group relative flex w-full flex-col justify-between"
         style="--c1: <?= $c1 ?>; --c2: <?= $c2 ?>;"
     >

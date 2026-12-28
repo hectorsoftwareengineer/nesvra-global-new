@@ -198,7 +198,7 @@ $statusCls = static fn(string $st): string => match ($st) {
             </div>
 
             <div class="nv-tablehead__right">
-                <a href="index.php?page=marketplace&cat=software" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Buy licence</a>
+                <a href="./?page=marketplace&cat=software" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Buy licence</a>
             </div>
         </div>
 
@@ -288,7 +288,7 @@ $statusCls = static fn(string $st): string => match ($st) {
                             <td class="is-right">
                                 <div class="nv-sn-actions">
                                     <button type="button" class="nv-sn-act" data-sw-view="<?= $modalPayload ?>">View key</button>
-                                    <a href="index.php?page=redemption-help" class="nv-sn-act is-data">Guide</a>
+                                    <a href="./?page=redemption-help" class="nv-sn-act is-data">Guide</a>
                                     <button type="button" class="nv-link-pill" data-rcp-open="<?= $rcpPayload ?>" style="height:30px;padding:0 12px;font-size:12px">Receipt</button>
                                 </div>
                             </td>
@@ -358,7 +358,7 @@ $statusCls = static fn(string $st): string => match ($st) {
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                     <select id="nv-sw-wallet" class="nv-mkt-sort" style="height:36px;font-size:12px" aria-label="Pay from wallet"></select>
                     <button type="button" class="nv-pbtn nv-pbtn--add" id="nv-sw-rebuy" style="padding:0 14px;height:36px;font-size:12.5px">Renew key</button>
-                    <a href="index.php?page=redemption-help" class="nv-link-pill" id="nv-qm-add" style="padding:0 12px;height:36px">Guide</a>
+                    <a href="./?page=redemption-help" class="nv-link-pill" id="nv-qm-add" style="padding:0 12px;height:36px">Guide</a>
                 </div>
             </div>
         </div>

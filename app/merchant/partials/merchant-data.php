@@ -392,7 +392,7 @@ $nvMerchantNotifs = [
         'time'   => '25m ago',
         'unread' => true,
         'cta'    => 'View settlements',
-        'href'   => 'index.php?page=settlements',
+        'href'   => './?page=settlements',
     ],
     [
         'id'     => 'MNT-202',
@@ -403,7 +403,7 @@ $nvMerchantNotifs = [
         'time'   => '2h ago',
         'unread' => true,
         'cta'    => 'Manage keys',
-        'href'   => 'index.php?page=developers&tab=keys',
+        'href'   => './?page=developers&tab=keys',
     ],
     [
         'id'     => 'MNT-203',
@@ -414,7 +414,7 @@ $nvMerchantNotifs = [
         'time'   => 'Yesterday',
         'unread' => false,
         'cta'    => 'View orders',
-        'href'   => 'index.php?page=orders',
+        'href'   => './?page=orders',
     ],
     [
         'id'     => 'MNT-204',
@@ -425,7 +425,7 @@ $nvMerchantNotifs = [
         'time'   => 'Nov 22',
         'unread' => false,
         'cta'    => 'View payouts',
-        'href'   => 'index.php?page=payouts',
+        'href'   => './?page=payouts',
     ],
 ];
 

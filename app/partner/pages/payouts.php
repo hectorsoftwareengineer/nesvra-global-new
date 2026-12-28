@@ -555,7 +555,7 @@ html[data-theme="dark"] .nv-ppay-input-wrap {
                 </div>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                <a href="index.php?page=profile" class="nv-pbtn nv-pbtn--ghost" style="height:34px;padding:0 14px;font-size:12.5px">Update payout bank</a>
+                <a href="./?page=profile" class="nv-pbtn nv-pbtn--ghost" style="height:34px;padding:0 14px;font-size:12.5px">Update payout bank</a>
                 <button type="button" class="nv-pbtn nv-pbtn--ghost" onclick="window.nvPartnerBar && window.nvPartnerBar.openCurrencyModal && window.nvPartnerBar.openCurrencyModal()" style="height:34px;padding:0 14px;font-size:12.5px">Change currency</button>
             </div>
         </section>

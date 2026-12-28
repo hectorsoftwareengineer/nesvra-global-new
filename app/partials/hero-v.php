@@ -1,7 +1,7 @@
 <?php
 /**
  * Homepage hero, poster layout: sky, person, a big phone that breaks over a tilted white sheet.
- * Needs: assets/images/hero-woman.webp and ../assets/img/media/phone-hand.webp
+ * Needs: assets/images/hero-woman.webp and assets/img/media/phone-hand.webp
  * The phone screen is HTML, so its wording can be edited below.
  */
 $nxSteps = [
@@ -10,7 +10,7 @@ $nxSteps = [
     ['ri-bank-card-line', 'Pay', 'Card or wallet'],
     ['ri-send-plane-line', 'Deliver', 'To the number you chose'],
 ];
-$nxHand = '../assets/img/media/phone-hand.webp';
+$nxHand = 'assets/img/media/phone-hand.webp';
 ?>
 <style>
 .nx{--navy:#081f5c;--blue:#1d5cff;--s:452px;--hw:372px;--hx:calc(50% - 205px);position:relative;overflow:hidden;background:#fff;font-family:var(--font-body,"Figtree",sans-serif);color:var(--navy)}
@@ -142,16 +142,16 @@ $nxHand = '../assets/img/media/phone-hand.webp';
                     <p class="nx-sub">Top-ups and gift cards for the people you love.</p>
                     <p class="nx-muted">Airtime. Data. eSIMs. Gift cards.</p>
                     <nav class="nx-pill" aria-label="Popular services">
-                        <a href="airtime.php"><i class="ri-smartphone-line" aria-hidden="true"></i>Top up</a><b></b>
-                        <a href="esim.php"><i class="ri-sim-card-2-line" aria-hidden="true"></i>eSIM</a><b></b>
-                        <a href="gift-cards.php"><i class="ri-gift-line" aria-hidden="true"></i>Gift cards</a>
+                        <a href="airtime"><i class="ri-smartphone-line" aria-hidden="true"></i>Top up</a><b></b>
+                        <a href="esim"><i class="ri-sim-card-2-line" aria-hidden="true"></i>eSIM</a><b></b>
+                        <a href="gift-cards"><i class="ri-gift-line" aria-hidden="true"></i>Gift cards</a>
                     </nav>
                     <div><a class="nx-btn" href="#marketplace">Get started <i class="ri-arrow-down-line" aria-hidden="true"></i></a></div>
                 </div>
             </div>
             <div class="nx-foot">
                 <span><i class="ri-global-line" aria-hidden="true"></i>Airtime, data and gift cards, sent worldwide.</span>
-                <a href="security.php">How we protect you</a>
+                <a href="security">How we protect you</a>
             </div>
         </div>
     </div>

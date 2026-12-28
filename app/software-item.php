@@ -201,9 +201,9 @@ require __DIR__ . '/partials/head.php';
             </div>
             <div class="relative z-10 mx-auto max-w-[1280px] px-6 sm:px-10 lg:px-16">
                 <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[#0B2A22]/65">
-                    <a href="index.php" class="transition hover:text-[#0B2A22]">Home</a>
+                    <a href="./" class="transition hover:text-[#0B2A22]">Home</a>
                     <i class="ri-arrow-right-s-line text-sm"></i>
-                    <a href="software.php" class="transition hover:text-[#0B2A22]">Software</a>
+                    <a href="software" class="transition hover:text-[#0B2A22]">Software</a>
                     <i class="ri-arrow-right-s-line text-sm"></i>
                     <span class="text-[#0F9D75]"><?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?></span>
                 </nav>
@@ -220,7 +220,7 @@ require __DIR__ . '/partials/head.php';
                             <?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?>
                         </h1>
                     </div>
-                    <a href="software.php" class="inline-flex items-center gap-1.5 rounded-full border border-[#0B2A22]/15 bg-white/90 px-4 py-2 text-xs font-semibold text-[#0B2A22] transition hover:bg-white">
+                    <a href="software" class="inline-flex items-center gap-1.5 rounded-full border border-[#0B2A22]/15 bg-white/90 px-4 py-2 text-xs font-semibold text-[#0B2A22] transition hover:bg-white">
                         <i class="ri-arrow-left-line"></i>
                         <span>All software</span>
                     </a>

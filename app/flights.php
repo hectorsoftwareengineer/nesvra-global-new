@@ -109,9 +109,9 @@ require __DIR__ . '/partials/head.php';
                 <div class="relative z-10 mx-auto w-full max-w-[1320px] px-6 sm:px-10 lg:px-16">
                     <div class="max-w-xl" data-aos="fade-up">
                         <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs font-semibold text-white/80">
-                            <a href="index.php" class="transition hover:text-white">Home</a>
+                            <a href="./" class="transition hover:text-white">Home</a>
                             <i class="ri-arrow-right-s-line text-sm"></i>
-                            <a href="travel.php" class="transition hover:text-white">Travel</a>
+                            <a href="travel" class="transition hover:text-white">Travel</a>
                             <i class="ri-arrow-right-s-line text-sm"></i>
                             <span class="text-brand-orange">Flights</span>
                         </nav>
@@ -129,7 +129,7 @@ require __DIR__ . '/partials/head.php';
                                 <span>Explore routes</span>
                                 <i class="ri-arrow-right-s-line"></i>
                             </a>
-                            <a href="hotels.php" class="btn-secondary-light">
+                            <a href="hotels" class="btn-secondary-light">
                                 <span>Browse hotels</span>
                             </a>
                         </div>
@@ -300,7 +300,7 @@ require __DIR__ . '/partials/head.php';
                     <?php foreach ($popularDestinations as $dest): ?>
                         <?php
                         $slug = strtolower($dest['to']);
-                        $resultsUrl = 'flight-results.php?' . http_build_query([
+                        $resultsUrl = 'flight-results?' . http_build_query([
                             'from' => $dest['from'],
                             'to' => $dest['to'],
                             'cabin' => $dest['cabin'],
@@ -440,19 +440,19 @@ require __DIR__ . '/partials/head.php';
             </p>
 
             <div class="mt-6 grid grid-cols-2 gap-2.5 text-left">
-                <a href="flight-results.php?from=LHR&to=JFK&cabin=Economy&seats=1" class="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] px-3.5 py-2.5 transition hover:border-brand-orange hover:bg-[#FFF9F2]">
+                <a href="flight-results?from=LHR&to=JFK&cabin=Economy&seats=1" class="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] px-3.5 py-2.5 transition hover:border-brand-orange hover:bg-[#FFF9F2]">
                     <span class="block text-xs font-bold text-dark">LHR &rarr; JFK</span>
                     <span class="text-[11px] font-medium text-slate-500">New York &middot; $385</span>
                 </a>
-                <a href="flight-results.php?from=LHR&to=DXB&cabin=Economy&seats=1" class="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] px-3.5 py-2.5 transition hover:border-brand-orange hover:bg-[#FFF9F2]">
+                <a href="flight-results?from=LHR&to=DXB&cabin=Economy&seats=1" class="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] px-3.5 py-2.5 transition hover:border-brand-orange hover:bg-[#FFF9F2]">
                     <span class="block text-xs font-bold text-dark">LHR &rarr; DXB</span>
                     <span class="text-[11px] font-medium text-slate-500">Dubai &middot; $468</span>
                 </a>
-                <a href="flight-results.php?from=LOS&to=LHR&cabin=Economy&seats=1" class="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] px-3.5 py-2.5 transition hover:border-brand-orange hover:bg-[#FFF9F2]">
+                <a href="flight-results?from=LOS&to=LHR&cabin=Economy&seats=1" class="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] px-3.5 py-2.5 transition hover:border-brand-orange hover:bg-[#FFF9F2]">
                     <span class="block text-xs font-bold text-dark">LOS &rarr; LHR</span>
                     <span class="text-[11px] font-medium text-slate-500">London &middot; $690</span>
                 </a>
-                <a href="flight-results.php?from=JFK&to=CDG&cabin=Premium+economy&seats=1" class="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] px-3.5 py-2.5 transition hover:border-brand-orange hover:bg-[#FFF9F2]">
+                <a href="flight-results?from=JFK&to=CDG&cabin=Premium+economy&seats=1" class="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] px-3.5 py-2.5 transition hover:border-brand-orange hover:bg-[#FFF9F2]">
                     <span class="block text-xs font-bold text-dark">JFK &rarr; CDG</span>
                     <span class="text-[11px] font-medium text-slate-500">Paris &middot; $512</span>
                 </a>

@@ -218,10 +218,10 @@ html[data-theme="dark"] .nv-ops-inv-linkcard { background: var(--nv-card-2); }
             linkCard.className = 'nv-card';
             let html = '<h2 style="margin:0 0 6px;font-size:15px">Linked records</h2>';
             linkedCodes.forEach((c) => {
-                html += '<div class="nv-ops-inv-linkcard"><div><b class="nv-mono">' + esc(c.id) + '</b> &middot; ' + esc(c.brand) + ' (' + esc(c.masked) + ')</div><a href="index.php?page=codes&tab=codes" class="nv-pbtn nv-pbtn--ghost" style="height:28px;padding:0 10px;font-size:11.5px">Open code</a></div>';
+                html += '<div class="nv-ops-inv-linkcard"><div><b class="nv-mono">' + esc(c.id) + '</b> &middot; ' + esc(c.brand) + ' (' + esc(c.masked) + ')</div><a href="./?page=codes&tab=codes" class="nv-pbtn nv-pbtn--ghost" style="height:28px;padding:0 10px;font-size:11.5px">Open code</a></div>';
             });
             linkedTickets.forEach((k) => {
-                html += '<div class="nv-ops-inv-linkcard"><div><b class="nv-mono">' + esc(k.id) + '</b> &middot; ' + esc(k.subject) + '</div><a href="index.php?page=inbox&tab=handover" class="nv-pbtn nv-pbtn--ghost" style="height:28px;padding:0 10px;font-size:11.5px">Open ticket</a></div>';
+                html += '<div class="nv-ops-inv-linkcard"><div><b class="nv-mono">' + esc(k.id) + '</b> &middot; ' + esc(k.subject) + '</div><a href="./?page=inbox&tab=handover" class="nv-pbtn nv-pbtn--ghost" style="height:28px;padding:0 10px;font-size:11.5px">Open ticket</a></div>';
             });
             linkCard.innerHTML = html;
             left.appendChild(linkCard);

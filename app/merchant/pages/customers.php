@@ -164,8 +164,8 @@ $avatarPalette = ['#2B5BFF', '#FF8A00', '#061B52', '#0A8F5E', '#6D28D9', '#DC2A6
         </div>
 
         <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap">
-            <a href="index.php?page=orders" class="nv-btn-ghost" style="height:38px;padding:0 14px;display:inline-flex;align-items:center">View orders</a>
-            <a href="index.php?page=invoices&amp;tab=create" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Create invoice</a>
+            <a href="./?page=orders" class="nv-btn-ghost" style="height:38px;padding:0 14px;display:inline-flex;align-items:center">View orders</a>
+            <a href="./?page=invoices&amp;tab=create" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Create invoice</a>
         </div>
     </div>
 </div>

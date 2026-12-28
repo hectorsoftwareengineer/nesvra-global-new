@@ -56,7 +56,7 @@
 
             <p class="mt-3 max-w-2xl text-[13.5px] leading-relaxed text-[#4B5563]">
                 We use necessary cookies to remember your country, language, currency and cart. With your permission we also use analytics and marketing cookies. Read our
-                <a href="legal.php?doc=cookies" class="font-semibold text-[#111827] underline decoration-slate-300 underline-offset-2 transition hover:text-[#0B57D0]">Cookie Policy</a>
+                <a href="legal?doc=cookies" class="font-semibold text-[#111827] underline decoration-slate-300 underline-offset-2 transition hover:text-[#0B57D0]">Cookie Policy</a>
                 or change your choice at any time.
             </p>
 

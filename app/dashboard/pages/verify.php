@@ -80,7 +80,7 @@ declare(strict_types=1);
 </style>
 
 <div class="nv-ver-wrap">
-    <a href="index.php?page=account&tab=verification" class="nv-ver-back">
+    <a href="./?page=account&tab=verification" class="nv-ver-back">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
         Back to Account verification
     </a>
@@ -150,7 +150,7 @@ declare(strict_types=1);
             <p id="nv-ver-err" style="margin:10px 0 0;font-size:12.5px;font-weight:600;color:var(--nv-bad)" hidden></p>
 
             <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--nv-line)">
-                <a href="index.php?page=account&tab=verification" class="nv-pbtn nv-pbtn--ghost" style="height:40px;padding:0 16px">Cancel</a>
+                <a href="./?page=account&tab=verification" class="nv-pbtn nv-pbtn--ghost" style="height:40px;padding:0 16px">Cancel</a>
                 <button type="submit" class="nv-pbtn nv-pbtn--add" style="height:40px;padding:0 20px">Submit for review</button>
             </div>
         </form>
@@ -159,7 +159,7 @@ declare(strict_types=1);
             <span class="nv-pill is-info">Under review</span>
             <h3>Verification documents submitted</h3>
             <p id="nv-ver-done-desc">We are reviewing your ID document. Most checks complete within 2 hours.</p>
-            <a href="index.php?page=account&tab=verification" class="nv-pbtn nv-pbtn--add" style="height:40px;padding:0 20px">Return to Account</a>
+            <a href="./?page=account&tab=verification" class="nv-pbtn nv-pbtn--add" style="height:40px;padding:0 20px">Return to Account</a>
         </div>
     </section>
 </div>

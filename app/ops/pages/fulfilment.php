@@ -188,7 +188,7 @@ html[data-theme="dark"] .nv-ops-fm-panel { background: var(--nv-card-2); }
                 <h2 id="nv-ops-ful-heading">Fulfilment queue</h2>
                 <small>All writes include automatic X-Idempotency-Key protection against double retries or refunds</small>
             </div>
-            <a href="index.php?page=monitor" class="nv-pbtn nv-pbtn--ghost" style="height:32px;padding:0 13px;font-size:12px">Live monitor</a>
+            <a href="./?page=monitor" class="nv-pbtn nv-pbtn--ghost" style="height:32px;padding:0 13px;font-size:12px">Live monitor</a>
         </div>
 
         <div class="nv-ops-ful-bulk" id="nv-ops-ful-bulk" hidden>
@@ -607,7 +607,7 @@ html[data-theme="dark"] .nv-ops-fm-panel { background: var(--nv-card-2); }
             resBtn.type = 'button';
             resBtn.addEventListener('click', () => openResolveModal(item));
             const invLink = make('a', 'nv-pbtn nv-pbtn--ghost nv-ops-ful-btn', 'Inspect');
-            invLink.href = 'index.php?page=investigate&q=' + encodeURIComponent(item.id);
+            invLink.href = './?page=investigate&q=' + encodeURIComponent(item.id);
             acts.appendChild(resBtn);
             acts.appendChild(invLink);
             tdAct.appendChild(acts);

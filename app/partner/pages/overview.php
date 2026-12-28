@@ -709,7 +709,7 @@ html[data-theme="dark"] .nv-pov-prog__foot {
                 </div>
             </div>
             <div class="nv-pov-baltray">
-                <a href="index.php?page=payouts" class="nv-pbtn nv-pbtn--add">
+                <a href="./?page=payouts" class="nv-pbtn nv-pbtn--add">
                     Request payout
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <line x1="5" y1="12" x2="19" y2="12"/>
@@ -842,7 +842,7 @@ html[data-theme="dark"] .nv-pov-prog__foot {
             $pClass  = $povStatusClass($pStatus);
             $pTone   = $povProgTone($pId);
             ?>
-            <a href="index.php?page=application" class="nv-pov-prog">
+            <a href="./?page=application" class="nv-pov-prog">
                 <span class="nv-pov-tile <?= $povE($pTone) ?>" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><?= $povProgIcon($pId) ?></svg>
                 </span>
@@ -872,7 +872,7 @@ html[data-theme="dark"] .nv-pov-prog__foot {
                     <h2>Top performing links</h2>
                     <small>Ranked by attributed commission earned</small>
                 </div>
-                <a href="index.php?page=links" class="nv-link-pill">
+                <a href="./?page=links" class="nv-link-pill">
                     Manage links
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <polyline points="9 18 15 12 9 6"/>
@@ -940,7 +940,7 @@ html[data-theme="dark"] .nv-pov-prog__foot {
                     </div>
                     <small>Masked order references with zero customer PII</small>
                 </div>
-                <a href="index.php?page=conversions" class="nv-link-pill">
+                <a href="./?page=conversions" class="nv-link-pill">
                     View all
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <polyline points="9 18 15 12 9 6"/>

@@ -190,7 +190,7 @@ $priorities = ['Low', 'Normal', 'High', 'Urgent'];
                     <h2 style="margin:0;font-size:18px;font-weight:600;color:var(--nv-ink)">Open a support ticket</h2>
                     <p style="margin:4px 0 0;font-size:13px;color:var(--nv-muted)">Tell us what happened and link an order or transaction if applicable.</p>
                 </div>
-                <a href="index.php?page=tickets" class="nv-pbtn nv-pbtn--ghost" style="height:36px;padding:0 14px;font-size:12.5px;flex:none">My tickets</a>
+                <a href="./?page=tickets" class="nv-pbtn nv-pbtn--ghost" style="height:36px;padding:0 14px;font-size:12.5px;flex:none">My tickets</a>
             </div>
 
             <form class="nv-nt-form" id="nv-nt-form" novalidate>
@@ -260,7 +260,7 @@ $priorities = ['Low', 'Normal', 'High', 'Urgent'];
                 </div>
 
                 <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;padding-top:6px">
-                    <a href="index.php?page=tickets" class="nv-pbtn nv-pbtn--ghost" style="height:44px;padding:0 18px">Cancel</a>
+                    <a href="./?page=tickets" class="nv-pbtn nv-pbtn--ghost" style="height:44px;padding:0 18px">Cancel</a>
                     <button type="submit" class="nv-pbtn nv-pbtn--add" id="nv-nt-submit" style="height:44px;padding:0 22px">Submit ticket</button>
                 </div>
             </form>
@@ -292,8 +292,8 @@ $priorities = ['Low', 'Normal', 'High', 'Urgent'];
             </div>
 
             <div class="nv-nt-sla__links">
-                <a href="index.php?page=help-centre" class="nv-nt-sla__link">Help Centre</a>
-                <a href="index.php?page=tickets" class="nv-nt-sla__link">My tickets</a>
+                <a href="./?page=help-centre" class="nv-nt-sla__link">Help Centre</a>
+                <a href="./?page=tickets" class="nv-nt-sla__link">My tickets</a>
             </div>
         </aside>
 
@@ -464,7 +464,7 @@ $priorities = ['Low', 'Normal', 'High', 'Urgent'];
 
             showToast(`Ticket ${newTicket.id} created! Redirecting to My tickets...`);
             setTimeout(() => {
-                window.location.href = 'index.php?page=tickets';
+                window.location.href = './?page=tickets';
             }, 700);
         } catch (err) {
             submitBtn.disabled = false;

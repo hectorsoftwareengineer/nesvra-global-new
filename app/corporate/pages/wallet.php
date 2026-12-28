@@ -130,9 +130,9 @@ html[data-theme="dark"] .nv-cwlt-curtag { background: rgba(96, 165, 250, 0.18); 
                 $wbFill       = true;
                 $wbDefaultCur = 'USD';
                 $wbLinks      = [
-                    'deposit'  => 'index.php?page=wallet&tab=fund',
-                    'fund'     => 'index.php?page=wallet&tab=methods',
-                    'activity' => 'index.php?page=wallet&tab=transactions',
+                    'deposit'  => './?page=wallet&tab=fund',
+                    'fund'     => './?page=wallet&tab=methods',
+                    'activity' => './?page=wallet&tab=transactions',
                 ];
                 $wbLabels     = [
                     'deposit'        => 'Fund wallet',

@@ -137,7 +137,7 @@ require __DIR__ . '/partials/head.php';
                         <span class="text-[13.5px] leading-[1.5] text-[#4B5563]">We're here to help.</span>
                     </div>
                     <a
-                        href="contact.php"
+                        href="contact"
                         class="akfaq-cta inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-white px-4 py-2.5 text-[13px] font-semibold leading-none text-dark transition hover:bg-dark hover:text-white"
                     >
                         <span>Contact Support</span>

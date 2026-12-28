@@ -61,9 +61,9 @@ require __DIR__ . '/partials/head.php';
         >
             <div class="relative z-10 mx-auto max-w-[1280px] px-6 sm:px-10 lg:px-16">
                 <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[#1D1B2E]/65">
-                    <a href="index.php" class="transition hover:text-[#1D1B2E]">Home</a>
+                    <a href="./" class="transition hover:text-[#1D1B2E]">Home</a>
                     <i class="ri-arrow-right-s-line text-sm"></i>
-                    <a href="gift-cards.php" class="transition hover:text-[#1D1B2E]">Gift cards</a>
+                    <a href="gift-cards" class="transition hover:text-[#1D1B2E]">Gift cards</a>
                     <i class="ri-arrow-right-s-line text-sm"></i>
                     <span class="text-[#E8553D]"><?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?></span>
                 </nav>
@@ -80,7 +80,7 @@ require __DIR__ . '/partials/head.php';
                             <?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?>
                         </h1>
                     </div>
-                    <a href="gift-cards.php" class="inline-flex items-center gap-1.5 rounded-full border border-[#1D1B2E]/15 bg-white/90 px-4 py-2 text-xs font-semibold text-[#1D1B2E] transition hover:bg-white">
+                    <a href="gift-cards" class="inline-flex items-center gap-1.5 rounded-full border border-[#1D1B2E]/15 bg-white/90 px-4 py-2 text-xs font-semibold text-[#1D1B2E] transition hover:bg-white">
                         <i class="ri-arrow-left-line"></i>
                         <span>All gift cards</span>
                     </a>

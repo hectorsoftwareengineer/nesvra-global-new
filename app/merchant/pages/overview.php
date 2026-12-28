@@ -16,7 +16,7 @@ $kpiCards = [
         'value' => nv_fmt_local((float) $m['gross_sales_30d']),
         'sub'   => '+6.4% vs October',
         'spark' => '2,20 14,17 26,15 38,12 50,9 62,7 72,4',
-        'href'  => 'index.php?page=analytics',
+        'href'  => './?page=analytics',
         'svg'   => '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
     ],
     [
@@ -24,7 +24,7 @@ $kpiCards = [
         'value' => number_format((int) $m['orders_30d']),
         'sub'   => nv_fmt_local((float) $m['margin_30d']) . ' net margin (7.1%)',
         'spark' => '2,18 14,16 26,14 38,13 50,10 62,8 72,5',
-        'href'  => 'index.php?page=orders',
+        'href'  => './?page=orders',
         'svg'   => '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>',
     ],
     [
@@ -32,7 +32,7 @@ $kpiCards = [
         'value' => number_format((float) $m['fulfilment_pct'], 1) . '%',
         'sub'   => (int) $m['pending_orders'] . ' pending · 0 unknown',
         'spark' => '2,10 14,11 26,9 38,8 50,9 62,7 72,6',
-        'href'  => 'index.php?page=orders&status=pending',
+        'href'  => './?page=orders&status=pending',
         'svg'   => '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
     ],
 ];
@@ -107,7 +107,7 @@ $statusCls = static fn(string $st): string => match ($st) {
         $wbDefaultCur = $nvMerchantDefaultWallet;
         $wbMode       = 'compact';
         $wbFill       = true;
-        $wbWalletHref = 'index.php?page=balances';
+        $wbWalletHref = './?page=balances';
         require dirname(__DIR__, 2) . '/dashboard/partials/wallet-balance.php';
         ?>
 
@@ -142,7 +142,7 @@ $statusCls = static fn(string $st): string => match ($st) {
         <div class="nv-qa-scroller">
             <div class="nv-qa-row">
                 <?php foreach ($quickActions as [$slug, $label, $sub, $tone, $svg]): ?>
-                    <a href="index.php?page=<?= urlencode($slug) ?>" class="nv-qa <?= htmlspecialchars($tone, ENT_QUOTES, 'UTF-8') ?>">
+                    <a href="./?page=<?= urlencode($slug) ?>" class="nv-qa <?= htmlspecialchars($tone, ENT_QUOTES, 'UTF-8') ?>">
                         <span class="nv-qa__ico" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><?= $svg ?></svg>
                         </span>
@@ -212,7 +212,7 @@ $statusCls = static fn(string $st): string => match ($st) {
                         <small><?= htmlspecialchars($m['reg_no'], ENT_QUOTES, 'UTF-8') ?> &middot; Production active</small>
                     </div>
                 </div>
-                <a href="index.php?page=business&amp;tab=kyb" class="nv-link-pill" style="width:100%;justify-content:center;height:38px">
+                <a href="./?page=business&amp;tab=kyb" class="nv-link-pill" style="width:100%;justify-content:center;height:38px">
                     View KYB &amp; documents
                 </a>
             </section>
@@ -229,21 +229,21 @@ $statusCls = static fn(string $st): string => match ($st) {
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
                         </span>
                         <span class="nv-attn__text"><?= (int) $m['api_apps'] ?> active API apps</span>
-                        <a href="index.php?page=developers" class="nv-attn__go">Open</a>
+                        <a href="./?page=developers" class="nv-attn__go">Open</a>
                     </li>
                     <li>
                         <span class="nv-attn__ico" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
                         </span>
                         <span class="nv-attn__text">Webhooks <?= number_format((float) $m['webhook_rate'], 1) ?>% delivered</span>
-                        <a href="index.php?page=webhooks" class="nv-attn__go">Logs</a>
+                        <a href="./?page=webhooks" class="nv-attn__go">Logs</a>
                     </li>
                     <li>
                         <span class="nv-attn__ico" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
                         </span>
                         <span class="nv-attn__text">Key rotation in <?= (int) $m['key_rotate_days'] ?> days</span>
-                        <a href="index.php?page=developers&amp;tab=keys" class="nv-attn__go">Rotate</a>
+                        <a href="./?page=developers&amp;tab=keys" class="nv-attn__go">Rotate</a>
                     </li>
                 </ul>
             </section>
@@ -257,7 +257,7 @@ $statusCls = static fn(string $st): string => match ($st) {
                     <b>Next settlement: <?= nv_fmt_local((float) $m['next_settle_usd']) ?></b>
                     <small>Cleared &amp; scheduled for payout tomorrow.</small>
                 </div>
-                <a href="index.php?page=settlements" class="nv-drum__go" aria-label="View settlements">
+                <a href="./?page=settlements" class="nv-drum__go" aria-label="View settlements">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                 </a>
             </section>
@@ -271,7 +271,7 @@ $statusCls = static fn(string $st): string => match ($st) {
                 <h2 style="margin:0;font-size:16.5px;font-weight:600;letter-spacing:-0.02em;color:var(--nv-ink)">Recent orders</h2>
                 <small style="font-size:12.5px;color:var(--nv-muted)">Latest fulfilment across Portal, API, and Bulk uploads</small>
             </div>
-            <a href="index.php?page=orders" class="nv-link-pill">
+            <a href="./?page=orders" class="nv-link-pill">
                 All orders
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
             </a>

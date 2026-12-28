@@ -23,15 +23,15 @@ require __DIR__ . '/partials/head.php';
     <main id="app">
         <!-- Full-Bleed 70% Height Hero (bg-black/50, zero shadow, zero border) -->
         <section class="relative flex h-[56vh] min-h-[440px] max-h-[540px] w-full items-center overflow-hidden font-body text-white">
-            <img src="../assets/img/media/cta-wide.webp" alt="" class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center">
+            <img src="assets/img/media/cta-wide.webp" alt="" class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center">
             <div class="pointer-events-none absolute inset-0 bg-black/50" aria-hidden="true"></div>
 
             <div class="relative z-10 mx-auto w-full max-w-[1200px] px-6 pb-10 pt-28 sm:px-10 lg:px-16">
                 <div class="max-w-3xl" data-aos="fade-up">
                     <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs font-semibold text-white/80">
-                        <a href="index.php" class="transition hover:text-white">Home</a>
+                        <a href="./" class="transition hover:text-white">Home</a>
                         <i class="ri-arrow-right-s-line text-sm"></i>
-                        <a href="business.php" class="transition hover:text-white">Business</a>
+                        <a href="business" class="transition hover:text-white">Business</a>
                         <i class="ri-arrow-right-s-line text-sm"></i>
                         <span class="text-brand-orange">Contact</span>
                     </nav>

@@ -58,7 +58,7 @@ $unreadCnt = count(array_filter($nvCorpNotifs, static fn($n) => !empty($n['unrea
         <p class="nv-muted" id="nv-cnot-mmsg" style="margin:0 0 16px;font-size:13.5px"></p>
         <div style="display:flex;justify-content:flex-end;gap:8px">
             <button type="button" class="nv-btn-ghost" data-cnot-close style="height:38px;padding:0 14px">Close</button>
-            <a id="nv-cnot-mcta" href="index.php?page=overview" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Open section</a>
+            <a id="nv-cnot-mcta" href="./?page=overview" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Open section</a>
         </div>
     </div>
 </div>

@@ -120,8 +120,8 @@ html[data-theme="dark"] .nv-ops-inc-f input, html[data-theme="dark"] .nv-ops-inc
                     <div><span>Circuit</span><strong><?= $pvE($p['circuit']) ?></strong></div>
                 </div>
                 <div class="nv-ops-pcard__foot">
-                    <a href="index.php?page=routing&amp;tab=logs" class="nv-pbtn nv-pbtn--ghost" style="height:30px;padding:0 11px;font-size:12px">View logs</a>
-                    <a href="index.php?page=routing&amp;tab=routing" class="nv-pbtn nv-pbtn--ghost" style="height:30px;padding:0 11px;font-size:12px">Adjust routing</a>
+                    <a href="./?page=routing&amp;tab=logs" class="nv-pbtn nv-pbtn--ghost" style="height:30px;padding:0 11px;font-size:12px">View logs</a>
+                    <a href="./?page=routing&amp;tab=routing" class="nv-pbtn nv-pbtn--ghost" style="height:30px;padding:0 11px;font-size:12px">Adjust routing</a>
                 </div>
             </article>
         <?php endforeach; ?>

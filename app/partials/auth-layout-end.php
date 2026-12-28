@@ -4,13 +4,13 @@
             <!-- Subtle Bottom Links -->
             <footer class="relative z-10 px-6 pb-5 pt-2 text-center text-[11.5px] text-[#94A3B8]">
                 <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
-                    <a href="index.php" class="font-medium transition hover:text-[#334155]">NESVRA Home</a>
+                    <a href="./" class="font-medium transition hover:text-[#334155]">NESVRA Home</a>
                     <span aria-hidden="true">&middot;</span>
-                    <a href="help.php" class="font-medium transition hover:text-[#334155]">Help</a>
+                    <a href="help" class="font-medium transition hover:text-[#334155]">Help</a>
                     <span aria-hidden="true">&middot;</span>
-                    <a href="legal.php?doc=terms" class="font-medium underline decoration-slate-300 underline-offset-2 transition hover:text-[#334155]">Terms</a>
+                    <a href="legal?doc=terms" class="font-medium underline decoration-slate-300 underline-offset-2 transition hover:text-[#334155]">Terms</a>
                     <span aria-hidden="true">&middot;</span>
-                    <a href="legal.php?doc=privacy" class="font-medium underline decoration-slate-300 underline-offset-2 transition hover:text-[#334155]">Privacy</a>
+                    <a href="legal?doc=privacy" class="font-medium underline decoration-slate-300 underline-offset-2 transition hover:text-[#334155]">Privacy</a>
                 </div>
             </footer>
         </div>
@@ -21,7 +21,7 @@
         <?php
         $authSlides = [
             [
-                'img'    => '../assets/img/media/cta-wide.webp',
+                'img'    => 'assets/img/media/cta-wide.webp',
                 'pos'    => 'object-[68%_center]',
                 'quote'  => 'I installed my travel eSIM in two minutes before takeoff and had 5G working the moment we landed, plus all my gift cards and receipts live in one place.',
                 'author' => 'Amara Mensah',
@@ -35,7 +35,7 @@
                 'role'   => 'Software Engineer · Toronto, Canada',
             ],
             [
-                'img'    => '../assets/img/media/happy-customer.webp',
+                'img'    => 'assets/img/media/happy-customer.webp',
                 'pos'    => 'object-center',
                 'quote'  => 'Our store added digital gift cards and airtime through NESVRA without holding extra inventory. Settlements and customer receipts are effortless.',
                 'author' => 'Zainab Bello',
@@ -111,7 +111,7 @@
                     ></span>
 
                     <a
-                        href="index.php"
+                        href="./"
                         aria-label="Back to home page"
                         title="Back to NESVRA"
                         class="flex h-11 w-11 items-center justify-center rounded-full bg-[#F1F5F9] text-[#334155] transition hover:bg-[#E2E8F0] hover:text-[#0F172A]"

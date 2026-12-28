@@ -233,7 +233,7 @@ $activeTab = $tabParam === 'add' ? 'add' : 'list';
                         <div class="nv-sn-field">
                             <label>Nationality</label>
                             <button type="button" class="nv-cm-trigger" id="nv-pxf-ccbtn" aria-label="Choose nationality">
-                                <img src="../../assets/img/flags/ng.svg" alt="" class="nv-cm-flag" id="nv-pxf-flag">
+                                <img src="../assets/img/flags/ng.svg" alt="" class="nv-cm-flag" id="nv-pxf-flag">
                                 <span class="nv-cm-trigger__name" id="nv-pxf-cname">Nigeria</span>
                                 <span class="nv-cm-trigger__dial" id="nv-pxf-ccode">NG</span>
                             </button>
@@ -328,7 +328,7 @@ $activeTab = $tabParam === 'add' ? 'add' : 'list';
         const map = window.nvCountriesMap || {};
         const entry = map[String(cc || '').toUpperCase()];
         if (entry && entry.flag) return entry.flag;
-        return '../../assets/img/flags/' + low + '.svg';
+        return '../assets/img/flags/' + low + '.svg';
     }
 
     function expiryMeta(iso) {
@@ -427,7 +427,7 @@ $activeTab = $tabParam === 'add' ? 'add' : 'list';
                 </td>
                 <td class="is-right">
                     <div class="nv-sn-actions">
-                        <a href="index.php?page=flights" class="nv-sn-act">Book flight</a>
+                        <a href="./?page=flights" class="nv-sn-act">Book flight</a>
                         <button type="button" class="nv-sn-del" aria-label="Remove ${esc(fullName)}">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
                         </button>

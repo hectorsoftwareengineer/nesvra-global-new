@@ -17,7 +17,7 @@ require __DIR__ . '/partials/auth-layout.php';
 
 <!-- Primary Email & Password Form First (Fits 100% Above the Fold, Matches Reference) -->
 <form
-    onsubmit="event.preventDefault(); window.location.href = 'verify.php?mode=2fa';"
+    onsubmit="event.preventDefault(); window.location.href = 'verify?mode=2fa';"
     class="space-y-3.5"
 >
     <div>
@@ -38,7 +38,7 @@ require __DIR__ . '/partials/auth-layout.php';
     <div>
         <div class="flex items-center justify-between gap-2">
             <label for="lg-pw" class="block text-xs font-semibold text-[#334155]">Password</label>
-            <a href="forgot-password.php" class="text-xs font-medium text-[#0B57D0] transition hover:text-brand-orange">Forgot password?</a>
+            <a href="forgot-password" class="text-xs font-medium text-[#0B57D0] transition hover:text-brand-orange">Forgot password?</a>
         </div>
         <div class="relative mt-1.5">
             <input
@@ -124,8 +124,49 @@ require __DIR__ . '/partials/auth-layout.php';
 
 <p class="mt-5 text-center text-[13px] text-[#64748B]">
     New to NESVRA?
-    <a href="register.php" class="font-semibold text-[#111827] underline decoration-slate-300 underline-offset-4 transition hover:text-[#0B57D0]">Create account</a>
+    <a href="register" class="font-semibold text-[#111827] underline decoration-slate-300 underline-offset-4 transition hover:text-[#0B57D0]">Create account</a>
 </p>
+
+<!-- Demo Login: Quick Access to All 8 Workspaces -->
+<?php
+$demoWorkspaces = [
+    ['Customer',   'dashboard/', 'ri-user-smile-line',       'Wallet, eSIMs & orders',   'ada.okafor@nesvra.example'],
+    ['Agent',      'agent/',     'ri-user-star-line',        'Float & commissions',      'kemi.stores@nesvra.example'],
+    ['Merchant',   'merchant/',  'ri-store-2-line',          'Storefront & settlements', 'payhub@nesvra.example'],
+    ['Corporate',  'corporate/', 'ri-building-2-line',       'Budgets & approvals',      'procurement@acme.example'],
+    ['Developer',  'developer/', 'ri-code-s-slash-line',     'API keys & webhooks',      'dev@kikit.example'],
+    ['Partner',    'partner/',   'ri-shake-hands-line',      'Programmes & white-label', 'partner@horizon.example'],
+    ['Admin',      'admin/',     'ri-shield-star-line',      'Platform & modules',       'admin@nesvra.example'],
+    ['Operations', 'ops/',       'ri-customer-service-2-line','Fulfilment & support',    'ops@nesvra.example'],
+];
+?>
+<div class="mt-6 rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-3.5">
+    <div class="flex items-center justify-between gap-2">
+        <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#64748B]">Demo login</span>
+        <span class="rounded-full bg-[#EEF4FF] px-2 py-0.5 text-[10px] font-semibold text-[#0B57D0]">8 workspaces</span>
+    </div>
+    <p class="mt-1 text-[11.5px] text-[#475569]">Jump straight into any redesigned dashboard without a password:</p>
+
+    <div class="mt-2.5 grid grid-cols-2 gap-2">
+        <?php foreach ($demoWorkspaces as [$wsLabel, $wsHref, $wsIcon, $wsSub, $wsEmail]): ?>
+            <a
+                href="<?= htmlspecialchars($wsHref, ENT_QUOTES, 'UTF-8') ?>"
+                data-demo-login
+                data-demo-name="<?= htmlspecialchars($wsLabel, ENT_QUOTES, 'UTF-8') ?> Demo"
+                data-demo-email="<?= htmlspecialchars($wsEmail, ENT_QUOTES, 'UTF-8') ?>"
+                class="group flex items-center gap-2.5 rounded-xl border border-slate-200/80 bg-white px-2.5 py-2 text-left shadow-2xs transition hover:border-[#0B57D0]/50 hover:bg-[#EEF4FF]/40"
+            >
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#0B57D0] transition group-hover:bg-[#0B57D0] group-hover:text-white">
+                    <i class="<?= htmlspecialchars($wsIcon, ENT_QUOTES, 'UTF-8') ?> text-sm leading-none"></i>
+                </span>
+                <span class="min-w-0">
+                    <strong class="block truncate text-xs font-semibold text-[#111827]"><?= htmlspecialchars($wsLabel, ENT_QUOTES, 'UTF-8') ?></strong>
+                    <span class="block truncate text-[10px] text-[#64748B]"><?= htmlspecialchars($wsSub, ENT_QUOTES, 'UTF-8') ?></span>
+                </span>
+            </a>
+        <?php endforeach; ?>
+    </div>
+</div>
 
 <script>
     (function() {
@@ -137,6 +178,16 @@ require __DIR__ . '/partials/auth-layout.php';
                 emailOk.classList.toggle('hidden', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
             });
         }
+        document.querySelectorAll('[data-demo-login]').forEach(function(link) {
+            link.addEventListener('click', function() {
+                try {
+                    sessionStorage.setItem('nv_session', JSON.stringify({
+                        name: link.getAttribute('data-demo-name') || 'NESVRA User',
+                        email: link.getAttribute('data-demo-email') || 'demo@nesvra.example'
+                    }));
+                } catch (e) {}
+            });
+        });
     })();
 </script>
 

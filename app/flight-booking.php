@@ -72,7 +72,7 @@ require __DIR__ . '/partials/head.php';
             <div class="relative z-10 mx-auto max-w-[1140px] px-4 sm:px-8">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <a
-                        href="flight-results.php?from=<?= urlencode($from) ?>&to=<?= urlencode($to) ?>&cabin=<?= urlencode($cabin) ?>&seats=<?= $seats ?>"
+                        href="flight-results?from=<?= urlencode($from) ?>&to=<?= urlencode($to) ?>&cabin=<?= urlencode($cabin) ?>&seats=<?= $seats ?>"
                         class="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-4 py-2 text-xs font-semibold text-dark shadow-sm backdrop-blur-sm transition hover:bg-white"
                     >
                         <i class="ri-arrow-left-line text-sm"></i>

@@ -36,7 +36,7 @@ $statusCls = static fn(string $s): string => match ($s) {
                     <option value="Pending">Pending</option>
                     <option value="Failed">Failed</option>
                 </select>
-                <a href="index.php?page=sell" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">+ New sale</a>
+                <a href="./?page=sell" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">+ New sale</a>
             </div>
         </div>
 

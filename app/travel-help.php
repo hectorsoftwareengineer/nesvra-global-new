@@ -40,9 +40,9 @@ require __DIR__ . '/partials/head.php';
             <div class="relative z-10 mx-auto w-full max-w-[1280px] px-6 pb-12 pt-28 sm:px-10 lg:px-16">
                 <div class="max-w-3xl" data-aos="fade-up">
                     <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs font-semibold text-white/80">
-                        <a href="index.php" class="transition hover:text-white">Home</a>
+                        <a href="./" class="transition hover:text-white">Home</a>
                         <i class="ri-arrow-right-s-line text-sm"></i>
-                        <a href="travel.php" class="transition hover:text-white">Travel</a>
+                        <a href="travel" class="transition hover:text-white">Travel</a>
                         <i class="ri-arrow-right-s-line text-sm"></i>
                         <span class="text-brand-orange">Help & policies</span>
                     </nav>
@@ -74,7 +74,7 @@ require __DIR__ . '/partials/head.php';
                     </div>
 
                     <div class="lg:col-span-7" data-aos="fade-up" data-aos-delay="60">
-                        <form action="travel-manage.php" method="get" class="grid grid-cols-1 gap-4 sm:grid-cols-12 sm:items-end">
+                        <form action="travel-manage" method="get" class="grid grid-cols-1 gap-4 sm:grid-cols-12 sm:items-end">
                             <div class="sm:col-span-5">
                                 <label for="tm-ref" class="block text-xs font-semibold text-[#374151]">Booking reference</label>
                                 <input

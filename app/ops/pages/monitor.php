@@ -175,7 +175,7 @@ html[data-theme="dark"] .nv-ops-search, html[data-theme="dark"] .nv-ops-sel { ba
                                 <time datetime="<?= $mnE($t['date_utc']) ?>" data-ops-utc="<?= $mnE($t['date_utc']) ?>" style="font-size:12px;color:var(--nv-muted);white-space:nowrap"><?= $mnE($mnFmtUtc((string) $t['date_utc'])) ?></time>
                             </td>
                             <td class="is-right" data-label="Action">
-                                <a href="index.php?page=investigate&amp;q=<?= urlencode((string) $t['id']) ?>" class="nv-pbtn nv-pbtn--ghost" style="height:30px;padding:0 11px;font-size:12px">Investigate</a>
+                                <a href="./?page=investigate&amp;q=<?= urlencode((string) $t['id']) ?>" class="nv-pbtn nv-pbtn--ghost" style="height:30px;padding:0 11px;font-size:12px">Investigate</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>

@@ -402,7 +402,7 @@ html[data-theme="dark"] .nv-dnot-ico.tone-emerald { color: #6ee7b7; }
                 $time = (string) ($n['time'] ?? '');
                 $unread = !empty($n['unread']);
                 $severity = strtolower((string) ($n['severity'] ?? 'info'));
-                $ctaUrl = (string) ($n['cta_url'] ?? ($n['href'] ?? 'index.php?page=overview'));
+                $ctaUrl = (string) ($n['cta_url'] ?? ($n['href'] ?? './?page=overview'));
                 $ctaLbl = trim((string) ($n['cta_lbl'] ?? 'Inspect'));
                 if ($ctaLbl === '') {
                     $ctaLbl = 'Inspect';
@@ -512,7 +512,7 @@ html[data-theme="dark"] .nv-dnot-ico.tone-emerald { color: #6ee7b7; }
                     style="height:38px;padding:0 14px;font-size:12.5px"
                 >Close</button>
                 <a
-                    href="index.php?page=overview"
+                    href="./?page=overview"
                     id="nv-dnot-mcta"
                     class="nv-pbtn nv-pbtn--add"
                     style="height:38px;padding:0 16px;font-size:12.5px"
@@ -720,7 +720,7 @@ html[data-theme="dark"] .nv-dnot-ico.tone-emerald { color: #6ee7b7; }
         if (mTitle) mTitle.textContent = data.title || 'Alert details';
         if (mMsg) mMsg.textContent = data.msg || '';
         if (mCta) {
-            mCta.href = data.cta_url || 'index.php?page=overview';
+            mCta.href = data.cta_url || './?page=overview';
             mCta.textContent = data.cta_lbl || 'Inspect';
         }
         if (mToggle) {

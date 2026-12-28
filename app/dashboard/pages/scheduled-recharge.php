@@ -294,7 +294,7 @@ html[data-theme="dark"] .nv-sch-preset.is-active { background: #FF8A00; color: #
                         <span style="font-size:12px;font-weight:600;color:var(--nv-ink-2);display:block;margin-bottom:6px">Quick-fill from saved recipients</span>
                         <div class="nv-sch-savedchips" id="nv-sch-savedchips"></div>
                     </div>
-                    <a href="index.php?page=saved-numbers" class="nv-link-pill" style="font-size:12px">Manage saved</a>
+                    <a href="./?page=saved-numbers" class="nv-link-pill" style="font-size:12px">Manage saved</a>
                 </div>
 
                 <form id="nv-sch-form" novalidate style="display:flex;flex-direction:column;gap:16px">
@@ -308,7 +308,7 @@ html[data-theme="dark"] .nv-sch-preset.is-active { background: #FF8A00; color: #
                             <div class="nv-rt-lbl"><span>Phone number</span><span class="nv-rt-country-hint" id="nv-sm-cname">Nigeria</span></div>
                             <div class="nv-rt-phonewrap" style="height:46px">
                                 <button type="button" class="nv-rt-ccbtn" id="nv-sm-ccbtn" aria-label="Choose country">
-                                    <img src="../../assets/img/flags/ng.svg" alt="" id="nv-sm-flag">
+                                    <img src="../assets/img/flags/ng.svg" alt="" id="nv-sm-flag">
                                     <span id="nv-sm-dial">+234</span>
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
                                 </button>

@@ -827,7 +827,7 @@ $loginHistory = [
                 </div>
                 <div class="row-set__end">
                     <span class="nv-pill is-good">Active</span>
-                    <a href="index.php?page=reset-password" class="nv-pbtn nv-pbtn--add" style="height:36px;padding:0 16px;font-size:12.5px">Reset password</a>
+                    <a href="./?page=reset-password" class="nv-pbtn nv-pbtn--add" style="height:36px;padding:0 16px;font-size:12.5px">Reset password</a>
                 </div>
             </div>
 
@@ -838,7 +838,7 @@ $loginHistory = [
                 </div>
                 <div class="row-set__end">
                     <span class="nv-pill is-good">Set</span>
-                    <a href="index.php?page=reset-pin" class="nv-pbtn nv-pbtn--ghost" style="height:36px;padding:0 16px;font-size:12.5px">Reset transaction PIN</a>
+                    <a href="./?page=reset-pin" class="nv-pbtn nv-pbtn--ghost" style="height:36px;padding:0 16px;font-size:12.5px">Reset transaction PIN</a>
                 </div>
             </div>
         </div>

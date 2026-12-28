@@ -4,14 +4,14 @@ declare(strict_types=1);
 $pageTitle = 'Help Centre | NESVRA Global';
 
 $topics = [
-    ['ri-bank-card-line',     'Payments',             'Accepted methods, currencies, declines and payment receipts.',       'faqs.php?cat=payments', '8 articles'],
-    ['ri-wallet-3-line',      'Wallet & credits',     'Balances, reward credits, promo codes and checkout limits.',         'faqs.php?cat=payments', '5 articles'],
-    ['ri-user-3-line',        'Account & security',   '2-step verification, passkeys, trusted devices and sign-in help.',   'faqs.php?cat=security', '6 articles'],
-    ['ri-refund-2-line',      'Refunds & disputes',   'Failed orders, duplicate charges and supplier refund timelines.',      'faqs.php?cat=orders',   '5 articles'],
-    ['ri-mail-send-line',     'Digital delivery',     'Where to find gift card codes, game PINs and software keys.',        'faqs.php?cat=orders',   '7 articles'],
-    ['ri-sim-card-2-line',    'eSIM & travel',        'Installing eSIMs, roaming setup, flights and hotel policies.',       'esim-setup.php',        '9 articles'],
-    ['ri-contacts-line',      'Recharge recipients',  'Saving phone numbers, fixing wrong digits and operator checks.',     'airtime.php',           '4 articles'],
-    ['ri-loader-4-line',      'Order status',         'Track pending top-ups, utility tokens and airline confirmations.',   'track-order.php',       '4 articles'],
+    ['ri-bank-card-line',     'Payments',             'Accepted methods, currencies, declines and payment receipts.',       'faqs?cat=payments', '8 articles'],
+    ['ri-wallet-3-line',      'Wallet & credits',     'Balances, reward credits, promo codes and checkout limits.',         'faqs?cat=payments', '5 articles'],
+    ['ri-user-3-line',        'Account & security',   '2-step verification, passkeys, trusted devices and sign-in help.',   'faqs?cat=security', '6 articles'],
+    ['ri-refund-2-line',      'Refunds & disputes',   'Failed orders, duplicate charges and supplier refund timelines.',      'faqs?cat=orders',   '5 articles'],
+    ['ri-mail-send-line',     'Digital delivery',     'Where to find gift card codes, game PINs and software keys.',        'faqs?cat=orders',   '7 articles'],
+    ['ri-sim-card-2-line',    'eSIM & travel',        'Installing eSIMs, roaming setup, flights and hotel policies.',       'esim-setup',        '9 articles'],
+    ['ri-contacts-line',      'Recharge recipients',  'Saving phone numbers, fixing wrong digits and operator checks.',     'airtime',           '4 articles'],
+    ['ri-loader-4-line',      'Order status',         'Track pending top-ups, utility tokens and airline confirmations.',   'track-order',       '4 articles'],
 ];
 
 $helpFaqs = [
@@ -56,19 +56,19 @@ require __DIR__ . '/partials/head.php';
 
                 <!-- Quick Links Strip -->
                 <div class="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-semibold text-[#4B5563]">
-                    <a href="track-order.php" class="inline-flex items-center gap-1.5 transition hover:text-[#2F5BFF]">
+                    <a href="track-order" class="inline-flex items-center gap-1.5 transition hover:text-[#2F5BFF]">
                         <i class="ri-truck-line text-sm text-[#2F5BFF]"></i>
                         <span>Track an order</span>
                     </a>
-                    <a href="contact.php" class="inline-flex items-center gap-1.5 transition hover:text-[#2F5BFF]">
+                    <a href="contact" class="inline-flex items-center gap-1.5 transition hover:text-[#2F5BFF]">
                         <i class="ri-customer-service-2-line text-sm text-[#2F5BFF]"></i>
                         <span>Contact support</span>
                     </a>
-                    <a href="faqs.php" class="inline-flex items-center gap-1.5 transition hover:text-[#2F5BFF]">
+                    <a href="faqs" class="inline-flex items-center gap-1.5 transition hover:text-[#2F5BFF]">
                         <i class="ri-questionnaire-line text-sm text-[#2F5BFF]"></i>
                         <span>All FAQs</span>
                     </a>
-                    <a href="guides.php" class="inline-flex items-center gap-1.5 transition hover:text-[#2F5BFF]">
+                    <a href="guides" class="inline-flex items-center gap-1.5 transition hover:text-[#2F5BFF]">
                         <i class="ri-compass-3-line text-sm text-[#2F5BFF]"></i>
                         <span>Product guides</span>
                     </a>
@@ -83,7 +83,7 @@ require __DIR__ . '/partials/head.php';
             <div class="mx-auto max-w-[1040px] px-6 sm:px-10">
                 <div class="flex flex-wrap items-end justify-between gap-4 pb-6" data-aos="fade-up">
                     <h2 class="font-heading text-2xl font-semibold tracking-[-0.02em] text-[#111827]">Browse by topic</h2>
-                    <a href="guides.php" class="text-sm font-semibold text-[#2F5BFF] transition hover:text-brand-orange">
+                    <a href="guides" class="text-sm font-semibold text-[#2F5BFF] transition hover:text-brand-orange">
                         View Knowledge Centre &rarr;
                     </a>
                 </div>
@@ -115,7 +115,7 @@ require __DIR__ . '/partials/head.php';
                 </div>
 
                 <p id="hc-empty" class="hidden py-10 text-center text-sm font-medium text-[#6B7280]">
-                    No topics match your search. Try <a href="faqs.php" class="text-[#2F5BFF] underline">all FAQs</a> or <a href="contact.php" class="text-[#2F5BFF] underline">contact support</a>.
+                    No topics match your search. Try <a href="faqs" class="text-[#2F5BFF] underline">all FAQs</a> or <a href="contact" class="text-[#2F5BFF] underline">contact support</a>.
                 </p>
             </div>
         </section>
@@ -127,7 +127,7 @@ require __DIR__ . '/partials/head.php';
         $faqId    = 'help-faqs';
         $faqTitle = 'Popular questions';
         $faqLead  = 'Quick answers to the most common support requests.';
-        $faqCta   = ['label' => 'Contact Support', 'href' => 'contact.php'];
+        $faqCta   = ['label' => 'Contact Support', 'href' => 'contact'];
         $faqItems = $helpFaqs;
         require __DIR__ . '/partials/faq-section.php';
         ?>

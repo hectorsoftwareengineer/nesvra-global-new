@@ -13,7 +13,7 @@ $dprodProfile   = is_array($nvDevProfile ?? null) ? $nvDevProfile : [];
 $dprodApps      = is_array($nvDevApps ?? null) ? array_values($nvDevApps) : [];
 $dprodChecklist = is_array($nvDevChecklist ?? null) ? array_values($nvDevChecklist) : [];
 $dprodWebhooks  = is_array($nvDevWebhooks ?? null) ? array_values($nvDevWebhooks) : [];
-$dprodWallet    = is_array($nvDevHomeWallet ?? null) ? $nvDevHomeWallet : ['code' => 'NGN', 'symbol' => '₦', 'amount' => 0.0, 'decimals' => 0];
+$dprodWallet    = is_array($nvDevHomeWallet ?? null) ? $nvDevHomeWallet : ['code' => 'NGN', 'symbol' => 'â‚¦', 'amount' => 0.0, 'decimals' => 0];
 
 $dprodOrg        = (string) ($dprodProfile['org'] ?? 'Developer org');
 $dprodOwner      = (string) ($dprodProfile['owner'] ?? '');
@@ -26,7 +26,7 @@ $dprodWalletCode   = (string) ($dprodWallet['code'] ?? 'NGN');
 $dprodWalletAmount = (float) ($dprodWallet['amount'] ?? 0.0);
 $dprodWalletFmt    = function_exists('nv_fmt_money')
     ? nv_fmt_money($dprodWalletAmount, $dprodWalletCode)
-    : ((string) ($dprodWallet['symbol'] ?? '₦') . number_format($dprodWalletAmount, (int) ($dprodWallet['decimals'] ?? 0)));
+    : ((string) ($dprodWallet['symbol'] ?? 'â‚¦') . number_format($dprodWalletAmount, (int) ($dprodWallet['decimals'] ?? 0)));
 
 // Prefill webhook URL from the first active HTTPS webhook endpoint if present
 $dprodDefaultWebhookUrl = '';
@@ -1024,7 +1024,7 @@ $dprodBootstrapJson = json_encode([
                     <dl class="nv-dprod-dl" id="nv-dprod-summary-dl"></dl>
 
                     <div class="nv-dprod-actions">
-                        <a href="index.php?page=keys" class="nv-dprod-btn nv-dprod-btn--ghost">Open API keys &amp; apps</a>
+                        <a href="./?page=keys" class="nv-dprod-btn nv-dprod-btn--ghost">Open API keys &amp; apps</a>
                         <button type="button" class="nv-dprod-btn nv-dprod-btn--primary" id="nv-dprod-edit-btn">Update request</button>
                     </div>
                 </div>
@@ -1041,7 +1041,7 @@ $dprodBootstrapJson = json_encode([
                         <h2 class="nv-dprod-card__title" id="nv-dprod-ready-heading">Go-live readiness</h2>
                         <p class="nv-dprod-card__sub">Synced with your integration checklist in sandbox.</p>
                     </div>
-                    <a href="index.php?page=checklist" class="nv-dprod-btn nv-dprod-btn--ghost nv-dprod-btn--sm">Open full checklist</a>
+                    <a href="./?page=checklist" class="nv-dprod-btn nv-dprod-btn--ghost nv-dprod-btn--sm">Open full checklist</a>
                 </div>
 
                 <div class="nv-dprod-progress-wrap">
@@ -1073,7 +1073,7 @@ $dprodBootstrapJson = json_encode([
                         $sPage  = (string) ($step['page'] ?? 'overview');
                         $sTab   = trim((string) ($step['tab'] ?? ''));
                         $sDone  = !empty($step['done']);
-                        $sHref  = 'index.php?page=' . rawurlencode($sPage) . ($sTab !== '' ? '&tab=' . rawurlencode($sTab) : '');
+                        $sHref  = './?page=' . rawurlencode($sPage) . ($sTab !== '' ? '&tab=' . rawurlencode($sTab) : '');
                     ?>
                         <li class="nv-dprod-step<?= $sDone ? ' is-done' : '' ?>" data-step-id="<?= $dprodEsc($sId) ?>">
                             <div class="nv-dprod-step__left">
@@ -1103,7 +1103,7 @@ $dprodBootstrapJson = json_encode([
                     <span class="nv-dprod-wallet__bal"><?= $dprodEsc($dprodWalletFmt) ?></span>
                     <span class="nv-dprod-wallet__sub">Live orders debit this wallet automatically in <?= $dprodEsc($dprodWalletCode) ?>.</span>
                 </div>
-                <a href="index.php?page=billing" class="nv-dprod-btn nv-dprod-btn--ghost nv-dprod-btn--sm">Fund NGN wallet</a>
+                <a href="./?page=billing" class="nv-dprod-btn nv-dprod-btn--ghost nv-dprod-btn--sm">Fund NGN wallet</a>
             </section>
 
             <!-- What Happens After You Submit -->
@@ -1268,7 +1268,7 @@ $dprodBootstrapJson = json_encode([
     if (switchLiveBtn) {
         switchLiveBtn.addEventListener('click', () => {
             document.cookie = 'nv_dev_env=live; path=/; max-age=2592000; SameSite=Lax';
-            window.location.href = 'index.php?page=overview&env=live';
+            window.location.href = './?page=overview&env=live';
         });
     }
 
@@ -1300,7 +1300,7 @@ $dprodBootstrapJson = json_encode([
 
             const href = page === 'production'
                 ? '#nv-dprod-form'
-                : ('index.php?page=' + encodeURIComponent(page) + (tab ? '&tab=' + encodeURIComponent(tab) : ''));
+                : ('./?page=' + encodeURIComponent(page) + (tab ? '&tab=' + encodeURIComponent(tab) : ''));
 
             const checkIcon = isDone
                 ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>'

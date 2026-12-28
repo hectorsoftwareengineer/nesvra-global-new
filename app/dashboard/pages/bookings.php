@@ -407,7 +407,7 @@ if (!in_array($initType, ['all', 'flight', 'hotel'], true)) {
                     <option value="flight"<?= $initType === 'flight' ? ' selected' : '' ?>>Flight</option>
                     <option value="hotel"<?= $initType === 'hotel' ? ' selected' : '' ?>>Hotel</option>
                 </select>
-                <a href="index.php?page=flights" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Book flight</a>
+                <a href="./?page=flights" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Book flight</a>
             </div>
         </div>
 

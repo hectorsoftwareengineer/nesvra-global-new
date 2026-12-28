@@ -12,42 +12,42 @@ $ctaImage = 'assets/images/hero-image.png';
 
 $footerGroups = [
     'Shop' => [
-        ['Marketplace', 'marketplace.php'],
-        ['Travel eSIM', 'esim.php'],
-        ['Airtime and data', 'airtime.php'],
-        ['Gift cards', 'gift-cards.php'],
-        ['Gaming', 'gaming.php'],
-        ['Travel', 'travel.php'],
-        ['Pay bills', 'bills.php'],
+        ['Marketplace', 'marketplace'],
+        ['Travel eSIM', 'esim'],
+        ['Airtime and data', 'airtime'],
+        ['Gift cards', 'gift-cards'],
+        ['Gaming', 'gaming'],
+        ['Travel', 'travel'],
+        ['Pay bills', 'bills'],
     ],
     'Company' => [
-        ['About NESVRA', 'about.php'],
-        ['How it works', 'index.php#how-it-works'],
-        ['Careers', 'careers.php'],
-        ['Newsroom', 'newsroom.php'],
-        ['Contact', 'contact.php'],
+        ['About NESVRA', 'about'],
+        ['How it works', './#how-it-works'],
+        ['Careers', 'careers'],
+        ['Newsroom', 'newsroom'],
+        ['Contact', 'contact'],
     ],
     'Support' => [
-        ['Help Centre', 'help.php'],
-        ['FAQs', 'faqs.php'],
-        ['Track an order', 'track-order.php'],
-        ['Report a problem', 'contact.php'],
-        ['Service status', 'developers.php?doc=status'],
+        ['Help Centre', 'help'],
+        ['FAQs', 'faqs'],
+        ['Track an order', 'track-order'],
+        ['Report a problem', 'contact'],
+        ['Service status', 'developers?doc=status'],
     ],
     'Business' => [
-        ['Become a merchant', 'business-merchants.php'],
-        ['Corporate solutions', 'business-corporate.php'],
-        ['Become an agent', 'business-agents.php'],
-        ['Partners', 'business-partners.php'],
-        ['Developers', 'developers.php'],
+        ['Become a merchant', 'business-merchants'],
+        ['Corporate solutions', 'business-corporate'],
+        ['Become an agent', 'business-agents'],
+        ['Partners', 'business-partners'],
+        ['Developers', 'developers'],
     ],
 ];
 
 $footerLegal = [
-    ['Legal center', 'legal.php'],
-    ['Terms', 'legal.php?doc=terms'],
-    ['Privacy', 'legal.php?doc=privacy'],
-    ['Cookies', 'legal.php?doc=cookies'],
+    ['Legal center', 'legal'],
+    ['Terms', 'legal?doc=terms'],
+    ['Privacy', 'legal?doc=privacy'],
+    ['Cookies', 'legal?doc=cookies'],
 ];
 
 $footerSocials = [
@@ -82,11 +82,11 @@ $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
             </p>
 
             <div class="mt-8 flex flex-wrap items-center gap-6">
-                <a href="register.php" class="group btn-primary">
+                <a href="register" class="group btn-primary">
                     <span>Create account</span>
                     <i class="ri-arrow-right-s-line"></i>
                 </a>
-                <a href="business-contact.php" class="btn-secondary-light">
+                <a href="business-contact" class="btn-secondary-light">
                     <span>Talk to our business team</span>
                 </a>
             </div>
@@ -94,7 +94,7 @@ $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
     </section>
 </div>
 
-<!-- ============ FOOTER (White Top → Light-Blue Cloud Horizon at Bottom) ============ -->
+<!-- ============ FOOTER (White Top â†’ Light-Blue Cloud Horizon at Bottom) ============ -->
 <footer class="relative z-20 w-full overflow-hidden bg-white font-body text-[#4B5563]">
 
     <!-- Bottom Sky-Blue Cloud Layer (matches cookie banner's crisp cloud treatment) -->
@@ -117,8 +117,8 @@ $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 
             <!-- Brand Column -->
             <div class="lg:col-span-4 lg:pr-8">
-                <a href="index.php" class="inline-block" aria-label="NESVRA Global home">
-                    <img src="../assets/img/brand/nesvra-logo.png" alt="NESVRA" class="h-9 w-auto object-contain" loading="lazy">
+                <a href="./" class="inline-block" aria-label="NESVRA Global home">
+                    <img src="assets/img/brand/nesvra-logo.png" alt="NESVRA" class="h-9 w-auto object-contain" loading="lazy">
                 </a>
 
                 <p class="mt-4 max-w-sm text-sm leading-relaxed text-[#4B5563]">
@@ -204,10 +204,41 @@ $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 
     <!-- Bleeding wordmark: softly blends and dissolves into the light-blue cloud horizon -->
     <div class="pointer-events-none absolute bottom-0 left-0 w-full select-none px-4" aria-hidden="true">
-        <p class="-mb-[0.20em] bg-gradient-to-b from-[#0B1F5C]/[0.16] via-[#2F5BFF]/[0.10] to-white/0 bg-clip-text text-center font-heading text-[clamp(9.5rem,33vw,32rem)] font-extrabold leading-[0.8] tracking-tighter text-transparent mix-blend-multiply">
+        <p class="-mb-[0.20em] bg-gradient-to-b from-white/95 via-white/65 to-white/0 bg-clip-text text-center font-heading text-[clamp(9.5rem,33vw,32rem)] font-extrabold leading-[0.8] tracking-tighter text-transparent">
             NESVRA
         </p>
     </div>
 </footer>
 
+<?php
+if (function_exists('nv_seo_meta')) {
+    $nvFooterSeo = nv_seo_meta();
+    if (!empty($nvFooterSeo['public'])) {
+        $nvBase = nv_seo_base_url();
+        $nvOrgLd = [
+            '@context'      => 'https://schema.org',
+            '@type'         => 'Organization',
+            'name'          => 'NESVRA Global',
+            'alternateName' => 'NESVRA',
+            'url'           => $nvBase . '/',
+            'logo'          => $nvBase . '/assets/img/brand/icon-512.png',
+            'description'   => 'eSIMs, airtime and data, gift cards, gaming, software, travel and bill payments in one account.',
+        ];
+        $nvSiteLd = [
+            '@context' => 'https://schema.org',
+            '@type'    => 'WebSite',
+            'name'     => 'NESVRA Global',
+            'url'      => $nvBase . '/',
+        ];
+        echo '<script type="application/ld+json">' . json_encode($nvOrgLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>' . "\n";
+        echo '<script type="application/ld+json">' . json_encode($nvSiteLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>' . "\n";
+    }
+}
+?>
 <?php require __DIR__ . '/cookie-banner.php'; ?>
+<?php
+$rihanaAppPrefix = '';
+require __DIR__ . '/rihana-toggle.php';
+require __DIR__ . '/rihana-chatbot.php';
+require __DIR__ . '/offline-runtime.php';
+?>

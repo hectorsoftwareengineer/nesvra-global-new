@@ -213,7 +213,7 @@ $sampleAmt = nv_fmt_local(25.00);
 					<div class="nv-sn-field">
 						<label>Country</label>
 						<button type="button" class="nv-cm-trigger" id="nv-sbf-ccbtn">
-							<img src="../../assets/img/flags/ng.svg" alt="" class="nv-cm-flag" id="nv-sbf-flag">
+							<img src="../assets/img/flags/ng.svg" alt="" class="nv-cm-flag" id="nv-sbf-flag">
 							<span class="nv-cm-trigger__name" id="nv-sbf-cname">Nigeria</span>
 							<span class="nv-cm-trigger__dial" id="nv-sbf-ccode">NG</span>
 						</button>

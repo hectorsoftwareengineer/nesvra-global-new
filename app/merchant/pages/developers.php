@@ -97,7 +97,7 @@ $initEnv = (isset($_GET['env']) && strtolower((string) $_GET['env']) === 'sandbo
   -d '{"sku":"GC-AMZ-050","qty":5,"wallet":"USD"}'</pre>
                 <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
                     <button type="button" class="nv-pbtn nv-pbtn--add" data-mdev-go="keys" style="height:40px;padding:0 16px;font-size:13px">Manage API keys</button>
-                    <a href="index.php?page=api-logs" class="nv-btn-ghost" style="height:40px;padding:0 16px;font-size:13px;border-radius:14px">View API logs</a>
+                    <a href="./?page=api-logs" class="nv-btn-ghost" style="height:40px;padding:0 16px;font-size:13px;border-radius:14px">View API logs</a>
                 </div>
             </section>
         </div>

@@ -34,9 +34,9 @@ foreach ($nvCorpWallets as $w) {
 }
 
 $kpiCards = [
-    ['key' => 'spend',    'label' => 'Spend this month',  'value' => nv_fmt_local((float) $c['spend_month_usd']), 'sub' => '+4.1% vs October', 'spark' => '2,20 14,17 26,18 38,14 50,12 62,9 72,7', 'href' => 'index.php?page=analytics', 'svg' => '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'],
-    ['key' => 'budget',   'label' => 'Budget used',       'value' => (int) $c['budget_used_pct'] . '%',           'sub' => 'Across ' . count($nvCorpDepartments) . ' departments', 'spark' => '2,18 14,16 26,15 38,13 50,11 62,9 72,8', 'href' => 'index.php?page=budgets', 'svg' => '<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>'],
-    ['key' => 'pending',  'label' => 'Awaiting approval', 'value' => count($pendingAp) . (count($pendingAp) === 1 ? ' request' : ' requests'), 'sub' => (int) $c['rewards_failed'] . ' failed deliveries to fix', 'spark' => '2,10 14,12 26,9 38,13 50,10 62,11 72,8', 'href' => 'index.php?page=approvals', 'svg' => '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'],
+    ['key' => 'spend',    'label' => 'Spend this month',  'value' => nv_fmt_local((float) $c['spend_month_usd']), 'sub' => '+4.1% vs October', 'spark' => '2,20 14,17 26,18 38,14 50,12 62,9 72,7', 'href' => './?page=analytics', 'svg' => '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'],
+    ['key' => 'budget',   'label' => 'Budget used',       'value' => (int) $c['budget_used_pct'] . '%',           'sub' => 'Across ' . count($nvCorpDepartments) . ' departments', 'spark' => '2,18 14,16 26,15 38,13 50,11 62,9 72,8', 'href' => './?page=budgets', 'svg' => '<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>'],
+    ['key' => 'pending',  'label' => 'Awaiting approval', 'value' => count($pendingAp) . (count($pendingAp) === 1 ? ' request' : ' requests'), 'sub' => (int) $c['rewards_failed'] . ' failed deliveries to fix', 'spark' => '2,10 14,12 26,9 38,13 50,10 62,11 72,8', 'href' => './?page=approvals', 'svg' => '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'],
 ];
 
 $quickActions = [
@@ -126,7 +126,7 @@ html[data-theme="dark"] .nv-cov-wpill.is-other { background: rgba(167, 139, 250,
 <div class="nv-ov">
     <section class="nv-figs" aria-label="Corporate wallet and KPIs">
         <?php
-        $wbWallets = $nvCorpWallets; $wbDefaultCur = $nvCorpDefaultWallet; $wbMode = 'compact'; $wbFill = true; $wbWalletHref = 'index.php?page=wallet';
+        $wbWallets = $nvCorpWallets; $wbDefaultCur = $nvCorpDefaultWallet; $wbMode = 'compact'; $wbFill = true; $wbWalletHref = './?page=wallet';
         require dirname(__DIR__, 2) . '/dashboard/partials/wallet-balance.php';
         ?>
         <?php foreach ($kpiCards as $w): ?>
@@ -148,7 +148,7 @@ html[data-theme="dark"] .nv-cov-wpill.is-other { background: rgba(167, 139, 250,
         <div class="nv-qa-head"><h2>Quick actions</h2></div>
         <div class="nv-qa-scroller"><div class="nv-qa-row">
             <?php foreach ($quickActions as [$slug, $label, $sub, $tone, $svg]): ?>
-                <a href="index.php?page=<?= htmlspecialchars($slug, ENT_QUOTES, 'UTF-8') ?>" class="nv-qa <?= htmlspecialchars($tone, ENT_QUOTES, 'UTF-8') ?>">
+                <a href="./?page=<?= htmlspecialchars($slug, ENT_QUOTES, 'UTF-8') ?>" class="nv-qa <?= htmlspecialchars($tone, ENT_QUOTES, 'UTF-8') ?>">
                     <span class="nv-qa__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><?= $svg ?></svg></span>
                     <span class="nv-qa__copy"><b><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></b><small<?= $slug === 'approvals' ? ' id="nv-cov-qa-pending"' : '' ?>><?= htmlspecialchars($sub, ENT_QUOTES, 'UTF-8') ?></small></span>
                 </a>
@@ -160,7 +160,7 @@ html[data-theme="dark"] .nv-cov-wpill.is-other { background: rgba(167, 139, 250,
         <article class="nv-card">
             <div class="nv-chead">
                 <div><h2 class="nv-card__title" style="margin:0">Department budgets</h2><small class="nv-muted">Monthly utilization across <?= count($nvCorpDepartments) ?> cost centres</small></div>
-                <a href="index.php?page=budgets" class="nv-link-pill">Manage</a>
+                <a href="./?page=budgets" class="nv-link-pill">Manage</a>
             </div>
             <div class="nv-cov-bud">
                 <?php foreach ($nvCorpDepartments as $d):
@@ -183,7 +183,7 @@ html[data-theme="dark"] .nv-cov-wpill.is-other { background: rgba(167, 139, 250,
                     <h2 class="nv-card__title" style="margin:0">Approval inbox</h2>
                     <small class="nv-muted" id="nv-cov-ap-sub"><?= count($pendingAp) ?> <?= count($pendingAp) === 1 ? 'request' : 'requests' ?> awaiting decision</small>
                 </div>
-                <a href="index.php?page=approvals" class="nv-link-pill">Open inbox</a>
+                <a href="./?page=approvals" class="nv-link-pill">Open inbox</a>
             </div>
             <div id="nv-cov-ap-list">
                 <?php foreach ($pendingAp as $ap):
@@ -212,7 +212,7 @@ html[data-theme="dark"] .nv-cov-wpill.is-other { background: rgba(167, 139, 250,
                 </span>
                 <b>All caught up</b>
                 <p>No pending approval requests remain. New submissions will appear here automatically.</p>
-                <a href="index.php?page=approvals&tab=request" class="nv-btn-ghost" style="margin-top:6px;height:32px;padding:0 12px;font-size:12px;display:inline-flex;align-items:center">New purchase request</a>
+                <a href="./?page=approvals&tab=request" class="nv-btn-ghost" style="margin-top:6px;height:32px;padding:0 12px;font-size:12px;display:inline-flex;align-items:center">New purchase request</a>
             </div>
         </article>
     </section>
@@ -295,7 +295,7 @@ html[data-theme="dark"] .nv-cov-wpill.is-other { background: rgba(167, 139, 250,
             </div>
             <div class="nv-cov-act-foot">
                 <span>Showing recent corporate wallet debits and credits</span>
-                <a href="index.php?page=wallet&tab=transactions">View full ledger -&gt;</a>
+                <a href="./?page=wallet&tab=transactions">View full ledger -&gt;</a>
             </div>
         </div>
 
@@ -328,7 +328,7 @@ html[data-theme="dark"] .nv-cov-wpill.is-other { background: rgba(167, 139, 250,
             </div>
             <div class="nv-cov-act-foot">
                 <span>Includes live approval decisions from this session</span>
-                <a href="index.php?page=staff&tab=activity">Open audit log -&gt;</a>
+                <a href="./?page=staff&tab=activity">Open audit log -&gt;</a>
             </div>
         </div>
     </section>

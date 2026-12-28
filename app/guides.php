@@ -15,7 +15,7 @@ $guides = [
             ['Keep your primary SIM for calls & SMS', 'Leave your main line on for banking OTPs and WhatsApp, and set NESVRA Travel as your Mobile Data line once you land.'],
             ['Turn on Data Roaming only for NESVRA', 'Switch Data Roaming ON for the travel eSIM line and OFF for your home SIM to avoid carrier roaming charges.'],
         ],
-        'cta'   => ['Open interactive iPhone/Android guide', 'esim-setup.php?tab=installation'],
+        'cta'   => ['Open interactive iPhone/Android guide', 'esim-setup?tab=installation'],
     ],
     'gift-cards' => [
         'cat'   => 'Gift cards',
@@ -28,7 +28,7 @@ $guides = [
             ['Enter inside the official store', 'Open the brand\'s official app or website (never a third-party link) and paste the code into Redeem.'],
             ['Keep the receipt for support', 'If the store rejects a code, contact support with your NESVRA order reference and a screenshot of the error.'],
         ],
-        'cta'   => ['Browse gift cards', 'gift-cards.php'],
+        'cta'   => ['Browse gift cards', 'gift-cards'],
     ],
     'software' => [
         'cat'   => 'Software',
@@ -41,7 +41,7 @@ $guides = [
             ['Apply your product key or link', 'Copy the key from your NESVRA receipt and enter it in the vendor\'s Activate or Redeem screen.'],
             ['Track expiry in your account', 'Prepaid licences do not auto-charge; return to NESVRA whenever you want to extend another term.'],
         ],
-        'cta'   => ['Browse software licences', 'software.php'],
+        'cta'   => ['Browse software licences', 'software'],
     ],
     'airtime' => [
         'cat'   => 'Airtime & data',
@@ -54,7 +54,7 @@ $guides = [
             ['Pick airtime or a data bundle', 'Choose a preset pill or enter a custom amount. You see the exact local value received before you pay.'],
             ['Receive instant confirmation', 'Credits usually arrive within seconds alongside a downloadable receipt in your account.'],
         ],
-        'cta'   => ['Send airtime now', 'airtime.php'],
+        'cta'   => ['Send airtime now', 'airtime'],
     ],
     'bills' => [
         'cat'   => 'Bill payments',
@@ -67,7 +67,7 @@ $guides = [
             ['Choose package or custom amount', 'Cable and internet plans show preset packages; electricity lets you enter any supported amount.'],
             ['Save your token or receipt', 'Prepaid electricity tokens appear instantly on screen, by email and inside your order history.'],
         ],
-        'cta'   => ['Pay a bill', 'bills.php'],
+        'cta'   => ['Pay a bill', 'bills'],
     ],
     'gaming' => [
         'cat'   => 'Gaming',
@@ -80,7 +80,7 @@ $guides = [
             ['Redeem directly in the store', 'Paste the code inside the official PlayStation, Xbox, Steam or Nintendo redeem screen.'],
             ['Verify wallet credit', 'Balances update immediately and are ready for games, add-ons or memberships.'],
         ],
-        'cta'   => ['Open Gaming Region Guide', 'gaming-regions.php'],
+        'cta'   => ['Open Gaming Region Guide', 'gaming-regions'],
     ],
 ];
 
@@ -109,7 +109,7 @@ require __DIR__ . '/partials/head.php';
                                 <?php foreach ($guides as $key => $g): ?>
                                     <?php $on = $key === $activeKey; ?>
                                     <a
-                                        href="guides.php?g=<?= $key ?>"
+                                        href="guides?g=<?= $key ?>"
                                         class="-ml-px flex items-center gap-2.5 border-l-2 py-2 pl-4 text-sm font-medium transition <?= $on ? 'border-[#2F5BFF] font-semibold text-[#2F5BFF]' : 'border-transparent text-[#4B5563] hover:border-slate-300 hover:text-[#111827]' ?>"
                                     >
                                         <i class="<?= htmlspecialchars($g['icon'], ENT_QUOTES, 'UTF-8') ?> text-base leading-none"></i>
@@ -121,9 +121,9 @@ require __DIR__ . '/partials/head.php';
                             <div class="mt-8 border-t border-[#EAECEF] pt-6">
                                 <p class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">More resources</p>
                                 <div class="mt-3 flex flex-col gap-2 text-sm font-medium text-[#4B5563]">
-                                    <a href="country-guides.php" class="transition hover:text-[#2F5BFF]">Country guides &rarr;</a>
-                                    <a href="help.php" class="transition hover:text-[#2F5BFF]">Help Centre &rarr;</a>
-                                    <a href="faqs.php" class="transition hover:text-[#2F5BFF]">All FAQs &rarr;</a>
+                                    <a href="country-guides" class="transition hover:text-[#2F5BFF]">Country guides &rarr;</a>
+                                    <a href="help" class="transition hover:text-[#2F5BFF]">Help Centre &rarr;</a>
+                                    <a href="faqs" class="transition hover:text-[#2F5BFF]">All FAQs &rarr;</a>
                                 </div>
                             </div>
                         </div>
@@ -163,7 +163,7 @@ require __DIR__ . '/partials/head.php';
                                 <span><?= htmlspecialchars($active['cta'][0], ENT_QUOTES, 'UTF-8') ?></span>
                                 <i class="ri-arrow-right-line text-base"></i>
                             </a>
-                            <a href="contact.php" class="text-sm font-semibold text-[#4B5563] transition hover:text-[#2F5BFF]">
+                            <a href="contact" class="text-sm font-semibold text-[#4B5563] transition hover:text-[#2F5BFF]">
                                 Need help with this step?
                             </a>
                         </div>

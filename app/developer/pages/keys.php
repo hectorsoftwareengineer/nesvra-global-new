@@ -108,7 +108,7 @@ html[data-theme="dark"] .nv-dkeys-pill--revoked { color: #fca5a5; }
     <?php if (!$dkIsApproved): ?>
         <div class="nv-dkeys-banner" role="note">
             <span><strong>Live keys are locked:</strong> Production access is currently <em><?= $dkE($dkProdStatus) ?></em>. Only <code>nv_test_</code> sandbox keys can be created until approved.</span>
-            <a href="index.php?page=production">Request production access &rarr;</a>
+            <a href="./?page=production">Request production access &rarr;</a>
         </div>
     <?php endif; ?>
 
@@ -206,7 +206,7 @@ html[data-theme="dark"] .nv-dkeys-pill--revoked { color: #fca5a5; }
 
     <?php if (!$dkIsApproved): ?>
                 <div class="nv-dkeys-locknote">
-                    Live (<code>nv_live_</code>) key creation is disabled until Compliance approves your <a href="index.php?page=production" style="font-weight:700;color:#b45309">Production access</a> request.
+                    Live (<code>nv_live_</code>) key creation is disabled until Compliance approves your <a href="./?page=production" style="font-weight:700;color:#b45309">Production access</a> request.
                 </div>
             <?php endif; ?>
             <div class="nv-dkeys-mfoot">

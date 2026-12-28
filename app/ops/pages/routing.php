@@ -195,7 +195,7 @@ html[data-theme="dark"] .nv-ops-cov-search { background: var(--nv-card-2); }
                             <td data-label="HTTP"><span class="nv-pill <?= $rtE($cls) ?> nv-mono"><?= $rtE($code) ?></span></td>
                             <td class="is-right nv-mono" data-label="Latency"><?= $rtE(number_format((int) $lg['latency_ms'])) ?>ms</td>
                             <td data-label="Order ref">
-                                <a class="nv-mono" href="index.php?page=investigate&amp;q=<?= urlencode((string) $lg['ref']) ?>" style="color:var(--nv-brand-blue,#2b5bff);font-weight:600"><?= $rtE($lg['ref']) ?></a>
+                                <a class="nv-mono" href="./?page=investigate&amp;q=<?= urlencode((string) $lg['ref']) ?>" style="color:var(--nv-brand-blue,#2b5bff);font-weight:600"><?= $rtE($lg['ref']) ?></a>
                             </td>
                             <td class="is-right nv-mono" data-label="Time" style="font-size:12px;color:var(--nv-muted)"><?= $rtE($lg['time_utc']) ?></td>
                         </tr>

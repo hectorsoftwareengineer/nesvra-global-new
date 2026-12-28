@@ -5,14 +5,14 @@ require_once __DIR__ . '/data/platform-api.php';
 $pageTitle = 'Whole Marketplace | NESVRA Global';
 
 $categories = [
-    ['label' => 'Travel eSIM',   'href' => 'esim.php',        'icon' => 'ri-sim-card-2-line', 'bg' => '#2F5BFF', 'ink' => '#FFFFFF'],
-    ['label' => 'Airtime',       'href' => 'airtime.php',     'icon' => 'ri-smartphone-line', 'bg' => '#FF8A00', 'ink' => '#1B1206'],
-    ['label' => 'Mobile data',   'href' => 'mobile-data.php', 'icon' => 'ri-wifi-line',       'bg' => '#FFE0B5', 'ink' => '#1B1206'],
-    ['label' => 'Gift cards',    'href' => 'gift-cards.php',  'icon' => 'ri-gift-2-line',     'bg' => '#F3E8D6', 'ink' => '#1D1B2E'],
-    ['label' => 'Gaming',        'href' => 'gaming.php',      'icon' => 'ri-gamepad-line',    'bg' => '#7A5CFA', 'ink' => '#FFFFFF'],
-    ['label' => 'Software',      'href' => 'software.php',    'icon' => 'ri-apps-2-line',     'bg' => '#CDEFE0', 'ink' => '#0B2A22'],
-    ['label' => 'Pay bills',     'href' => 'bills.php',       'icon' => 'ri-bill-line',       'bg' => '#FFD3DF', 'ink' => '#3A0F1C'],
-    ['label' => 'Deals',         'href' => 'deals.php',       'icon' => 'ri-price-tag-3-line','bg' => '#DDE3F4', 'ink' => '#0B1B3F'],
+    ['label' => 'Travel eSIM',   'href' => 'esim',        'icon' => 'ri-sim-card-2-line', 'bg' => '#2F5BFF', 'ink' => '#FFFFFF'],
+    ['label' => 'Airtime',       'href' => 'airtime',     'icon' => 'ri-smartphone-line', 'bg' => '#FF8A00', 'ink' => '#1B1206'],
+    ['label' => 'Mobile data',   'href' => 'mobile-data', 'icon' => 'ri-wifi-line',       'bg' => '#FFE0B5', 'ink' => '#1B1206'],
+    ['label' => 'Gift cards',    'href' => 'gift-cards',  'icon' => 'ri-gift-2-line',     'bg' => '#F3E8D6', 'ink' => '#1D1B2E'],
+    ['label' => 'Gaming',        'href' => 'gaming',      'icon' => 'ri-gamepad-line',    'bg' => '#7A5CFA', 'ink' => '#FFFFFF'],
+    ['label' => 'Software',      'href' => 'software',    'icon' => 'ri-apps-2-line',     'bg' => '#CDEFE0', 'ink' => '#0B2A22'],
+    ['label' => 'Pay bills',     'href' => 'bills',       'icon' => 'ri-bill-line',       'bg' => '#FFD3DF', 'ink' => '#3A0F1C'],
+    ['label' => 'Deals',         'href' => 'deals',       'icon' => 'ri-price-tag-3-line','bg' => '#DDE3F4', 'ink' => '#0B1B3F'],
 ];
 
 $mkAllCatalog = nv_platform_gift_cards('');
@@ -44,11 +44,11 @@ $mkSoftware = [];
 foreach ($mkAllCatalog as $item) {
     $division = (string) ($item['division'] ?? '');
     if ($division === 'gift-cards' && count($mkGiftCards) < 4) {
-        $mkGiftCards[] = $mkMapCard($item, 'gift-card.php');
+        $mkGiftCards[] = $mkMapCard($item, 'gift-card');
     } elseif ($division === 'gaming' && count($mkGaming) < 4) {
-        $mkGaming[] = $mkMapCard($item, 'gaming-item.php');
+        $mkGaming[] = $mkMapCard($item, 'gaming-item');
     } elseif ($division === 'digital-products' && count($mkSoftware) < 4) {
-        $mkSoftware[] = $mkMapCard($item, 'software-item.php');
+        $mkSoftware[] = $mkMapCard($item, 'software-item');
     }
 }
 
@@ -67,7 +67,7 @@ require __DIR__ . '/partials/head.php';
             <div class="relative z-10 mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16">
                 <div class="max-w-2xl" data-aos="fade-up">
                     <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs font-semibold text-[#0B1B3F]/60">
-                        <a href="index.php" class="transition hover:text-[#0B1B3F]">Home</a>
+                        <a href="./" class="transition hover:text-[#0B1B3F]">Home</a>
                         <i class="ri-arrow-right-s-line text-sm"></i>
                         <span class="text-royal">Marketplace</span>
                     </nav>
@@ -109,7 +109,7 @@ require __DIR__ . '/partials/head.php';
                         <p class="text-[13px] font-semibold text-[#E8553D]">Gift cards</p>
                         <h2 class="mt-1 font-heading text-2xl font-semibold tracking-[-0.02em] text-[#111827] sm:text-3xl">Popular digital cards</h2>
                     </div>
-                    <a href="gift-cards.php" class="inline-flex items-center gap-1 text-sm font-semibold text-dark hover:text-brand-orange">
+                    <a href="gift-cards" class="inline-flex items-center gap-1 text-sm font-semibold text-dark hover:text-brand-orange">
                         <span>All gift cards</span><i class="ri-arrow-right-line"></i>
                     </a>
                 </div>
@@ -129,7 +129,7 @@ require __DIR__ . '/partials/head.php';
                         <p class="text-[13px] font-semibold text-[#7A5CFA]">Gaming</p>
                         <h2 class="mt-1 font-heading text-2xl font-semibold tracking-[-0.02em] text-[#111827] sm:text-3xl">Credits &amp; keys</h2>
                     </div>
-                    <a href="gaming.php" class="inline-flex items-center gap-1 text-sm font-semibold text-dark hover:text-[#7A5CFA]">
+                    <a href="gaming" class="inline-flex items-center gap-1 text-sm font-semibold text-dark hover:text-[#7A5CFA]">
                         <span>All gaming</span><i class="ri-arrow-right-line"></i>
                     </a>
                 </div>
@@ -149,7 +149,7 @@ require __DIR__ . '/partials/head.php';
                         <p class="text-[13px] font-semibold text-[#0F9D75]">Software</p>
                         <h2 class="mt-1 font-heading text-2xl font-semibold tracking-[-0.02em] text-[#111827] sm:text-3xl">Licences &amp; memberships</h2>
                     </div>
-                    <a href="software.php" class="inline-flex items-center gap-1 text-sm font-semibold text-dark hover:text-[#0F9D75]">
+                    <a href="software" class="inline-flex items-center gap-1 text-sm font-semibold text-dark hover:text-[#0F9D75]">
                         <span>All software</span><i class="ri-arrow-right-line"></i>
                     </a>
                 </div>

@@ -30,7 +30,7 @@ $ddocAllEndpoints = (static function (string $file): array {
     }
     $loaded = require $file;
     return is_array($loaded) ? $loaded : [];
-})(dirname(__DIR__, 3) . '/core/data/api-endpoints.php');
+})(dirname(__DIR__, 2) . '/data/api-endpoints.php');
 
 $ddocAllowedModules = [
     'Catalogue',
@@ -1531,9 +1531,9 @@ $ddocCtxJson       = json_encode([
                 </p>
             </div>
             <div class="nv-ddoc-topbar__actions">
-                <a href="index.php?page=console" class="nv-ddoc-btn nv-ddoc-btn--primary">Open Sandbox Console</a>
-                <a href="index.php?page=keys" class="nv-ddoc-btn">API Keys</a>
-                <a href="index.php?page=production" class="nv-ddoc-btn">Go Live</a>
+                <a href="./?page=console" class="nv-ddoc-btn nv-ddoc-btn--primary">Open Sandbox Console</a>
+                <a href="./?page=keys" class="nv-ddoc-btn">API Keys</a>
+                <a href="./?page=production" class="nv-ddoc-btn">Go Live</a>
             </div>
         </div>
 
@@ -1587,8 +1587,8 @@ $ddocCtxJson       = json_encode([
                     <h2 class="nv-ddoc-h2">4-Step "Zero to First Live Order" Playbook</h2>
                     <p class="nv-ddoc-p">
                         Wire these external partner APIs into your backend before requesting live credentials in
-                        <a href="index.php?page=production" class="nv-ddoc-link">Production access</a> and funding your settlement wallet under
-                        <a href="index.php?page=billing" class="nv-ddoc-link">Billing &amp; wallet</a>.
+                        <a href="./?page=production" class="nv-ddoc-link">Production access</a> and funding your settlement wallet under
+                        <a href="./?page=billing" class="nv-ddoc-link">Billing &amp; wallet</a>.
                     </p>
                 </div>
                 <span class="nv-pill is-good">External Partner API</span>
@@ -1604,7 +1604,7 @@ $ddocCtxJson       = json_encode([
                         <code>api.nesvra.com/v1</code>
                         <code>Bearer nv_test_...</code>
                     </div>
-                    <a href="index.php?page=keys">API keys &amp; apps &rarr;</a>
+                    <a href="./?page=keys">API keys &amp; apps &rarr;</a>
                 </article>
                 <article class="nv-ddoc-step">
                     <span class="nv-ddoc-step__num">2</span>
@@ -1616,7 +1616,7 @@ $ddocCtxJson       = json_encode([
                         <code>POST /v1/bills/validate</code>
                         <code>GET /v1/esim/plans</code>
                     </div>
-                    <a href="index.php?page=docs&amp;section=reference" data-ddoc-jump="reference">Endpoint reference &rarr;</a>
+                    <a href="./?page=docs&amp;section=reference" data-ddoc-jump="reference">Endpoint reference &rarr;</a>
                 </article>
                 <article class="nv-ddoc-step">
                     <span class="nv-ddoc-step__num">3</span>
@@ -1627,7 +1627,7 @@ $ddocCtxJson       = json_encode([
                         <code>Idempotency-Key: uuid</code>
                         <code>GET /v1/orders/{reference}</code>
                     </div>
-                    <a href="index.php?page=docs&amp;section=auth" data-ddoc-jump="auth">Auth &amp; idempotency &rarr;</a>
+                    <a href="./?page=docs&amp;section=auth" data-ddoc-jump="auth">Auth &amp; idempotency &rarr;</a>
                 </article>
                 <article class="nv-ddoc-step">
                     <span class="nv-ddoc-step__num">4</span>
@@ -1638,7 +1638,7 @@ $ddocCtxJson       = json_encode([
                         <code>order.completed</code>
                         <code>order.failed</code>
                     </div>
-                    <a href="index.php?page=docs&amp;section=webhooks" data-ddoc-jump="webhooks">Webhook HMAC guide &rarr;</a>
+                    <a href="./?page=docs&amp;section=webhooks" data-ddoc-jump="webhooks">Webhook HMAC guide &rarr;</a>
                 </article>
             </div>
 
@@ -1676,7 +1676,7 @@ $ddocCtxJson       = json_encode([
                 <p class="nv-ddoc-p">
                     All endpoints accept and return UTF-8 JSON over HTTPS. The examples below are pre-filled for
                     <strong data-ddoc-app-name><?= $ddocEsc($ddocInitAppNm) ?></strong> using region <code><?= $ddocEsc($ddocCountryCode) ?></code> and currency <code><?= $ddocEsc($ddocCurrency) ?></code>. Manage or rotate keys anytime in
-                    <a href="index.php?page=keys" class="nv-ddoc-link">API keys &amp; apps</a>.
+                    <a href="./?page=keys" class="nv-ddoc-link">API keys &amp; apps</a>.
                 </p>
 
                 <div class="nv-ddoc-codebox" data-ddoc-codegroup>
@@ -1691,7 +1691,7 @@ $ddocCtxJson       = json_encode([
                     </div>
                     <pre class="nv-ddoc-pre" data-ddoc-code="curl" data-ddoc-tpl="quick.curl"><?= $ddocEsc($ddocQuickCurl) ?></pre>
                     <pre class="nv-ddoc-pre" data-ddoc-code="node" data-ddoc-tpl="quick.node" hidden><?= $ddocEsc($ddocQuickNode) ?></pre>
-                    <pre class="nv-ddoc-pre" data-ddoc-code="php" data-ddoc-tpl="quick.php" hidden><?= $ddocEsc($ddocQuickPhp) ?></pre>
+                    <pre class="nv-ddoc-pre" data-ddoc-code="php" data-ddoc-tpl="quick" hidden><?= $ddocEsc($ddocQuickPhp) ?></pre>
                     <pre class="nv-ddoc-pre" data-ddoc-code="python" data-ddoc-tpl="quick.python" hidden><?= $ddocEsc($ddocQuickPython) ?></pre>
                 </div>
 
@@ -1699,8 +1699,8 @@ $ddocCtxJson       = json_encode([
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                     <span>
                         Keep secret API keys strictly on your backend server. Track your integration readiness in the
-                        <a href="index.php?page=checklist" class="nv-ddoc-link">Go-live checklist</a> or submit your live review under
-                        <a href="index.php?page=production" class="nv-ddoc-link">Production access</a>.
+                        <a href="./?page=checklist" class="nv-ddoc-link">Go-live checklist</a> or submit your live review under
+                        <a href="./?page=production" class="nv-ddoc-link">Production access</a>.
                     </span>
                 </div>
             </div>
@@ -1715,7 +1715,7 @@ $ddocCtxJson       = json_encode([
                             Deterministic triggers for happy paths, async polling, low wallet balance, validation errors, rate limits, and supplier timeouts.
                         </p>
                     </div>
-                    <a href="index.php?page=console" class="nv-ddoc-btn nv-ddoc-btn--sm">Open Console</a>
+                    <a href="./?page=console" class="nv-ddoc-btn nv-ddoc-btn--sm">Open Console</a>
                 </div>
 
                 <div class="nv-ddoc-table-wrap">
@@ -1754,7 +1754,7 @@ $ddocCtxJson       = json_encode([
                                     </td>
                                     <td data-label="Expected behavior"><?= $ddocEsc($__sc['summary'] ?? '') ?></td>
                                     <td data-label="Action" style="text-align:right;white-space:nowrap">
-                                        <a href="index.php?page=console&amp;scenario=<?= rawurlencode($__scId) ?>" class="nv-ddoc-btn nv-ddoc-btn--sm">Test in Console</a>
+                                        <a href="./?page=console&amp;scenario=<?= rawurlencode($__scId) ?>" class="nv-ddoc-btn nv-ddoc-btn--sm">Test in Console</a>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
@@ -1772,7 +1772,7 @@ $ddocCtxJson       = json_encode([
                     Authenticate server-to-server calls using your application secret in the <code>Authorization</code> header as a bearer token. Sandbox keys start with <code>nv_test_</code> and production keys start with <code>nv_live_</code>.
                 </p>
                 <p class="nv-ddoc-p">
-                    When rotating keys in <a href="index.php?page=keys" class="nv-ddoc-link">API keys &amp; apps</a>, the previous secret remains valid during a 24-hour grace window so you can deploy updates without downtime. Highlighted scopes below are active on <strong data-ddoc-app-name><?= $ddocEsc($ddocInitAppNm) ?></strong>:
+                    When rotating keys in <a href="./?page=keys" class="nv-ddoc-link">API keys &amp; apps</a>, the previous secret remains valid during a 24-hour grace window so you can deploy updates without downtime. Highlighted scopes below are active on <strong data-ddoc-app-name><?= $ddocEsc($ddocInitAppNm) ?></strong>:
                 </p>
                 <div class="nv-ddoc-scopes" id="nv-ddoc-scope-list" aria-label="Available API scopes">
                     <?php
@@ -1824,7 +1824,7 @@ $ddocCtxJson       = json_encode([
                     </div>
                     <pre class="nv-ddoc-pre" data-ddoc-code="curl" data-ddoc-tpl="auth.curl"><?= $ddocEsc($ddocAuthCurl) ?></pre>
                     <pre class="nv-ddoc-pre" data-ddoc-code="node" data-ddoc-tpl="auth.node" hidden><?= $ddocEsc($ddocAuthNode) ?></pre>
-                    <pre class="nv-ddoc-pre" data-ddoc-code="php" data-ddoc-tpl="auth.php" hidden><?= $ddocEsc($ddocAuthPhp) ?></pre>
+                    <pre class="nv-ddoc-pre" data-ddoc-code="php" data-ddoc-tpl="auth" hidden><?= $ddocEsc($ddocAuthPhp) ?></pre>
                     <pre class="nv-ddoc-pre" data-ddoc-code="python" data-ddoc-tpl="auth.python" hidden><?= $ddocEsc($ddocAuthPython) ?></pre>
                 </div>
             </div>
@@ -1839,7 +1839,7 @@ $ddocCtxJson       = json_encode([
                         <span id="nv-ddoc-ref-count"><?= $ddocEndpointCount ?></span> external partner APIs across <?= count($ddocModuleCounts) ?> modules. Internal customer session routes are excluded.
                     </p>
                 </div>
-                <a href="index.php?page=console" class="nv-ddoc-btn nv-ddoc-btn--sm">Try in Console</a>
+                <a href="./?page=console" class="nv-ddoc-btn nv-ddoc-btn--sm">Try in Console</a>
             </div>
 
             <div class="nv-ddoc-ref-toolbar">
@@ -1911,7 +1911,7 @@ $ddocCtxJson       = json_encode([
                                 <?php if ($__ep['idempotent']): ?>
                                     <span class="nv-ddoc-tag">Idempotent</span>
                                 <?php endif; ?>
-                                <a href="<?= $ddocEsc(!empty($__ep['console_ep']) ? 'index.php?page=console&endpoint=' . rawurlencode($__ep['console_ep']) : 'index.php?page=console') ?>" class="nv-ddoc-btn nv-ddoc-btn--sm">Try in Console</a>
+                                <a href="<?= $ddocEsc(!empty($__ep['console_ep']) ? './?page=console&endpoint=' . rawurlencode($__ep['console_ep']) : './?page=console') ?>" class="nv-ddoc-btn nv-ddoc-btn--sm">Try in Console</a>
                             </div>
                         </div>
 
@@ -1954,7 +1954,7 @@ $ddocCtxJson       = json_encode([
                     <div>
                         <h2 class="nv-ddoc-h2">HMAC-SHA256 webhook signature verification</h2>
                     </div>
-                    <a href="index.php?page=webhooks" class="nv-ddoc-btn nv-ddoc-btn--sm">Manage webhooks</a>
+                    <a href="./?page=webhooks" class="nv-ddoc-btn nv-ddoc-btn--sm">Manage webhooks</a>
                 </div>
                 <p class="nv-ddoc-p">
                     Every delivery to your active endpoint <code id="nv-ddoc-wh-url"><?= $ddocEsc($ddocWebhookUrl) ?></code> includes <code>X-Nesvra-Timestamp</code> and <code>X-Nesvra-Signature</code> computed as
@@ -1973,7 +1973,7 @@ $ddocCtxJson       = json_encode([
                     </div>
                     <pre class="nv-ddoc-pre" data-ddoc-code="curl" data-ddoc-tpl="hmac.curl"><?= $ddocEsc($ddocHmacCurl) ?></pre>
                     <pre class="nv-ddoc-pre" data-ddoc-code="node" data-ddoc-tpl="hmac.node" hidden><?= $ddocEsc($ddocHmacNode) ?></pre>
-                    <pre class="nv-ddoc-pre" data-ddoc-code="php" data-ddoc-tpl="hmac.php" hidden><?= $ddocEsc($ddocHmacPhp) ?></pre>
+                    <pre class="nv-ddoc-pre" data-ddoc-code="php" data-ddoc-tpl="hmac" hidden><?= $ddocEsc($ddocHmacPhp) ?></pre>
                     <pre class="nv-ddoc-pre" data-ddoc-code="python" data-ddoc-tpl="hmac.python" hidden><?= $ddocEsc($ddocHmacPython) ?></pre>
                 </div>
 
@@ -1992,7 +1992,7 @@ $ddocCtxJson       = json_encode([
                     <h2 class="nv-ddoc-h2">Subscribed event types</h2>
                     <p class="nv-ddoc-muted">Non-2xx responses are retried automatically with exponential backoff.</p>
                 </div>
-                <a href="index.php?page=webhooks&amp;tab=deliveries" class="nv-ddoc-btn nv-ddoc-btn--sm">Delivery history</a>
+                <a href="./?page=webhooks&amp;tab=deliveries" class="nv-ddoc-btn nv-ddoc-btn--sm">Delivery history</a>
             </div>
 
             <div class="nv-ddoc-table-wrap">
@@ -2023,8 +2023,8 @@ $ddocCtxJson       = json_encode([
                 <h2 class="nv-ddoc-h2">Standard error response envelope</h2>
                 <p class="nv-ddoc-p">
                     Every non-2xx API response returns a structured JSON object containing a machine-readable <code>code</code>, human-readable <code>message</code>, and correlation <code>request_id</code> you can inspect under
-                    <a href="index.php?page=logs" class="nv-ddoc-link">Request logs</a>. For wallet balance errors (<code>402</code>), top up your <?= $ddocEsc($ddocCurrency) ?> balance in
-                    <a href="index.php?page=billing" class="nv-ddoc-link">Billing &amp; wallet</a>.
+                    <a href="./?page=logs" class="nv-ddoc-link">Request logs</a>. For wallet balance errors (<code>402</code>), top up your <?= $ddocEsc($ddocCurrency) ?> balance in
+                    <a href="./?page=billing" class="nv-ddoc-link">Billing &amp; wallet</a>.
                 </p>
 
                 <div class="nv-ddoc-codebox" data-ddoc-singlecode>
@@ -2043,7 +2043,7 @@ $ddocCtxJson       = json_encode([
                     <h2 class="nv-ddoc-h2">HTTP status &amp; retry guidance</h2>
                     <p class="nv-ddoc-muted">Recommended handling for 4xx client responses, rate limiting, and 5xx supplier errors.</p>
                 </div>
-                <a href="index.php?page=logs&amp;tab=usage" class="nv-ddoc-btn nv-ddoc-btn--sm">Monitor 429 limits</a>
+                <a href="./?page=logs&amp;tab=usage" class="nv-ddoc-btn nv-ddoc-btn--sm">Monitor 429 limits</a>
             </div>
 
             <div class="nv-ddoc-table-wrap">
@@ -2189,7 +2189,7 @@ $ddocCtxJson       = json_encode([
                 'console.log(data.items);',
             ].join('\n'),
 
-            'quick.php': [
+            'quick': [
                 '<?php',
                 `// App: ${app.name} (${app.id})`,
                 `$ch = curl_init('${base}/catalogue/products?country=${country}&currency=${currency}');`,
@@ -2262,7 +2262,7 @@ $ddocCtxJson       = json_encode([
                 'console.log(order.id, order.status);',
             ].join('\n'),
 
-            'auth.php': [
+            'auth': [
                 '<?php',
                 `// App: ${app.name} (${app.id})`,
                 '$idempotencyKey = bin2hex(random_bytes(16));',
@@ -2352,7 +2352,7 @@ $ddocCtxJson       = json_encode([
                 '}',
             ].join('\n'),
 
-            'hmac.php': [
+            'hmac': [
                 '<?php',
                 `// Verify deliveries sent to ${whUrl}`,
                 'function verifyNesvraWebhook(string $rawBody, string $timestamp, string $signature, string $secret): bool',

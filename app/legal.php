@@ -58,7 +58,7 @@ require __DIR__ . '/partials/head.php';
                                 <?php foreach ($docs as $key => $d): ?>
                                     <?php $on = $key === $docKey; ?>
                                     <a
-                                        href="legal.php?doc=<?= $key ?>"
+                                        href="legal?doc=<?= $key ?>"
                                         class="-ml-px border-l-2 py-2 pl-4 text-sm font-medium transition <?= $on ? 'border-[#2F5BFF] font-semibold text-[#2F5BFF]' : 'border-transparent text-[#4B5563] hover:border-slate-300 hover:text-[#111827]' ?>"
                                     >
                                         <?= htmlspecialchars($d['title'], ENT_QUOTES, 'UTF-8') ?>

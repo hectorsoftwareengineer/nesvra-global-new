@@ -85,10 +85,10 @@ require __DIR__ . '/partials/head.php';
                         </p>
                     </div>
                     <div class="flex flex-wrap items-center gap-3">
-                        <a href="contact.php" class="btn-primary px-6 py-3 text-sm">
+                        <a href="contact" class="btn-primary px-6 py-3 text-sm">
                             <span>Contact security team</span>
                         </a>
-                        <a href="legal.php?doc=privacy" class="text-sm font-semibold text-[#0B1F5C] transition hover:text-brand-orange">
+                        <a href="legal?doc=privacy" class="text-sm font-semibold text-[#0B1F5C] transition hover:text-brand-orange">
                             Read Privacy Policy &rarr;
                         </a>
                     </div>

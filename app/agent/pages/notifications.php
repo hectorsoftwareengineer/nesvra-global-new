@@ -135,7 +135,7 @@ $unreadCnt = count(array_filter($nvAgentNotifs, static fn(array $n): bool => !em
 
         <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px">
             <button type="button" class="nv-btn-ghost" data-anot-close style="height:38px;padding:0 14px">Close</button>
-            <a id="nv-anot-mcta" href="index.php?page=overview" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Open section</a>
+            <a id="nv-anot-mcta" href="./?page=overview" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Open section</a>
         </div>
     </div>
 </div>
@@ -251,7 +251,7 @@ $unreadCnt = count(array_filter($nvAgentNotifs, static fn(array $n): bool => !em
                     amtRow.hidden = true;
                 }
                 const cta = document.getElementById('nv-anot-mcta');
-                cta.href = d.cta_url || 'index.php?page=overview';
+                cta.href = d.cta_url || './?page=overview';
                 cta.textContent = d.cta_lbl || 'Open section';
                 modal.hidden = false;
             } catch (e) {}

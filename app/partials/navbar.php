@@ -13,22 +13,22 @@ $navMegaMenus = [
         'label' => 'Shop',
         'cols' => [
             'Connectivity' => [
-                ['Travel eSIM', 'esim.php', 'ri-sim-card-2-line', 'Country, regional and global data plans'],
-                ['International airtime', 'airtime.php', 'ri-smartphone-line', 'Top up any supported phone, at home or abroad'],
-                ['Mobile data bundles', 'mobile-data.php', 'ri-wifi-line', 'Data plans by allowance and validity'],
-                ['Bulk recharge', 'bulk-airtime.php', 'ri-stack-line', 'Recharge many numbers from one CSV'],
+                ['Travel eSIM', 'esim', 'ri-sim-card-2-line', 'Country, regional and global data plans'],
+                ['International airtime', 'airtime', 'ri-smartphone-line', 'Top up any supported phone, at home or abroad'],
+                ['Mobile data bundles', 'mobile-data', 'ri-wifi-line', 'Data plans by allowance and validity'],
+                ['Bulk recharge', 'bulk-airtime', 'ri-stack-line', 'Recharge many numbers from one CSV'],
             ],
             'Gift cards & gaming' => [
-                ['Gift cards', 'gift-cards.php', 'ri-gift-2-line', 'Shopping, streaming, dining and travel brands'],
-                ['Gaming', 'gaming.php', 'ri-gamepad-line', 'Console, PC and mobile credits and keys'],
-                ['Brand directory', 'brands.php', 'ri-bookmark-3-line', 'Every brand, with where it works'],
-                ['Gaming region guide', 'gaming-regions.php', 'ri-map-2-line', 'Pick the right region before you buy'],
+                ['Gift cards', 'gift-cards', 'ri-gift-2-line', 'Shopping, streaming, dining and travel brands'],
+                ['Gaming', 'gaming', 'ri-gamepad-line', 'Console, PC and mobile credits and keys'],
+                ['Brand directory', 'brands', 'ri-bookmark-3-line', 'Every brand, with where it works'],
+                ['Gaming region guide', 'gaming-regions', 'ri-map-2-line', 'Pick the right region before you buy'],
             ],
             'Software, bills & more' => [
-                ['Software and subscriptions', 'software.php', 'ri-apps-2-line', 'Licences, memberships and activation codes'],
-                ['Pay bills', 'bills.php', 'ri-bill-line', 'Electricity, TV, internet and water'],
-                ['Deals and offers', 'deals.php', 'ri-price-tag-3-line', 'Current promotions with clear terms'],
-                ['Whole marketplace', 'marketplace.php', 'ri-store-3-line', 'Browse every category in one place'],
+                ['Software and subscriptions', 'software', 'ri-apps-2-line', 'Licences, memberships and activation codes'],
+                ['Pay bills', 'bills', 'ri-bill-line', 'Electricity, TV, internet and water'],
+                ['Deals and offers', 'deals', 'ri-price-tag-3-line', 'Current promotions with clear terms'],
+                ['Whole marketplace', 'marketplace', 'ri-store-3-line', 'Browse every category in one place'],
             ],
         ],
         'feature' => [
@@ -36,28 +36,28 @@ $navMegaMenus = [
             'title' => 'Land connected',
             'desc'  => 'Install an eSIM before you fly and switch it on when you arrive. No roaming surprises.',
             'cta'   => 'Shop eSIM plans',
-            'href'  => 'esim.php',
+            'href'  => 'esim',
             'icon'  => 'ri-sim-card-2-line',
-            'image' => '../assets/img/media/happy-traveller.webp',
+            'image' => 'assets/img/media/happy-traveller.webp',
         ],
     ],
     'travel' => [
         'label' => 'Travel',
         'cols' => [
             'Book' => [
-                ['Flights', 'flights.php', 'ri-plane-line', 'One-way, return and multi-city'],
-                ['Hotels', 'hotels.php', 'ri-hotel-line', 'Rooms with clear cancellation rules'],
-                ['Plan a trip', 'travel.php', 'ri-suitcase-3-line', 'Flights, stays and connectivity together'],
+                ['Flights', 'flights', 'ri-plane-line', 'One-way, return and multi-city'],
+                ['Hotels', 'hotels', 'ri-hotel-line', 'Rooms with clear cancellation rules'],
+                ['Plan a trip', 'travel', 'ri-suitcase-3-line', 'Flights, stays and connectivity together'],
             ],
             'Travel extras' => [
-                ['Travel eSIM', 'esim.php', 'ri-sim-card-2-line', 'Data for your destination'],
-                ['Travel gift cards', 'gift-cards.php?cat=travel', 'ri-gift-2-line', 'Gifts for the traveller in your life'],
-                ['Device compatibility', 'esim-setup.php?tab=compatibility', 'ri-smartphone-line', 'Check your phone supports eSIM'],
+                ['Travel eSIM', 'esim', 'ri-sim-card-2-line', 'Data for your destination'],
+                ['Travel gift cards', 'gift-cards?cat=travel', 'ri-gift-2-line', 'Gifts for the traveller in your life'],
+                ['Device compatibility', 'esim-setup?tab=compatibility', 'ri-smartphone-line', 'Check your phone supports eSIM'],
             ],
             'Help' => [
-                ['Travel help and policies', 'travel-help.php', 'ri-question-line', 'Changes, cancellations and refunds'],
-                ['Travel terms', 'travel-help.php#terms', 'ri-file-list-3-line', 'The rules for bookings'],
-                ['Manage a booking', 'travel-manage.php', 'ri-bookmark-3-line', 'Tickets, changes and refund tracking'],
+                ['Travel help and policies', 'travel-help', 'ri-question-line', 'Changes, cancellations and refunds'],
+                ['Travel terms', 'travel-help#terms', 'ri-file-list-3-line', 'The rules for bookings'],
+                ['Manage a booking', 'travel-manage', 'ri-bookmark-3-line', 'Tickets, changes and refund tracking'],
             ],
         ],
         'feature' => [
@@ -65,7 +65,7 @@ $navMegaMenus = [
             'title' => 'Plan the whole trip',
             'desc'  => 'Search flights and hotels, then add an eSIM so you are online the moment you land.',
             'cta'   => 'Explore travel',
-            'href'  => 'travel.php',
+            'href'  => 'travel',
             'icon'  => 'ri-plane-line',
             'image' => 'assets/images/travel-hotel.jpg',
         ],
@@ -74,19 +74,19 @@ $navMegaMenus = [
         'label' => 'Business',
         'cols' => [
             'Sell with NESVRA' => [
-                ['Become an agent', 'business-agents.php', 'ri-user-star-line', 'Earn commission on every sale'],
-                ['Become a merchant', 'business-merchants.php', 'ri-store-2-line', 'Add digital products to your store or app'],
-                ['Affiliate programme', 'business-affiliate.php', 'ri-links-line', 'Earn by recommending NESVRA'],
+                ['Become an agent', 'business-agents', 'ri-user-star-line', 'Earn commission on every sale'],
+                ['Become a merchant', 'business-merchants', 'ri-store-2-line', 'Add digital products to your store or app'],
+                ['Affiliate programme', 'business-affiliate', 'ri-links-line', 'Earn by recommending NESVRA'],
             ],
             'For organisations' => [
-                ['Corporate solutions', 'business-corporate.php', 'ri-building-2-line', 'Budgets, approvals and bulk orders'],
-                ['Bulk purchasing', 'bulk-airtime.php', 'ri-stack-line', 'Gift cards, airtime and data at scale'],
-                ['Employee rewards', 'business-corporate.php', 'ri-award-line', 'Recognise teams with instant rewards'],
+                ['Corporate solutions', 'business-corporate', 'ri-building-2-line', 'Budgets, approvals and bulk orders'],
+                ['Bulk purchasing', 'bulk-airtime', 'ri-stack-line', 'Gift cards, airtime and data at scale'],
+                ['Employee rewards', 'business-corporate', 'ri-award-line', 'Recognise teams with instant rewards'],
             ],
             'Platform' => [
-                ['White-label services', 'business-white-label.php', 'ri-paint-brush-line', 'Your own branded digital store'],
-                ['Partner programme', 'business-partners.php', 'ri-shake-hands-line', 'Supply, distribution and technology'],
-                ['Developer API', 'developers.php', 'ri-code-s-slash-line', 'Catalogue, orders and webhooks'],
+                ['White-label services', 'business-white-label', 'ri-paint-brush-line', 'Your own branded digital store'],
+                ['Partner programme', 'business-partners', 'ri-shake-hands-line', 'Supply, distribution and technology'],
+                ['Developer API', 'developers', 'ri-code-s-slash-line', 'Catalogue, orders and webhooks'],
             ],
         ],
         'feature' => [
@@ -94,28 +94,28 @@ $navMegaMenus = [
             'title' => 'Grow with NESVRA',
             'desc'  => 'Agents, merchants, corporate buyers and partners on one platform with one catalogue.',
             'cta'   => 'Talk to our team',
-            'href'  => 'business-contact.php',
+            'href'  => 'business-contact',
             'icon'  => 'ri-briefcase-4-line',
-            'image' => '../assets/img/media/cta-wide.webp',
+            'image' => 'assets/img/media/cta-wide.webp',
         ],
     ],
     'developers' => [
         'label' => 'Developers',
         'cols' => [
             'Start building' => [
-                ['Developer overview', 'developers.php?doc=overview', 'ri-code-s-slash-line', 'What you can build with NESVRA'],
-                ['Getting started', 'developers.php?doc=getting-started', 'ri-rocket-line', 'From sign-up to your first sandbox order'],
-                ['Authentication', 'developers.php?doc=authentication', 'ri-key-2-line', 'Keys, scopes and request signing'],
+                ['Developer overview', 'developers?doc=overview', 'ri-code-s-slash-line', 'What you can build with NESVRA'],
+                ['Getting started', 'developers?doc=getting-started', 'ri-rocket-line', 'From sign-up to your first sandbox order'],
+                ['Authentication', 'developers?doc=authentication', 'ri-key-2-line', 'Keys, scopes and request signing'],
             ],
             'Reference' => [
-                ['API reference', 'developers.php?doc=reference', 'ri-book-open-line', 'Endpoints, parameters and responses'],
-                ['Webhooks', 'developers.php?doc=webhooks', 'ri-webhook-line', 'Receive and verify events'],
-                ['Errors and rate limits', 'developers.php?doc=errors', 'ri-error-warning-line', 'Codes, retries and limits'],
+                ['API reference', 'developers?doc=reference', 'ri-book-open-line', 'Endpoints, parameters and responses'],
+                ['Webhooks', 'developers?doc=webhooks', 'ri-webhook-line', 'Receive and verify events'],
+                ['Errors and rate limits', 'developers?doc=errors', 'ri-error-warning-line', 'Codes, retries and limits'],
             ],
             'Tools' => [
-                ['Sandbox', 'developers.php?doc=sandbox', 'ri-flask-line', 'Test numbers and outcomes'],
-                ['SDKs and examples', 'developers.php?doc=sdks', 'ri-terminal-box-line', 'Code for common languages'],
-                ['API status', 'developers.php?doc=status', 'ri-pulse-line', 'Component status and incidents'],
+                ['Sandbox', 'developers?doc=sandbox', 'ri-flask-line', 'Test numbers and outcomes'],
+                ['SDKs and examples', 'developers?doc=sdks', 'ri-terminal-box-line', 'Code for common languages'],
+                ['API status', 'developers?doc=status', 'ri-pulse-line', 'Component status and incidents'],
             ],
         ],
         'feature' => [
@@ -123,7 +123,7 @@ $navMegaMenus = [
             'title' => 'Ship in days, not months',
             'desc'  => 'One integration for gift cards, recharge, eSIM and more, with signed webhooks and idempotent orders.',
             'cta'   => 'Open developer workspace',
-            'href'  => 'developers.php?doc=sandbox',
+            'href'  => 'developers?doc=sandbox',
             'icon'  => 'ri-terminal-window-line',
             'image' => 'assets/images/globe-bg.png',
         ],
@@ -132,21 +132,21 @@ $navMegaMenus = [
         'label' => 'Resources',
         'cols' => [
             'Get help' => [
-                ['Help Centre', 'help.php', 'ri-question-line', 'Orders, payments, delivery and accounts'],
-                ['Frequently asked questions', 'faqs.php', 'ri-questionnaire-line', 'Quick answers'],
-                ['Contact support', 'contact.php', 'ri-customer-service-2-line', 'Rihana or a person'],
-                ['Track an order', 'track-order.php', 'ri-truck-line', 'Status with your reference'],
+                ['Help Centre', 'help', 'ri-question-line', 'Orders, payments, delivery and accounts'],
+                ['Frequently asked questions', 'faqs', 'ri-questionnaire-line', 'Quick answers'],
+                ['Contact support', 'contact', 'ri-customer-service-2-line', 'Rihana or a person'],
+                ['Track an order', 'track-order', 'ri-truck-line', 'Status with your reference'],
             ],
             'Learn' => [
-                ['Knowledge Centre', 'guides.php', 'ri-book-2-line', 'Practical guides for every service'],
-                ['eSIM installation', 'esim-setup.php?tab=installation', 'ri-install-line', 'iPhone and Android, step by step'],
-                ['Product guides', 'guides.php?g=gift-cards', 'ri-compass-3-line', 'Redeem, activate and install'],
-                ['Country guides', 'country-guides.php', 'ri-earth-line', 'What NESVRA offers where you are'],
+                ['Knowledge Centre', 'guides', 'ri-book-2-line', 'Practical guides for every service'],
+                ['eSIM installation', 'esim-setup?tab=installation', 'ri-install-line', 'iPhone and Android, step by step'],
+                ['Product guides', 'guides?g=gift-cards', 'ri-compass-3-line', 'Redeem, activate and install'],
+                ['Country guides', 'country-guides', 'ri-earth-line', 'What NESVRA offers where you are'],
             ],
             'News' => [
-                ['Blog', 'blog.php', 'ri-article-line', 'Guides and stories'],
-                ['Newsroom', 'newsroom.php', 'ri-newspaper-line', 'Press releases and media'],
-                ['Service status', 'developers.php?doc=status', 'ri-pulse-line', 'Current status of each service'],
+                ['Blog', 'blog', 'ri-article-line', 'Guides and stories'],
+                ['Newsroom', 'newsroom', 'ri-newspaper-line', 'Press releases and media'],
+                ['Service status', 'developers?doc=status', 'ri-pulse-line', 'Current status of each service'],
             ],
         ],
         'feature' => [
@@ -154,43 +154,43 @@ $navMegaMenus = [
             'title' => 'Ask Rihana',
             'desc'  => 'Our assistant answers questions about products, delivery and your account, and hands over to a person when needed.',
             'cta'   => 'Get support',
-            'href'  => 'contact.php',
+            'href'  => 'contact',
             'icon'  => 'ri-sparkling-2-line',
-            'image' => '../assets/img/media/happy-customer.webp',
+            'image' => 'assets/img/media/happy-customer.webp',
         ],
     ],
 ];
 
 $navCompanyCards = [
-    ['About NESVRA',           'about.php',              'ri-building-4-line',       'Our mission and global reach'],
-    ['How NESVRA works',       'index.php#how-it-works', 'ri-compass-3-line',        'From search to delivery in minutes'],
-    ['Our services',           'marketplace.php',        'ri-apps-2-line',           'Eight digital services in one account'],
-    ['Countries and coverage', 'country-guides.php',     'ri-global-line',           '22 local markets and 249 countries'],
-    ['Security',               'security.php',           'ri-shield-keyhole-line',   '2-step verification, passkeys and alerts'],
-    ['Partnerships',           'business-partners.php',  'ri-shake-hands-line',      'Supply, distribution and white-label'],
-    ['Careers',                'careers.php',            'ri-team-line',             'Build cross-border digital commerce'],
-    ['Contact',                'contact.php',            'ri-chat-smile-2-line',     'Reach customer support or our sales team'],
+    ['About NESVRA',           'about',              'ri-building-4-line',       'Our mission and global reach'],
+    ['How NESVRA works',       './#how-it-works', 'ri-compass-3-line',        'From search to delivery in minutes'],
+    ['Our services',           'marketplace',        'ri-apps-2-line',           'Eight digital services in one account'],
+    ['Countries and coverage', 'country-guides',     'ri-global-line',           '22 local markets and 249 countries'],
+    ['Security',               'security',           'ri-shield-keyhole-line',   '2-step verification, passkeys and alerts'],
+    ['Partnerships',           'business-partners',  'ri-shake-hands-line',      'Supply, distribution and white-label'],
+    ['Careers',                'careers',            'ri-team-line',             'Build cross-border digital commerce'],
+    ['Contact',                'contact',            'ri-chat-smile-2-line',     'Reach customer support or our sales team'],
 ];
 
 $navPopularSearches = [
-    ['eSIM Europe', '#esim', 'ri-sim-card-2-line'],
-    ['Airtime Nigeria', '#airtime', 'ri-smartphone-line'],
-    ['Gaming credit', 'gaming.php', 'ri-gamepad-line'],
-    ['Streaming gift card', '#gift-cards', 'ri-netflix-fill'],
-    ['Flights', 'flights.php', 'ri-plane-line'],
+    ['eSIM Europe', './#esim', 'ri-sim-card-2-line'],
+    ['Airtime Nigeria', './#airtime', 'ri-smartphone-line'],
+    ['Gaming credit', 'gaming', 'ri-gamepad-line'],
+    ['Streaming gift card', './#gift-cards', 'ri-netflix-fill'],
+    ['Flights', 'flights', 'ri-plane-line'],
 ];
 
 $navQuickCategories = [
-    ['eSIM', '#esim', 'ri-sim-card-2-line'],
-    ['Airtime', '#airtime', 'ri-smartphone-line'],
-    ['Data', '#airtime', 'ri-wifi-line'],
-    ['Gift cards', '#gift-cards', 'ri-gift-2-line'],
-    ['Gaming', 'gaming.php', 'ri-gamepad-line'],
-    ['Software', 'software.php', 'ri-apps-2-line'],
-    ['Flights', 'flights.php', 'ri-plane-line'],
-    ['Hotels', 'hotels.php', 'ri-hotel-line'],
-    ['Bills', 'bills.php', 'ri-bill-line'],
-    ['Deals', '#marketplace', 'ri-price-tag-3-line'],
+    ['eSIM', './#esim', 'ri-sim-card-2-line'],
+    ['Airtime', './#airtime', 'ri-smartphone-line'],
+    ['Data', 'mobile-data', 'ri-wifi-line'],
+    ['Gift cards', './#gift-cards', 'ri-gift-2-line'],
+    ['Gaming', 'gaming', 'ri-gamepad-line'],
+    ['Software', 'software', 'ri-apps-2-line'],
+    ['Flights', 'flights', 'ri-plane-line'],
+    ['Hotels', 'hotels', 'ri-hotel-line'],
+    ['Bills', 'bills', 'ri-bill-line'],
+    ['Deals', 'deals', 'ri-price-tag-3-line'],
 ];
 ?>
 
@@ -202,9 +202,12 @@ $navQuickCategories = [
 ></div>
 
 <!-- Floating Morphing Glassmorphic Navbar (Contracts Smoothly on Scroll, Expands Downward on Hover) -->
+<?php require __DIR__ . '/campaign.php'; ?>
+
+<!-- Floating Morphing Glassmorphic Navbar (Contracts Smoothly on Scroll, Expands Downward on Hover) -->
 <header
     data-site-header
-    class="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-[padding] duration-500 ease-[cubic-bezier(0.25,0.8,0.25,1)] sm:px-6 sm:pt-4"
+    class="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-[padding,top] duration-300 ease-[cubic-bezier(0.25,0.8,0.25,1)] sm:px-6 sm:pt-4"
 >
     <div
         data-nav-shell
@@ -217,7 +220,7 @@ $navQuickCategories = [
 
             <!-- Left: Brand Logo -->
             <a
-                href="#hero"
+                href="./"
                 class="flex shrink-0 items-center gap-2 focus:outline-none"
                 aria-label="NESVRA Global home"
             >
@@ -270,9 +273,34 @@ $navQuickCategories = [
                     <i class="ri-search-line text-[18px] leading-none"></i>
                 </button>
 
+                <!-- Location & Currency Switcher Trigger -->
+                <?php
+                $nvNavCountry = $GLOBALS['NV_ACTIVE_COUNTRY'] ?? 'GLOBAL';
+                $nvNavCur = $GLOBALS['NV_ACTIVE_CUR'] ?? 'USD';
+                $nvNavLabel = ($nvNavCountry === 'GLOBAL' ? 'Global' : $nvNavCountry) . ' · ' . $nvNavCur;
+                $nvNavFlagSrc = $nvNavCountry !== 'GLOBAL' ? 'assets/img/flags/' . strtolower($nvNavCountry) . '.svg' : '';
+                ?>
+                <button
+                    type="button"
+                    data-nav-trigger="locale"
+                    aria-expanded="false"
+                    aria-controls="nav-panel-locale"
+                    aria-label="Country and currency"
+                    class="nav-pill-trigger hidden h-9 cursor-pointer items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/80 px-3 text-xs font-semibold text-[#1E293B] transition-all duration-200 hover:bg-white hover:text-royal sm:inline-flex"
+                >
+                    <span data-nav-locale-flag class="inline-flex h-4 w-4 shrink-0 items-center justify-center overflow-hidden rounded-full">
+                        <?php if ($nvNavFlagSrc !== ''): ?>
+                            <img src="<?= htmlspecialchars($nvNavFlagSrc, ENT_QUOTES, 'UTF-8') ?>" alt="" class="h-full w-full object-cover">
+                        <?php else: ?>
+                            <i class="ri-global-line text-sm leading-none text-royal"></i>
+                        <?php endif; ?>
+                    </span>
+                    <span data-nav-locale-label><?= htmlspecialchars($nvNavLabel, ENT_QUOTES, 'UTF-8') ?></span>
+                </button>
+
                 <!-- Wishlist -->
                 <a
-                    href="favourites.php"
+                    href="favourites"
                     aria-label="Favourites"
                     class="relative hidden h-10 w-10 items-center justify-center rounded-full text-[#1E293B] transition-all duration-200 hover:bg-white/90 hover:text-royal sm:flex"
                 >
@@ -286,7 +314,7 @@ $navQuickCategories = [
 
                 <!-- Cart -->
                 <a
-                    href="cart.php"
+                    href="cart"
                     aria-label="Shopping cart"
                     class="relative flex h-9 w-9 items-center justify-center rounded-full text-[#1E293B] transition-all duration-200 hover:bg-white/90 hover:text-royal sm:h-10 sm:w-10"
                 >
@@ -300,7 +328,7 @@ $navQuickCategories = [
 
                 <!-- AUTH STATE A (Logged Out): Brand-Orange "Sign in" Pill Button (Kept Orange, Medium Font) -->
                 <a
-                    href="login.php"
+                    href="login"
                     data-account-link
                     data-nav-signin
                     aria-label="Sign in"
@@ -322,7 +350,7 @@ $navQuickCategories = [
                     class="<?= $isLoggedInPreview ? 'inline-flex' : 'hidden' ?> relative ml-1 h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-brand-orange bg-white p-0.5 shadow-[0_4px_12px_rgba(8,31,92,0.14)] transition-transform duration-300 hover:scale-105"
                 >
                     <img
-                        src="../assets/img/media/happy-customer.webp"
+                        src="assets/img/media/happy-customer.webp"
                         alt="Account profile"
                         class="h-full w-full rounded-full object-cover"
                     >
@@ -544,6 +572,69 @@ $navQuickCategories = [
                         </form>
                     </div>
 
+                    <!-- ==================== PANEL: LOCALE & CURRENCY ==================== -->
+                    <div
+                        id="nav-panel-locale"
+                        data-nav-panel="locale"
+                        class="nav-panel hidden"
+                        role="region"
+                        aria-label="Country and currency preferences"
+                    >
+                        <div class="mx-auto max-w-2xl">
+                            <div class="flex items-center justify-between gap-4">
+                                <div>
+                                    <h3 class="font-heading text-base font-semibold text-[#0F172A]">Country &amp; display currency</h3>
+                                    <p class="mt-0.5 text-xs text-[#475569]">Syncs across the marketplace and all your NESVRA dashboards.</p>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 space-y-4">
+                                <div>
+                                    <span class="block text-xs font-semibold text-[#334155]">Country / Market</span>
+                                    <input type="hidden" data-nav-country value="<?= htmlspecialchars((string) ($GLOBALS['NV_ACTIVE_COUNTRY'] ?? 'GLOBAL'), ENT_QUOTES, 'UTF-8') ?>">
+                                    <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Country or market">
+                                        <?php foreach (($GLOBALS['NV_MARKETS'] ?? ['GLOBAL' => 'Global']) as $mCode => $mName):
+                                            $isCurCountry = ($mCode === ($GLOBALS['NV_ACTIVE_COUNTRY'] ?? 'GLOBAL'));
+                                            $mFlag = $mCode !== 'GLOBAL' ? 'assets/img/flags/' . strtolower((string) $mCode) . '.svg' : '';
+                                        ?>
+                                            <button
+                                                type="button"
+                                                data-nav-flag-opt="<?= htmlspecialchars((string) $mCode, ENT_QUOTES, 'UTF-8') ?>"
+                                                aria-pressed="<?= $isCurCountry ? 'true' : 'false' ?>"
+                                                class="flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition <?= $isCurCountry ? 'border-royal bg-[#EEF4FF] text-royal' : 'border-slate-200 bg-white text-[#1E293B] hover:border-royal/40' ?>"
+                                            >
+                                                <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-slate-200/80">
+                                                    <?php if ($mFlag !== ''): ?>
+                                                        <img src="<?= htmlspecialchars($mFlag, ENT_QUOTES, 'UTF-8') ?>" alt="" class="h-full w-full object-cover" loading="lazy">
+                                                    <?php else: ?>
+                                                        <i class="ri-global-line text-xs text-royal"></i>
+                                                    <?php endif; ?>
+                                                </span>
+                                                <span class="truncate"><?= htmlspecialchars((string) $mName, ENT_QUOTES, 'UTF-8') ?></span>
+                                            </button>
+                                        <?php endforeach; ?>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="nav-currency-sel" class="block text-xs font-semibold text-[#334155]">Display currency</label>
+                                    <select id="nav-currency-sel" data-nav-currency class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-[#0F172A] focus:border-royal focus:outline-none">
+                                        <?php foreach (($GLOBALS['NV_CURRENCIES'] ?? ['USD' => ['name' => 'US Dollar', 'symbol' => '$']]) as $cCode => $cMeta): ?>
+                                            <option value="<?= htmlspecialchars((string) $cCode, ENT_QUOTES, 'UTF-8') ?>"<?= $cCode === ($GLOBALS['NV_ACTIVE_CUR'] ?? 'USD') ? ' selected' : '' ?>>
+                                                <?= htmlspecialchars((string) $cCode . ' — ' . ($cMeta['name'] ?? $cCode), ENT_QUOTES, 'UTF-8') ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 flex items-center justify-end gap-2">
+                                <button type="button" data-nav-save-locale class="cursor-pointer rounded-full bg-royal px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-electric">
+                                    Save preferences
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- 9. LOGGED-IN ACCOUNT PANEL (Shown When Hovering/Clicking the Circled User Profile Avatar) -->
                     <div
                         id="nav-panel-account"
@@ -555,7 +646,7 @@ $navQuickCategories = [
                         <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                             <div class="flex items-center gap-3.5">
                                 <span class="h-12 w-12 shrink-0 overflow-hidden rounded-full border-2 border-brand-orange bg-white p-0.5 shadow-xs">
-                                    <img src="../assets/img/media/happy-customer.webp" alt="" class="h-full w-full rounded-full object-cover">
+                                    <img src="assets/img/media/happy-customer.webp" alt="" class="h-full w-full rounded-full object-cover">
                                 </span>
                                 <div>
                                     <p data-nav-user-name class="font-heading text-base font-semibold text-[#0F172A]">Adaora Mensah</p>

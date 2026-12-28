@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 $mode = strtolower(trim((string) ($_GET['mode'] ?? 'email')));
+$type = strtolower(trim((string) ($_GET['type'] ?? '')));
+$verifyNext = ($type !== '')
+    ? 'onboarding?flow=' . rawurlencode($type)
+    : ($mode === '2fa' || $mode === 'totp' ? 'dashboard/index' : 'account-type');
+
 if ($mode === 'phone' || $mode === 'sms') {
     $authTitle = 'Check your phone';
     $authLead  = 'Enter the 6-digit code sent via SMS to +234 •••• 5678.';
@@ -17,7 +22,7 @@ require __DIR__ . '/partials/auth-layout.php';
 ?>
 
 <form
-    onsubmit="event.preventDefault(); window.location.href = 'dashboard.php';"
+    onsubmit="event.preventDefault(); window.location.href = '<?= htmlspecialchars($verifyNext, ENT_QUOTES, 'UTF-8') ?>';"
     class="space-y-4"
 >
     <!-- 6-Digit Auto-Advancing OTP Inputs -->
@@ -73,26 +78,26 @@ require __DIR__ . '/partials/auth-layout.php';
 
     <div id="alt-methods" class="hidden w-full max-w-xs space-y-1 rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-2 text-left">
         <?php if ($mode !== 'email'): ?>
-            <a href="verify.php?mode=email" class="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-[#111827] transition hover:bg-white">
+            <a href="verify?mode=email" class="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-[#111827] transition hover:bg-white">
                 <span class="flex items-center gap-2"><i class="ri-mail-line text-sm text-[#0B57D0]"></i>Send code by email</span>
                 <i class="ri-arrow-right-s-line text-slate-400"></i>
             </a>
         <?php endif; ?>
         <?php if ($mode !== 'phone' && $mode !== 'sms'): ?>
-            <a href="verify.php?mode=phone" class="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-[#111827] transition hover:bg-white">
+            <a href="verify?mode=phone" class="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-[#111827] transition hover:bg-white">
                 <span class="flex items-center gap-2"><i class="ri-smartphone-line text-sm text-[#0B57D0]"></i>Send code by SMS</span>
                 <i class="ri-arrow-right-s-line text-slate-400"></i>
             </a>
         <?php endif; ?>
         <?php if ($mode !== '2fa' && $mode !== 'totp'): ?>
-            <a href="verify.php?mode=2fa" class="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-[#111827] transition hover:bg-white">
+            <a href="verify?mode=2fa" class="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-[#111827] transition hover:bg-white">
                 <span class="flex items-center gap-2"><i class="ri-shield-keyhole-line text-sm text-[#0B57D0]"></i>Use authenticator app</span>
                 <i class="ri-arrow-right-s-line text-slate-400"></i>
             </a>
         <?php endif; ?>
     </div>
 
-    <a href="login.php" class="font-semibold text-[#111827] underline decoration-slate-300 underline-offset-4 transition hover:text-[#0B57D0]">Back to sign in</a>
+    <a href="login" class="font-semibold text-[#111827] underline decoration-slate-300 underline-offset-4 transition hover:text-[#0B57D0]">Back to sign in</a>
 </div>
 
 <script>

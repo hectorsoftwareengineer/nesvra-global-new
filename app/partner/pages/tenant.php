@@ -27,7 +27,7 @@ $ptenCurMeta  = is_array($nvPartCurMeta ?? null) ? $nvPartCurMeta : ['flag' => '
 $ptenCurFlag  = (string) ($ptenCurMeta['flag'] ?? 'us');
 
 // Safely load central module registry
-$ptenModFile = dirname(__DIR__, 3) . '/core/data/modules.php';
+$ptenModFile = dirname(__DIR__, 2) . '/data/modules.php';
 $ptenRegistry = [];
 if (is_file($ptenModFile)) {
     $loadedMods = require $ptenModFile;
@@ -798,7 +798,7 @@ html[data-theme="dark"] .nv-pten-cand.is-checked {
                             <polyline points="6 9 12 15 18 9"/>
                         </svg>
                     </button>
-                    <a href="index.php?page=branding" class="nv-pbtn nv-pbtn--add nv-pten-hero__cta">
+                    <a href="./?page=branding" class="nv-pbtn nv-pbtn--add nv-pten-hero__cta">
                         Open Branding studio
                     </a>
                 </div>

@@ -82,7 +82,7 @@ $maxComm = max(1.0, ...array_column($nvAgentCommTrend, 'comm'));
                     </div>
                     <div style="display:flex;gap:8px">
                         <button type="button" class="nv-btn-ghost" data-acom-go="rules" style="flex:1;height:38px;justify-content:center">All rules</button>
-                        <a href="index.php?page=payouts&amp;tab=new" class="nv-pbtn nv-pbtn--add" style="flex:1.2;height:38px;justify-content:center">Withdraw commission</a>
+                        <a href="./?page=payouts&amp;tab=new" class="nv-pbtn nv-pbtn--add" style="flex:1.2;height:38px;justify-content:center">Withdraw commission</a>
                     </div>
                 </section>
             </div>

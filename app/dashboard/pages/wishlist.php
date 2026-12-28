@@ -256,7 +256,7 @@ $categories = ['All', 'Gift cards', 'Gaming', 'Software', 'eSIM'];
 				<div class="nv-wl-empty">
 					<b>${list.length ? 'No matching saved items' : 'Your wishlist is empty'}</b>
 					<p>${list.length ? 'Try a different search term or category filter.' : 'Save gift cards, gaming codes, software keys, or eSIMs while browsing.'}</p>
-					<a href="index.php?page=marketplace" class="nv-pbtn nv-pbtn--add" style="height:40px;padding:0 18px">Explore marketplace</a>
+					<a href="./?page=marketplace" class="nv-pbtn nv-pbtn--add" style="height:40px;padding:0 18px">Explore marketplace</a>
 				</div>`;
 			return;
 		}

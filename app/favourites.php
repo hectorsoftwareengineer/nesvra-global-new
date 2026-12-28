@@ -1,6 +1,8 @@
 <?php
 
 declare(strict_types=1);
+require_once __DIR__ . '/data/platform-api.php';
+require_once __DIR__ . '/data/esim.php';
 $pageTitle = 'Favourites | NESVRA Global';
 require __DIR__ . '/partials/head.php';
 ?>
@@ -18,7 +20,7 @@ require __DIR__ . '/partials/head.php';
                 <div class="flex flex-wrap items-end justify-between gap-4">
                     <div>
                         <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs font-semibold text-dark/60">
-                            <a href="index.php" class="transition hover:text-dark">Home</a>
+                            <a href="./" class="transition hover:text-dark">Home</a>
                             <i class="ri-arrow-right-s-line text-sm"></i>
                             <span class="text-rose-500">Favourites</span>
                         </nav>
@@ -59,10 +61,10 @@ require __DIR__ . '/partials/head.php';
                         Tap the heart icon on any gift card, gaming code, software licence or travel destination to save it here.
                     </p>
                     <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
-                        <a href="gift-cards.php" class="btn-primary px-6 py-2.5 text-sm">
+                        <a href="gift-cards" class="btn-primary px-6 py-2.5 text-sm">
                             <span>Browse gift cards</span>
                         </a>
-                        <a href="esim.php" class="btn-secondary px-6 py-2.5 text-sm">
+                        <a href="esim" class="btn-secondary px-6 py-2.5 text-sm">
                             <span>Explore eSIMs</span>
                         </a>
                     </div>
@@ -70,6 +72,56 @@ require __DIR__ . '/partials/head.php';
             </div>
         </section>
     </main>
+
+    <?php
+    require __DIR__ . '/partials/catalog-lookup.php';
+
+    // Pre-render real product card templates from the global catalog (gift cards, gaming, software, eSIMs)
+    $index = 0;
+    foreach (nv_platform_gift_cards('') as $item):
+        $div = (string) ($item['division'] ?? 'gift-cards');
+        $slug = (string) ($item['slug'] ?? '');
+        if ($slug === '') {
+            continue;
+        }
+        $subLabel = (string) ($item['sub'] ?? 'Shopping');
+        $discount = (int) ($item['discount'] ?? 0);
+        $priceFrom = (float) ($item['price_from'] ?? 0);
+        $detailPage = match ($div) {
+            'gaming'                       => 'gaming-item',
+            'software', 'digital-products' => 'software-item',
+            default                        => 'gift-card',
+        };
+        $card = [
+            'slug'       => $slug,
+            'brand'      => (string) ($item['brand'] ?? ''),
+            'name'       => (string) ($item['name'] ?? ''),
+            'category'   => $subLabel,
+            'region'     => (string) ($item['region'] ?? 'Global'),
+            'available'  => true,
+            'price_from' => $priceFrom,
+            'discount'   => $discount,
+            'logo'       => (string) ($item['logo'] ?? ''),
+            'colors'     => (array) ($item['colors'] ?? ['#081F5C', '#2563FF']),
+            'href'       => $detailPage . '?slug=' . rawurlencode($slug),
+        ];
+        if ($discount > 0 && $discount < 100) {
+            $card['original_price'] = round($priceFrom / (1 - $discount / 100), 2);
+        }
+        $partial = match ($div) {
+            'gaming'                       => __DIR__ . '/partials/gaming-card.php',
+            'software', 'digital-products' => __DIR__ . '/partials/software-card.php',
+            default                        => __DIR__ . '/partials/gift-card.php',
+        };
+    ?>
+    <template data-fav-tpl="<?= htmlspecialchars($slug, ENT_QUOTES, 'UTF-8') ?>"><?php require $partial; ?></template>
+    <?php endforeach; ?>
+
+    <?php foreach (nv_data_esim_plans() as $plan):
+        $plan['href'] = 'esim-plan?plan=' . rawurlencode((string) ($plan['slug'] ?? ''));
+    ?>
+    <template data-fav-tpl="<?= htmlspecialchars((string) ($plan['slug'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"><?php require __DIR__ . '/partials/esim-card.php'; ?></template>
+    <?php endforeach; ?>
 
     <?php require __DIR__ . '/partials/footer.php'; ?>
 </body>

@@ -39,7 +39,7 @@ foreach (nv_platform_gift_cards('') as $item) {
         'discount'   => $discount,
         'logo'       => (string) ($item['logo'] ?? ''),
         'colors'     => (array) ($item['colors'] ?? ['#081F5C', '#2563FF']),
-        'href'       => 'gift-card.php?slug=' . $item['slug'],
+        'href'       => 'gift-card?slug=' . $item['slug'],
         'pop'        => (int) ($item['popularity'] ?? 80),
     ];
     if ($discount > 0 && $discount < 100) {
@@ -119,7 +119,7 @@ require __DIR__ . '/partials/head.php';
                 <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
                     <div class="text-left lg:col-span-7" data-aos="fade-up">
                         <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs font-semibold text-[#1D1B2E]/65">
-                            <a href="index.php" class="transition hover:text-[#1D1B2E]">Home</a>
+                            <a href="./" class="transition hover:text-[#1D1B2E]">Home</a>
                             <i class="ri-arrow-right-s-line text-sm"></i>
                             <span class="text-[#E8553D]">Gift cards</span>
                         </nav>
@@ -191,7 +191,7 @@ require __DIR__ . '/partials/head.php';
                     </div>
 
                     <div class="flex items-center gap-3">
-                        <a href="brands.php" class="inline-flex items-center gap-1 rounded-full bg-[#F5F6F9] px-3.5 py-2 text-xs font-semibold text-dark transition hover:bg-[#1D1B2E] hover:text-white">
+                        <a href="brands" class="inline-flex items-center gap-1 rounded-full bg-[#F5F6F9] px-3.5 py-2 text-xs font-semibold text-dark transition hover:bg-[#1D1B2E] hover:text-white">
                             <i class="ri-bookmark-3-line text-xs"></i>
                             <span>Brands</span>
                         </a>

@@ -132,7 +132,7 @@ require __DIR__ . '/partials/head.php';
                 <?php endforeach; ?>
 
                 <div class="mt-4 border-t border-[#EAECEF] pt-4 text-[12px]">
-                    <a href="index.php" class="flex items-center gap-2 px-2.5 py-1.5 text-slate-500 transition hover:text-dark">
+                    <a href="./" class="flex items-center gap-2 px-2.5 py-1.5 text-slate-500 transition hover:text-dark">
                         <i class="ri-home-5-line text-sm"></i>
                         <span>Back to NESVRA home</span>
                     </a>

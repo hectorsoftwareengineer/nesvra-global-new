@@ -45,9 +45,9 @@ require __DIR__ . '/partials/head.php';
                 <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
                     <div class="text-left lg:col-span-7" data-aos="fade-up">
                         <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs font-semibold text-white/75">
-                            <a href="index.php" class="transition hover:text-white">Home</a>
+                            <a href="./" class="transition hover:text-white">Home</a>
                             <i class="ri-arrow-right-s-line text-sm"></i>
-                            <a href="gaming.php" class="transition hover:text-white">Gaming</a>
+                            <a href="gaming" class="transition hover:text-white">Gaming</a>
                             <i class="ri-arrow-right-s-line text-sm"></i>
                             <span class="text-[#C8F03C]">Region guide</span>
                         </nav>
@@ -61,7 +61,7 @@ require __DIR__ . '/partials/head.php';
                         </p>
 
                         <div class="mt-8 flex flex-wrap items-center gap-6">
-                            <a href="gaming.php" class="group btn-primary">
+                            <a href="gaming" class="group btn-primary">
                                 <span>Browse gaming codes</span>
                                 <i class="ri-arrow-right-s-line"></i>
                             </a>
@@ -141,11 +141,11 @@ require __DIR__ . '/partials/head.php';
                 </div>
 
                 <div class="mt-12 flex flex-wrap items-center gap-6" data-aos="fade-up">
-                    <a href="gaming.php" class="group btn-primary">
+                    <a href="gaming" class="group btn-primary">
                         <span>Shop gaming credits</span>
                         <i class="ri-arrow-right-s-line"></i>
                     </a>
-                    <a href="gift-cards.php?cat=gaming" class="btn-secondary">
+                    <a href="gift-cards?cat=gaming" class="btn-secondary">
                         <span>Gaming gift cards</span>
                     </a>
                 </div>

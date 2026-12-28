@@ -103,7 +103,7 @@ $kpiCards = [
         'value' => nv_fmt_local($usdSpentNov),
         'sub'   => ($isConverted ? 'Approx. ' . nv_fmt_usd($usdSpentNov) . ' · ' : '') . '+12% vs October',
         'spark' => '2,18 14,15 26,12 38,14 50,9 62,10 72,5',
-        'href'  => 'index.php?page=orders',
+        'href'  => './?page=orders',
         'svg'   => '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
     ],
     [
@@ -112,7 +112,7 @@ $kpiCards = [
         'value' => '3 items',
         'sub'   => '2 pending orders · 1 eSIM ready',
         'spark' => '2,14 14,16 26,13 38,15 50,12 62,11 72,10',
-        'href'  => 'index.php?page=esims',
+        'href'  => './?page=esims',
         'svg'   => '<rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M9 9h6v6H9z"/>',
     ],
     [
@@ -121,7 +121,7 @@ $kpiCards = [
         'value' => number_format($rewardPts),
         'sub'   => 'About ' . nv_fmt_local($rewardUsd) . ' to spend',
         'spark' => '2,22 14,19 26,16 38,14 50,11 62,8 72,4',
-        'href'  => 'index.php?page=rewards',
+        'href'  => './?page=rewards',
         'svg'   => '<circle cx="12" cy="8" r="5"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
     ],
 ];
@@ -210,7 +210,7 @@ $recentOrders = array_slice($nvCustomerOrders, 0, 5);
         $wbDefaultCur   = $nvCustomerDefaultWallet;
         $wbMode         = 'compact';
         $wbFill         = true;
-        $wbWalletHref   = 'index.php?page=wallet';
+        $wbWalletHref   = './?page=wallet';
         require __DIR__ . '/partials/wallet-balance.php';
         ?>
 
@@ -247,7 +247,7 @@ $recentOrders = array_slice($nvCustomerOrders, 0, 5);
         <div class="nv-qa-scroller">
             <div class="nv-qa-row">
                 <?php foreach ($quickActions as [$slug, $label, $sub, $tone, $svg]): ?>
-                    <a href="index.php?page=<?= urlencode($slug) ?>" class="nv-qa <?= htmlspecialchars($tone, ENT_QUOTES, 'UTF-8') ?>">
+                    <a href="./?page=<?= urlencode($slug) ?>" class="nv-qa <?= htmlspecialchars($tone, ENT_QUOTES, 'UTF-8') ?>">
                         <span class="nv-qa__ico" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><?= $svg ?></svg>
                         </span>
@@ -266,7 +266,7 @@ $recentOrders = array_slice($nvCustomerOrders, 0, 5);
     <section class="nv-qa-sec" aria-label="Promotions and offers">
         <div class="nv-qa-head">
             <h2>Promotions &amp; offers</h2>
-            <a href="index.php?page=offers" class="nv-link-pill" style="height:30px;font-size:12px">
+            <a href="./?page=offers" class="nv-link-pill" style="height:30px;font-size:12px">
                 All offers
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
             </a>
@@ -341,7 +341,7 @@ $recentOrders = array_slice($nvCustomerOrders, 0, 5);
                     <span><?= nv_fmt_local($usdSpentNov) ?> used this month</span>
                     <span><?= $monthlyPct ?>%</span>
                 </div>
-                <a href="index.php?page=verify" class="nv-link-pill" style="width:100%;justify-content:center;height:38px">
+                <a href="./?page=verify" class="nv-link-pill" style="width:100%;justify-content:center;height:38px">
                     Upgrade to level 2
                 </a>
             </section>
@@ -357,21 +357,21 @@ $recentOrders = array_slice($nvCustomerOrders, 0, 5);
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
                         </span>
                         <span class="nv-attn__text">2 orders are pending</span>
-                        <a href="index.php?page=orders&amp;status=pending" class="nv-attn__go">View</a>
+                        <a href="./?page=orders&amp;status=pending" class="nv-attn__go">View</a>
                     </li>
                     <li>
                         <span class="nv-attn__ico" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                         </span>
                         <span class="nv-attn__text">Turn on 2-step verification</span>
-                        <a href="index.php?page=security" class="nv-attn__go">Set up</a>
+                        <a href="./?page=security" class="nv-attn__go">Set up</a>
                     </li>
                     <li>
                         <span class="nv-attn__ico" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M9 9h6v6H9z"/></svg>
                         </span>
                         <span class="nv-attn__text">An eSIM is not installed yet</span>
-                        <a href="index.php?page=esims" class="nv-attn__go">Install</a>
+                        <a href="./?page=esims" class="nv-attn__go">Install</a>
                     </li>
                 </ul>
             </section>
@@ -384,7 +384,7 @@ $recentOrders = array_slice($nvCustomerOrders, 0, 5);
                     <b>Invite friends</b>
                     <small>Share your link and both get a reward on their first order.</small>
                 </div>
-                <a href="index.php?page=referrals" class="nv-drum__go" aria-label="Get referral link">
+                <a href="./?page=referrals" class="nv-drum__go" aria-label="Get referral link">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                 </a>
             </section>
@@ -398,7 +398,7 @@ $recentOrders = array_slice($nvCustomerOrders, 0, 5);
                 <h2 style="margin:0;font-size:16.5px;font-weight:600;letter-spacing:-0.02em;color:var(--nv-ink)">Recent activity</h2>
                 <small style="font-size:12.5px;color:var(--nv-muted)">Latest digital codes, recharges, and bill payments across your wallets</small>
             </div>
-            <a href="index.php?page=orders" class="nv-link-pill">
+            <a href="./?page=orders" class="nv-link-pill">
                 All orders
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
             </a>

@@ -62,9 +62,9 @@ $fxToDefault = strtoupper((string) $nvAgentDefaultWallet) === 'USD' ? 'EUR' : 'U
                 $wbFill = true;
                 $wbDefaultCur = $nvAgentDefaultWallet;
                 $wbLinks = [
-                    'deposit'  => 'index.php?page=float&tab=topup',
-                    'fund'     => 'index.php?page=float&tab=fx',
-                    'activity' => 'index.php?page=float&tab=ledger',
+                    'deposit'  => './?page=float&tab=topup',
+                    'fund'     => './?page=float&tab=fx',
+                    'activity' => './?page=float&tab=ledger',
                 ];
                 $wbLabels = [
                     'deposit'        => 'Top up float',
@@ -102,7 +102,7 @@ $fxToDefault = strtoupper((string) $nvAgentDefaultWallet) === 'USD' ? 'EUR' : 'U
 
         <div class="nv-footnote" style="margin-top:var(--nv-gap)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-            <span>Low-float alerts trigger automatically when any branch or selling wallet drops below <strong><?= nv_fmt_local((float) $nvAgentProfile['low_float_threshold']) ?></strong>. Adjust thresholds under <a href="index.php?page=profile&amp;tab=settings">Profile &amp; settings</a>.</span>
+            <span>Low-float alerts trigger automatically when any branch or selling wallet drops below <strong><?= nv_fmt_local((float) $nvAgentProfile['low_float_threshold']) ?></strong>. Adjust thresholds under <a href="./?page=profile&amp;tab=settings">Profile &amp; settings</a>.</span>
         </div>
     </div>
 

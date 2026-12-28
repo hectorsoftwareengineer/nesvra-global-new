@@ -267,7 +267,7 @@ html[data-theme="dark"] .nv-dev-curbox { background: linear-gradient(180deg, #24
                     <p>
                         Production status: <strong><?= $ebE($ebProdStatus) ?></strong>. Approve your request on Production access to unlock the Live switch and <code>nv_live_</code> keys.
                     </p>
-                    <a href="index.php?page=production" class="nv-dev-poplink">Open Production access</a>
+                    <a href="./?page=production" class="nv-dev-poplink">Open Production access</a>
                 </div>
             <?php endif; ?>
         </div>

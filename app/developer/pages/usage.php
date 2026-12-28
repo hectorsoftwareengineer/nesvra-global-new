@@ -58,7 +58,7 @@ $duAppsTotal    = max(1, array_sum(array_map(static fn(array $a): int => max(0, 
             <h1 class="nv-dusg-title">Usage and limits</h1>
             <p class="nv-dusg-sub">Track monthly quota consumption, burst limits, and 429 throttle events on the <strong><?= $duE($duPlanName) ?></strong> plan.</p>
         </div>
-        <a href="index.php?page=plan" class="nv-dusg-primary">Manage plan</a>
+        <a href="./?page=plan" class="nv-dusg-primary">Manage plan</a>
     </header>
 
     <section class="nv-dusg-kpis">

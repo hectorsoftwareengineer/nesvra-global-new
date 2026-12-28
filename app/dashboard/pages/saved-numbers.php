@@ -266,7 +266,7 @@ $activeTab = $tabParam === 'add' ? 'add' : 'list';
                         <div class="nv-rt-lbl"><span>Phone number</span><span class="nv-rt-country-hint" id="nv-snf-cname">Nigeria</span></div>
                         <div class="nv-rt-phonewrap" style="height:46px">
                             <button type="button" class="nv-rt-ccbtn" id="nv-snf-ccbtn" aria-label="Choose country">
-                                <img src="../../assets/img/flags/ng.svg" alt="" id="nv-snf-flag">
+                                <img src="../assets/img/flags/ng.svg" alt="" id="nv-snf-flag">
                                 <span id="nv-snf-dial">+234</span>
                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
                             </button>
@@ -428,8 +428,8 @@ $activeTab = $tabParam === 'add' ? 'add' : 'list';
                 </td>
                 <td class="is-right">
                     <div class="nv-sn-actions">
-                        <a href="index.php?page=airtime&country=${encodeURIComponent(s.cc)}&phone=${encodeURIComponent(s.phone)}" class="nv-sn-act">Airtime</a>
-                        <a href="index.php?page=mobile-data&country=${encodeURIComponent(s.cc)}&phone=${encodeURIComponent(s.phone)}" class="nv-sn-act is-data">Data</a>
+                        <a href="./?page=airtime&country=${encodeURIComponent(s.cc)}&phone=${encodeURIComponent(s.phone)}" class="nv-sn-act">Airtime</a>
+                        <a href="./?page=mobile-data&country=${encodeURIComponent(s.cc)}&phone=${encodeURIComponent(s.phone)}" class="nv-sn-act is-data">Data</a>
                         <button type="button" class="nv-sn-del" aria-label="Remove ${s.name}">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
                         </button>

@@ -21,7 +21,7 @@ $kpiCards = [
         'value' => nv_fmt_local((float) $a['sales_today_usd']),
         'sub'   => '+12.4% vs yesterday · ' . (int) $a['orders_today'] . ' sales',
         'spark' => '2,20 14,16 26,18 38,12 50,9 62,6 72,8',
-        'href'  => 'index.php?page=sales',
+        'href'  => './?page=sales',
         'svg'   => '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
     ],
     [
@@ -29,7 +29,7 @@ $kpiCards = [
         'value' => nv_fmt_local((float) $a['comm_month_usd']),
         'sub'   => '+8.1% · ' . nv_fmt_local((float) $a['comm_avail_usd']) . ' withdrawable',
         'spark' => '2,21 14,18 26,15 38,13 50,10 62,7 72,4',
-        'href'  => 'index.php?page=commissions',
+        'href'  => './?page=commissions',
         'svg'   => '<line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
     ],
     [
@@ -37,7 +37,7 @@ $kpiCards = [
         'value' => (int) $a['pending_sales'] . ' sales',
         'sub'   => (int) $a['pending_approvals'] . ' branch float approvals waiting',
         'spark' => '2,12 14,14 26,11 38,13 50,10 62,11 72,9',
-        'href'  => 'index.php?page=notifications',
+        'href'  => './?page=notifications',
         'svg'   => '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/>',
     ],
 ];
@@ -238,7 +238,7 @@ $mixTotalUsd = array_sum(array_column($nvAgentProductMix, 'usd'));
         $wbDefaultCur = $nvAgentDefaultWallet;
         $wbMode       = 'compact';
         $wbFill       = true;
-        $wbWalletHref = 'index.php?page=float';
+        $wbWalletHref = './?page=float';
         require dirname(__DIR__, 2) . '/dashboard/partials/wallet-balance.php';
         ?>
 
@@ -273,7 +273,7 @@ $mixTotalUsd = array_sum(array_column($nvAgentProductMix, 'usd'));
         <div class="nv-qa-scroller">
             <div class="nv-qa-row">
                 <?php foreach ($quickActions as [$slug, $label, $sub, $tone, $svg]): ?>
-                    <a href="index.php?page=<?= htmlspecialchars($slug, ENT_QUOTES, 'UTF-8') ?>" class="nv-qa <?= htmlspecialchars($tone, ENT_QUOTES, 'UTF-8') ?>">
+                    <a href="./?page=<?= htmlspecialchars($slug, ENT_QUOTES, 'UTF-8') ?>" class="nv-qa <?= htmlspecialchars($tone, ENT_QUOTES, 'UTF-8') ?>">
                         <span class="nv-qa__ico" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><?= $svg ?></svg>
                         </span>
@@ -315,7 +315,7 @@ $mixTotalUsd = array_sum(array_column($nvAgentProductMix, 'usd'));
                     <h2 class="nv-card__title" style="margin:0">Sales by product</h2>
                     <small class="nv-muted">Share of November sales</small>
                 </div>
-                <a href="index.php?page=analytics&amp;tab=products" class="nv-link-pill">Report</a>
+                <a href="./?page=analytics&amp;tab=products" class="nv-link-pill">Report</a>
             </div>
 
             <div class="nv-aov-donut-wrap">
@@ -369,7 +369,7 @@ $mixTotalUsd = array_sum(array_column($nvAgentProductMix, 'usd'));
                 <h2 class="nv-card__title" style="margin:0">Recent sales</h2>
                 <p class="nv-muted" style="margin:2px 0 0;font-size:13px">Latest counter, portal, and branch sales with commission earned.</p>
             </div>
-            <a href="index.php?page=sales" class="nv-link-pill">View all sales</a>
+            <a href="./?page=sales" class="nv-link-pill">View all sales</a>
         </div>
 
         <div class="nv-table-wrap">

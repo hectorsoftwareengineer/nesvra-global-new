@@ -13,7 +13,7 @@
 $faqSectionId = $faqId ?? 'faq';
 $faqHeading   = $faqTitle ?? 'Frequently asked questions';
 $faqSubtitle  = $faqLead ?? 'Everything you need to know.';
-$faqAction    = $faqCta ?? ['label' => 'Contact Support', 'href' => 'business-contact.php'];
+$faqAction    = $faqCta ?? ['label' => 'Contact Support', 'href' => 'business-contact'];
 $faqList      = $faqItems ?? [];
 $faqBg        = 'bg-white';
 ?>

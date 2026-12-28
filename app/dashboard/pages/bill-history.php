@@ -110,7 +110,7 @@ $sampleSeedTotal = array_sum(array_map(static fn($r) => (float) $r['usd'] + (flo
 				<input type="search" id="nv-bh-q" placeholder="Search provider, account, token or ref..." autocomplete="off">
 			</div>
 			<div class="nv-tablehead__right">
-				<a href="index.php?page=pay-bill" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Pay a bill</a>
+				<a href="./?page=pay-bill" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Pay a bill</a>
 			</div>
 		</div>
 

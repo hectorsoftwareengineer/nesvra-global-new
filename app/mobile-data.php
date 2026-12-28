@@ -110,7 +110,7 @@ require __DIR__ . '/partials/head.php';
                 <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
                     <div class="text-left lg:col-span-7" data-aos="fade-up">
                         <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs font-semibold text-[#1B1206]/70">
-                            <a href="index.php" class="transition hover:text-[#1B1206]">Home</a>
+                            <a href="./" class="transition hover:text-[#1B1206]">Home</a>
                             <i class="ri-arrow-right-s-line text-sm"></i>
                             <span class="text-[#1B1206]">Mobile data</span>
                         </nav>
@@ -128,7 +128,7 @@ require __DIR__ . '/partials/head.php';
                                 <span>Choose a data bundle</span>
                                 <i class="ri-arrow-right-s-line"></i>
                             </a>
-                            <a href="airtime.php" class="btn-secondary">
+                            <a href="airtime" class="btn-secondary">
                                 <span>Send airtime instead</span>
                             </a>
                         </div>
@@ -171,7 +171,7 @@ require __DIR__ . '/partials/head.php';
                                 <div class="sm:col-span-5">
                                     <label for="rc-country" class="block text-xs font-semibold text-[#374151]">Country</label>
                                     <div class="relative mt-1.5">
-                                        <img data-rc-flag src="../assets/img/flags/<?= strtolower($initialCountry) ?>.svg" alt="" class="pointer-events-none absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 rounded-full object-cover ring-1 ring-slate-200">
+                                        <img data-rc-flag src="assets/img/flags/<?= strtolower($initialCountry) ?>.svg" alt="" class="pointer-events-none absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 rounded-full object-cover ring-1 ring-slate-200">
                                         <select
                                             id="rc-country"
                                             data-rc-country

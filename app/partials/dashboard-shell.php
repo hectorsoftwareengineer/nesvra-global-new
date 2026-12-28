@@ -42,8 +42,8 @@ require __DIR__ . '/head.php';
         >
             <!-- Logo + Mobile Close -->
             <div class="flex h-16 shrink-0 items-center justify-between px-5">
-                <a href="index.php" class="inline-flex items-center transition hover:opacity-85" aria-label="NESVRA home">
-                    <img src="../assets/img/brand/nesvra-logo.png" alt="NESVRA" class="h-7 w-auto object-contain">
+                <a href="./" class="inline-flex items-center transition hover:opacity-85" aria-label="NESVRA home">
+                    <img src="assets/img/brand/nesvra-logo.png" alt="NESVRA" class="h-7 w-auto object-contain">
                 </a>
                 <button
                     type="button"
@@ -65,7 +65,7 @@ require __DIR__ . '/head.php';
                         <?php $active = $dashSection === $slug; ?>
                         <li>
                             <a
-                                href="dashboard.php?section=<?= $slug ?>"
+                                href="dashboard?section=<?= $slug ?>"
                                 class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium transition <?= $active ? 'bg-[#EEF4FF] text-[#0B57D0]' : 'text-[#4B5563] hover:bg-[#F4F5F7] hover:text-[#121111]' ?>"
                             >
                                 <i class="<?= $icon ?> text-[18px] leading-none <?= $active ? 'text-[#0B57D0]' : 'text-[#6B7280]' ?>"></i>
@@ -83,7 +83,7 @@ require __DIR__ . '/head.php';
                         <?php $active = $dashSection === $slug; ?>
                         <li>
                             <a
-                                href="dashboard.php?section=<?= $slug ?>"
+                                href="dashboard?section=<?= $slug ?>"
                                 class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium transition <?= $active ? 'bg-[#EEF4FF] text-[#0B57D0]' : 'text-[#4B5563] hover:bg-[#F4F5F7] hover:text-[#121111]' ?>"
                             >
                                 <i class="<?= $icon ?> text-[18px] leading-none <?= $active ? 'text-[#0B57D0]' : 'text-[#6B7280]' ?>"></i>
@@ -97,7 +97,7 @@ require __DIR__ . '/head.php';
             <!-- Footer Shortcut + User Card -->
             <div class="shrink-0 border-t border-[#EAECEF] p-3">
                 <a
-                    href="marketplace.php"
+                    href="marketplace"
                     class="mb-2 flex items-center justify-between rounded-xl px-3 py-2 text-[13px] font-medium text-[#4B5563] transition hover:bg-[#F4F5F7] hover:text-[#121111]"
                 >
                     <span class="flex items-center gap-2.5">
@@ -115,7 +115,7 @@ require __DIR__ . '/head.php';
                         <p class="truncate text-[13px] font-semibold leading-tight text-[#121111]">Ada Okafor</p>
                         <p class="truncate text-[11px] font-medium text-[#6B7280]">Verified · Level 1</p>
                     </div>
-                    <a href="login.php" title="Sign out" aria-label="Sign out" class="text-[#6B7280] transition hover:text-[#121111]">
+                    <a href="login" title="Sign out" aria-label="Sign out" class="text-[#6B7280] transition hover:text-[#121111]">
                         <i class="ri-logout-box-r-line text-base"></i>
                     </a>
                 </div>
@@ -143,7 +143,7 @@ require __DIR__ . '/head.php';
 
                 <div class="flex items-center gap-2.5">
                     <a
-                        href="marketplace.php"
+                        href="marketplace"
                         class="hidden items-center gap-2 rounded-full border border-[#EAECEF] bg-[#F7F8FA] px-3.5 py-1.5 text-xs font-medium text-[#4B5563] transition hover:border-[#D1D5DB] hover:text-[#121111] sm:inline-flex"
                     >
                         <i class="ri-search-line text-sm"></i>
@@ -151,7 +151,7 @@ require __DIR__ . '/head.php';
                     </a>
 
                     <a
-                        href="cart.php"
+                        href="cart"
                         aria-label="Cart"
                         class="flex h-9 w-9 items-center justify-center rounded-full border border-[#EAECEF] bg-white text-[#4B5563] transition hover:border-[#D1D5DB] hover:text-[#121111]"
                     >
@@ -159,7 +159,7 @@ require __DIR__ . '/head.php';
                     </a>
 
                     <a
-                        href="dashboard.php?section=account&tab=notifications"
+                        href="dashboard?section=account&tab=notifications"
                         aria-label="Notifications"
                         class="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#EAECEF] bg-white text-[#4B5563] transition hover:border-[#D1D5DB] hover:text-[#121111]"
                     >

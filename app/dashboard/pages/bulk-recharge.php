@@ -250,7 +250,7 @@ $custWallets = array_values($nvCustomerWallets ?? nv_get_wallets());
                             <div class="nv-rt-lbl"><span>Phone number</span><span class="nv-rt-country-hint" id="nv-blk-cname">Nigeria</span></div>
                             <div class="nv-rt-phonewrap" style="height:46px">
                                 <button type="button" class="nv-rt-ccbtn" id="nv-blk-ccbtn" aria-label="Choose country">
-                                    <img src="../../assets/img/flags/ng.svg" alt="" id="nv-blk-flag">
+                                    <img src="../assets/img/flags/ng.svg" alt="" id="nv-blk-flag">
                                     <span id="nv-blk-dial">+234</span>
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
                                 </button>

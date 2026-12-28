@@ -210,7 +210,7 @@ $fbCategories = [
 
                 <div class="nv-footnote">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                    <span>Need urgent help with a live payment or code? <a href="index.php?page=new-ticket" style="color:#2B5BFF;font-weight:600">Open a support ticket</a>.</span>
+                    <span>Need urgent help with a live payment or code? <a href="./?page=new-ticket" style="color:#2B5BFF;font-weight:600">Open a support ticket</a>.</span>
                 </div>
             </aside>
 

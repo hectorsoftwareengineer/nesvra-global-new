@@ -13,7 +13,7 @@ $nvBillCountries = [];
 foreach (nv_data_bill_countries() as $cc => $meta) {
     $nvBillCountries[$cc] = [
         'name' => (string) $meta['name'],
-        'flag' => '../../assets/img/flags/' . (string) ($meta['flag_file'] ?? (strtolower((string) $cc) . '.svg')),
+        'flag' => '../assets/img/flags/' . (string) ($meta['flag_file'] ?? (strtolower((string) $cc) . '.svg')),
     ];
 }
 

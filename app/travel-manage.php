@@ -31,9 +31,9 @@ require __DIR__ . '/partials/head.php';
             <div class="relative z-10 mx-auto w-full max-w-[960px] px-6 pb-8 pt-28 sm:px-10">
                 <div data-aos="fade-up">
                     <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs font-semibold text-white/80">
-                        <a href="index.php" class="transition hover:text-white">Home</a>
+                        <a href="./" class="transition hover:text-white">Home</a>
                         <i class="ri-arrow-right-s-line text-sm"></i>
-                        <a href="travel.php" class="transition hover:text-white">Travel</a>
+                        <a href="travel" class="transition hover:text-white">Travel</a>
                         <i class="ri-arrow-right-s-line text-sm"></i>
                         <span class="text-brand-orange">Manage booking</span>
                     </nav>
@@ -64,7 +64,7 @@ require __DIR__ . '/partials/head.php';
                         <p class="mt-1 text-sm text-[#4B5563]"><?= $isFlight ? 'Flight booking' : 'Hotel stay booking' ?></p>
                     </div>
 
-                    <form action="travel-manage.php" method="get" class="flex w-full items-center gap-2 sm:w-auto">
+                    <form action="travel-manage" method="get" class="flex w-full items-center gap-2 sm:w-auto">
                         <input
                             type="text"
                             name="ref"
@@ -137,7 +137,7 @@ require __DIR__ . '/partials/head.php';
                                     <i class="ri-download-2-line text-sm"></i>
                                     <span>Download <?= $isFlight ? 'e-ticket' : 'voucher' ?></span>
                                 </button>
-                                <a href="travel-help.php" class="text-xs font-semibold text-[#0B1F5C] transition hover:text-brand-orange">
+                                <a href="travel-help" class="text-xs font-semibold text-[#0B1F5C] transition hover:text-brand-orange">
                                     Booking policies &rarr;
                                 </a>
                             </dd>

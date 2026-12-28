@@ -73,7 +73,7 @@ require __DIR__ . '/partials/head.php';
                                     <i class="ri-arrow-right-s-line"></i>
                                 </a>
 
-                                <a href="esim.php" class="btn-secondary">
+                                <a href="esim" class="btn-secondary">
                                     <span>Get a travel eSIM</span>
                                 </a>
                             </div>
@@ -152,9 +152,9 @@ require __DIR__ . '/partials/head.php';
 
                                 <!-- Overlapping Country Flag Stack -->
                                 <div class="flex -space-x-2" aria-hidden="true">
-                                    <img src="../assets/img/flags/gh.svg" alt="" class="h-7 w-7 rounded-full object-cover ring-2 ring-white">
-                                    <img src="../assets/img/flags/ng.svg" alt="" class="h-7 w-7 rounded-full object-cover ring-2 ring-white">
-                                    <img src="../assets/img/flags/gb.svg" alt="" class="h-7 w-7 rounded-full object-cover ring-2 ring-white">
+                                    <img src="assets/img/flags/gh.svg" alt="" class="h-7 w-7 rounded-full object-cover ring-2 ring-white">
+                                    <img src="assets/img/flags/ng.svg" alt="" class="h-7 w-7 rounded-full object-cover ring-2 ring-white">
+                                    <img src="assets/img/flags/gb.svg" alt="" class="h-7 w-7 rounded-full object-cover ring-2 ring-white">
                                 </div>
                             </div>
                         </div>
@@ -1541,22 +1541,19 @@ require __DIR__ . '/partials/head.php';
                     </div>
 
                     <div class="nv-marquee-mask relative mt-5 overflow-hidden py-1">
-                        <div class="nv-marquee-track gap-3.5">
+                        <div class="nv-marquee-track gap-10">
                             <?php for ($loop = 0; $loop < 2; $loop++): ?>
-                                <div class="flex shrink-0 items-center gap-3.5 pr-3.5" <?= $loop === 1 ? ' aria-hidden="true"' : '' ?>>
+                                <div class="flex shrink-0 items-center gap-10 pr-10" <?= $loop === 1 ? ' aria-hidden="true"' : '' ?>>
                                     <?php foreach ($marqueeNetworks as $net): ?>
-                                        <div class="flex h-14 shrink-0 items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-white px-5 shadow-[0_4px_14px_-6px_rgba(8,31,92,0.06)] transition-all duration-300 hover:border-royal/25 hover:shadow-[0_10px_24px_-8px_rgba(8,31,92,0.12)]">
+                                        <div class="flex h-12 shrink-0 items-center gap-2.5 opacity-85 transition-opacity duration-200 hover:opacity-100">
                                             <img
                                                 src="<?= htmlspecialchars($net['logo'], ENT_QUOTES, 'UTF-8') ?>"
                                                 alt="<?= htmlspecialchars($net['name'], ENT_QUOTES, 'UTF-8') ?> logo"
-                                                class="h-7 w-7 shrink-0 object-contain"
+                                                class="h-8 w-8 shrink-0 object-contain"
                                                 loading="lazy">
-                                            <div class="leading-tight">
-                                                <span class="block font-heading text-sm font-semibold tracking-tight text-dark">
-                                                    <?= htmlspecialchars($net['name'], ENT_QUOTES, 'UTF-8') ?>
-                                                </span>
-                                                
-                                            </div>
+                                            <span class="font-heading text-sm font-semibold tracking-tight text-dark">
+                                                <?= htmlspecialchars($net['name'], ENT_QUOTES, 'UTF-8') ?>
+                                            </span>
                                         </div>
                                     <?php endforeach; ?>
                                 </div>
@@ -1750,7 +1747,7 @@ require __DIR__ . '/partials/head.php';
                             <p class="section-lead text-left">
                                 Console, PC and mobile credits, activation keys and memberships. The region is on every product, so the code works on your account.
                             </p>
-                            <a href="gaming.php" class="group btn-primary">
+                            <a href="gaming" class="group btn-primary">
                                 <span>Explore gaming</span>
                                 <i class="ri-arrow-right-s-line"></i>
                             </a>
@@ -2483,7 +2480,7 @@ require __DIR__ . '/partials/head.php';
                 'cta' => 'Travel eSIM',
                 'href' => '#esim',
                 'icon' => 'ri-sim-card-2-line',
-                'image' => '../assets/img/media/happy-traveller.webp',
+                'image' => 'assets/img/media/happy-traveller.webp',
             ],
             [
                 'num' => '02',
@@ -2493,7 +2490,7 @@ require __DIR__ . '/partials/head.php';
                 'cta' => 'International airtime',
                 'href' => '#airtime',
                 'icon' => 'ri-smartphone-line',
-                'image' => '../assets/img/media/happy-customer.webp',
+                'image' => 'assets/img/media/happy-customer.webp',
             ],
             [
                 'num' => '03',
@@ -2503,7 +2500,7 @@ require __DIR__ . '/partials/head.php';
                 'cta' => 'Corporate rewards',
                 'href' => '#gift-cards',
                 'icon' => 'ri-gift-2-line',
-                'image' => '../assets/img/media/cta-wide.webp',
+                'image' => 'assets/img/media/cta-wide.webp',
             ],
             [
                 'num' => '04',
@@ -2513,7 +2510,7 @@ require __DIR__ . '/partials/head.php';
                 'cta' => 'Become an agent',
                 'href' => '#agents',
                 'icon' => 'ri-store-2-line',
-                'image' => '../assets/img/media/phone-hand.webp',
+                'image' => 'assets/img/media/phone-hand.webp',
             ],
         ];
         ?>
@@ -2751,7 +2748,7 @@ require __DIR__ . '/partials/head.php';
                                 <!-- Dotted World Map Image (Framer Dot-Matrix Projection, Royal-Slate Tinted) -->
                                 <img
                                     src="https://framerusercontent.com/images/Nn0nCQtNvEzBqPco5LgVGrM.png?width=1232&amp;height=596"
-                                    onerror="this.onerror=null;this.src='../assets/img/illustrations/world-dots.svg';"
+                                    onerror="this.onerror=null;this.src='assets/img/illustrations/world-dots.svg';"
                                     alt="Global cross-border coverage map"
                                     class="pointer-events-none h-full w-full object-contain opacity-90 hue-rotate-[38deg] saturate-90 select-none"
                                     loading="lazy">
@@ -3925,11 +3922,11 @@ require __DIR__ . '/partials/head.php';
                     </p>
 
                     <div class="mt-8 flex flex-wrap items-center justify-center gap-6">
-                        <a href="developers.php" class="group btn-primary">
+                        <a href="developers" class="group btn-primary">
                             <span>Getting started</span>
                             <i class="ri-arrow-right-s-line"></i>
                         </a>
-                        <a href="developers.php#endpoints" class="btn-secondary-light">
+                        <a href="developers#endpoints" class="btn-secondary-light">
                             <span>API reference</span>
                         </a>
                     </div>
@@ -3947,7 +3944,7 @@ require __DIR__ . '/partials/head.php';
          * - $nesvraFavicon (string) path/URL to the NESVRA favicon. Empty = only the NESVRA text shows.
          * - $whiteLabelHref / $affiliateHref (string) button links.
          */
-        $nesvraFavicon = $nesvraFavicon ?? '../assets/img/brand/favicon.png';
+        $nesvraFavicon = $nesvraFavicon ?? 'assets/img/brand/favicon.png';
         $whiteLabelHref = $whiteLabelHref ?? 'http://localhost/nesvra-global-new/app/index.php#white-label';
         $affiliateHref = $affiliateHref ?? 'http://localhost/nesvra-global-new/app/index.php#affiliate';
 
@@ -4177,7 +4174,7 @@ $bell = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="cur
                 <p class="section-lead text-left">
                     Passkeys, verification codes before funds move, masked gift card PINs and instant device alerts built into every account.
                 </p>
-                <a href="security.php" class="group btn-primary">
+                <a href="security" class="group btn-primary">
                     <span>How we protect you</span>
                     <i class="ri-arrow-right-s-line"></i>
                 </a>
@@ -4322,35 +4319,8 @@ $bell = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="cur
         ?>
 
         <?php
-        $guideArticles = [
-            [
-                'date'    => 'Nov 20, 2026',
-                'read'    => '7 min read',
-                'title'   => 'How to Buy International Gift Cards Online',
-                'excerpt' => 'Buying a gift card for someone in another country is easy once you know about regions, currencies and delivery. Here is a simple checklist.',
-                'image'   => '../assets/img/media/happy-customer.webp',
-                'alt'     => 'Customer buying a digital gift card online on a phone',
-                'href'    => '#gift-cards',
-            ],
-            [
-                'date'    => 'Nov 18, 2026',
-                'read'    => '6 min read',
-                'title'   => 'How to Recharge a Mobile Phone from Another Country',
-                'excerpt' => 'You can top up a family member\'s phone from anywhere in a minute. All you need is the right number format, the network and an amount.',
-                'image'   => '../assets/img/media/phone-hand.webp',
-                'alt'     => 'Hand holding a smartphone during an international airtime recharge',
-                'href'    => '#airtime',
-            ],
-            [
-                'date'    => 'Nov 15, 2026',
-                'read'    => '6 min read',
-                'title'   => 'What Is an eSIM and How Does It Work?',
-                'excerpt' => 'An eSIM is a SIM card built into your phone. Instead of inserting plastic, you download a mobile plan. Here is what that means for you.',
-                'image'   => '../assets/img/media/happy-traveller.webp',
-                'alt'     => 'Traveller using mobile data abroad with a travel eSIM',
-                'href'    => '#esim',
-            ],
-        ];
+        require_once __DIR__ . '/data/blog.php';
+        $guideArticles = array_slice(nv_blog_posts(), 0, 3);
         ?>
 
         <!-- Helpful Guides / Blog Section (Minimal Editorial Layout) -->
@@ -4374,7 +4344,7 @@ $bell = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="cur
 
                 <!-- Centered Primary Action -->
                 <div class="mt-12 text-center" data-aos="fade-up" data-aos-delay="120">
-                    <a href="blog.php" class="group btn-primary">
+                    <a href="blog" class="group btn-primary">
                         <span>View all articles</span>
                         <i class="ri-arrow-right-s-line"></i>
                     </a>
@@ -4385,6 +4355,8 @@ $bell = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="cur
 
     </main>
 
+    <?php require __DIR__ . '/partials/app-download-section.php'; ?>
+    <?php require __DIR__ . '/partials/site-popup.php'; ?>
     <?php require __DIR__ . '/partials/footer.php'; ?>
 </body>
 

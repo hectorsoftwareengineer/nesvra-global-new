@@ -49,7 +49,7 @@ html[data-theme="dark"] .nv-dsts-pill--warn { color: #fcd34d; }
             <h1 class="nv-dsts-title">API status</h1>
             <p class="nv-dsts-sub">Live component availability, uptime metrics, and platform incident notices.</p>
         </div>
-        <a href="index.php?page=console" class="nv-dsts-primary">Open Test console</a>
+        <a href="./?page=console" class="nv-dsts-primary">Open Test console</a>
     </header>
 
     <section class="nv-dsts-banner" role="status">

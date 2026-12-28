@@ -39,7 +39,7 @@ $activeTab = in_array($tabParam, ['wholesale', 'rules', 'fees'], true) ? $tabPar
                 <input type="search" id="nv-mpr-q" placeholder="Search wholesale SKU or brand..." autocomplete="off">
             </div>
             <div class="nv-tablehead__right">
-                <a href="index.php?page=catalogue" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Open catalogue</a>
+                <a href="./?page=catalogue" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Open catalogue</a>
             </div>
         </div>
 

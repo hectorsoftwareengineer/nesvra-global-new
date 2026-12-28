@@ -36,12 +36,12 @@ require __DIR__ . '/head.php';
 
             <!-- Top Bar: Brand Logo Top-Left (+ Mobile-Only Home Link) -->
             <header class="relative z-10 flex w-full items-center justify-between px-6 pt-6 sm:px-10 sm:pt-7">
-                <a href="index.php" class="inline-flex items-center transition hover:opacity-85" aria-label="Back to NESVRA home">
-                    <img src="../assets/img/brand/nesvra-logo.png" alt="NESVRA" class="h-8 w-auto object-contain sm:h-9">
+                <a href="./" class="inline-flex items-center transition hover:opacity-85" aria-label="Back to NESVRA home">
+                    <img src="assets/img/brand/nesvra-logo.png" alt="NESVRA" class="h-8 w-auto object-contain sm:h-9">
                 </a>
 
                 <a
-                    href="index.php"
+                    href="./"
                     class="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-[#0F172A] backdrop-blur-sm transition hover:border-slate-300 hover:bg-white lg:hidden"
                 >
                     <i class="ri-arrow-left-line text-sm"></i>

@@ -654,7 +654,7 @@ $slaRows = $nvMerchantSlaRows;
                         <h2>Revenue by product</h2>
                         <p>January to November gross wholesale sales across top SKUs</p>
                     </div>
-                    <a href="index.php?page=catalogue" class="nv-link-pill">Open catalogue</a>
+                    <a href="./?page=catalogue" class="nv-link-pill">Open catalogue</a>
                 </div>
                 <div class="nv-hbars">
                     <?php foreach ($nvMerchantProductAnalytics as $p):
@@ -739,7 +739,7 @@ $slaRows = $nvMerchantSlaRows;
                                     </td>
                                     <td data-label="Action" class="is-num">
                                         <?php if ($p['cover_wk'] < 4.0): ?>
-                                            <a href="index.php?page=inventory&amp;tab=import" class="nv-pbtn nv-pbtn--add" style="height:30px;padding:0 12px;font-size:12px">
+                                            <a href="./?page=inventory&amp;tab=import" class="nv-pbtn nv-pbtn--add" style="height:30px;padding:0 12px;font-size:12px">
                                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                                                 Restock
                                             </a>

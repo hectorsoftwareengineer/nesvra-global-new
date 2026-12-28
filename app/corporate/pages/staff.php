@@ -120,10 +120,10 @@ $twofaPct       = $totalMembers > 0 ? round(($twofaMembers / $totalMembers) * 10
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
             </span>
             <p class="nv-cstf-banner__text">
-                <strong>Dashboard access</strong> manages team members who sign in to NESVRA. To manage company employees who receive rewards and allowances, open <a href="index.php?page=employees" style="color:var(--nv-accent);font-weight:700;text-decoration:none">Employees &rarr;</a>
+                <strong>Dashboard access</strong> manages team members who sign in to NESVRA. To manage company employees who receive rewards and allowances, open <a href="./?page=employees" style="color:var(--nv-accent);font-weight:700;text-decoration:none">Employees &rarr;</a>
             </p>
         </div>
-        <a class="nv-cstf-banner__link" href="index.php?page=employees">Open Employees &rarr;</a>
+        <a class="nv-cstf-banner__link" href="./?page=employees">Open Employees &rarr;</a>
     </div>
 
     <section class="nv-tstats" aria-label="Staff summary metrics">

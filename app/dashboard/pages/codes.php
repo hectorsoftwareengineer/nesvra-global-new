@@ -46,7 +46,7 @@ $statusCls = static fn(string $st): string => match ($st) {
             </div>
 
             <div class="nv-tablehead__right">
-                <a href="index.php?page=marketplace" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Buy more codes</a>
+                <a href="./?page=marketplace" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Buy more codes</a>
             </div>
         </div>
 

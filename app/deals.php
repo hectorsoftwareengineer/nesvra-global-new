@@ -10,17 +10,17 @@ $promoCodes = [
 ];
 
 $discountedGifts = [
-    ['slug' => 'steam-gift-card',          'brand' => 'Steam',       'name' => 'Steam Wallet Gift Card',   'category' => 'Gaming',      'region' => 'Global',          'available' => true, 'price_from' => 10.00, 'discount' => 3, 'original_price' => 10.30, 'logo' => 'assets/images/brands/steam.svg',       'colors' => ['#2A475E', '#171A21'], 'href' => 'gift-card.php?slug=steam-gift-card'],
-    ['slug' => 'tasty-table-dining-card',  'brand' => 'Tasty Table', 'name' => 'Tasty Table Dining Card',  'category' => 'Dining',      'region' => 'US, GB, NG +3',   'available' => true, 'price_from' => 20.00, 'discount' => 4, 'original_price' => 20.85, 'logo' => '',                                     'colors' => ['#E8553D', '#9A3412'], 'href' => 'gift-card.php?slug=tasty-table-dining-card'],
-    ['slug' => 'staynest-hotel-card',      'brand' => 'StayNest',    'name' => 'StayNest Hotel Card',      'category' => 'Travel',      'region' => 'US, GB, AE +2',   'available' => true, 'price_from' => 50.00, 'discount' => 2, 'original_price' => 51.00, 'logo' => '',                                     'colors' => ['#18243A', '#2563FF'], 'href' => 'gift-card.php?slug=staynest-hotel-card'],
-    ['slug' => 'nexus-console-store-card', 'brand' => 'Epic Games',  'name' => 'Epic Games Store Card',    'category' => 'Console',     'region' => 'US, GB, CA +2',   'available' => true, 'price_from' => 14.55, 'discount' => 3, 'original_price' => 15.00, 'logo' => 'assets/images/brands/epicgames.svg',   'colors' => ['#059669', '#064E3B'], 'href' => 'gaming-item.php?slug=nexus-console-store-card'],
+    ['slug' => 'steam-gift-card',          'brand' => 'Steam',       'name' => 'Steam Wallet Gift Card',   'category' => 'Gaming',      'region' => 'Global',          'available' => true, 'price_from' => 10.00, 'discount' => 3, 'original_price' => 10.30, 'logo' => 'assets/images/brands/steam.svg',       'colors' => ['#2A475E', '#171A21'], 'href' => 'gift-card?slug=steam-gift-card'],
+    ['slug' => 'tasty-table-dining-card',  'brand' => 'Tasty Table', 'name' => 'Tasty Table Dining Card',  'category' => 'Dining',      'region' => 'US, GB, NG +3',   'available' => true, 'price_from' => 20.00, 'discount' => 4, 'original_price' => 20.85, 'logo' => '',                                     'colors' => ['#E8553D', '#9A3412'], 'href' => 'gift-card?slug=tasty-table-dining-card'],
+    ['slug' => 'staynest-hotel-card',      'brand' => 'StayNest',    'name' => 'StayNest Hotel Card',      'category' => 'Travel',      'region' => 'US, GB, AE +2',   'available' => true, 'price_from' => 50.00, 'discount' => 2, 'original_price' => 51.00, 'logo' => '',                                     'colors' => ['#18243A', '#2563FF'], 'href' => 'gift-card?slug=staynest-hotel-card'],
+    ['slug' => 'nexus-console-store-card', 'brand' => 'Epic Games',  'name' => 'Epic Games Store Card',    'category' => 'Console',     'region' => 'US, GB, CA +2',   'available' => true, 'price_from' => 14.55, 'discount' => 3, 'original_price' => 15.00, 'logo' => 'assets/images/brands/epicgames.svg',   'colors' => ['#059669', '#064E3B'], 'href' => 'gaming-item?slug=nexus-console-store-card'],
 ];
 
 $discountedSoftware = [
-    ['slug' => 'secureshield-vpn',    'brand' => 'NordVPN',   'name' => 'NordVPN, 1 year',               'category' => 'Software licences',  'region' => 'Global', 'available' => true, 'price_from' => 31.20,  'discount' => 20, 'original_price' => 39.00,  'logo' => 'assets/images/brands/nordvpn.svg', 'colors' => ['#4687FF', '#1E40AF'], 'href' => 'software-item.php?slug=secureshield-vpn'],
-    ['slug' => 'docflow-office-suite','brand' => 'Notion',    'name' => 'Notion Plus, 1 year',           'category' => 'Productivity tools', 'region' => 'Global', 'available' => true, 'price_from' => 58.65,  'discount' => 15, 'original_price' => 69.00,  'logo' => 'assets/images/brands/notion.svg',  'colors' => ['#1F2937', '#0F172A'], 'href' => 'software-item.php?slug=docflow-office-suite'],
-    ['slug' => 'canvasly-pro',        'brand' => 'Figma',     'name' => 'Figma Pro, 1 year',             'category' => 'Design tools',       'region' => 'Global', 'available' => true, 'price_from' => 107.10, 'discount' => 10, 'original_price' => 119.00, 'logo' => 'assets/images/brands/figma.svg',   'colors' => ['#A259FF', '#6D28D9'], 'href' => 'software-item.php?slug=canvasly-pro'],
-    ['slug' => 'cloudkeep-storage',   'brand' => 'CloudKeep', 'name' => 'CloudKeep Storage 2 TB, 1 year','category' => 'Cloud services',     'region' => 'Global', 'available' => true, 'price_from' => 94.05,  'discount' => 5,  'original_price' => 99.00,  'logo' => '',                                 'colors' => ['#0284C7', '#4338CA'], 'href' => 'software-item.php?slug=cloudkeep-storage'],
+    ['slug' => 'secureshield-vpn',    'brand' => 'NordVPN',   'name' => 'NordVPN, 1 year',               'category' => 'Software licences',  'region' => 'Global', 'available' => true, 'price_from' => 31.20,  'discount' => 20, 'original_price' => 39.00,  'logo' => 'assets/images/brands/nordvpn.svg', 'colors' => ['#4687FF', '#1E40AF'], 'href' => 'software-item?slug=secureshield-vpn'],
+    ['slug' => 'docflow-office-suite','brand' => 'Notion',    'name' => 'Notion Plus, 1 year',           'category' => 'Productivity tools', 'region' => 'Global', 'available' => true, 'price_from' => 58.65,  'discount' => 15, 'original_price' => 69.00,  'logo' => 'assets/images/brands/notion.svg',  'colors' => ['#1F2937', '#0F172A'], 'href' => 'software-item?slug=docflow-office-suite'],
+    ['slug' => 'canvasly-pro',        'brand' => 'Figma',     'name' => 'Figma Pro, 1 year',             'category' => 'Design tools',       'region' => 'Global', 'available' => true, 'price_from' => 107.10, 'discount' => 10, 'original_price' => 119.00, 'logo' => 'assets/images/brands/figma.svg',   'colors' => ['#A259FF', '#6D28D9'], 'href' => 'software-item?slug=canvasly-pro'],
+    ['slug' => 'cloudkeep-storage',   'brand' => 'CloudKeep', 'name' => 'CloudKeep Storage 2 TB, 1 year','category' => 'Cloud services',     'region' => 'Global', 'available' => true, 'price_from' => 94.05,  'discount' => 5,  'original_price' => 99.00,  'logo' => '',                                 'colors' => ['#0284C7', '#4338CA'], 'href' => 'software-item?slug=cloudkeep-storage'],
 ];
 
 require __DIR__ . '/partials/head.php';
@@ -51,7 +51,7 @@ require __DIR__ . '/partials/head.php';
                 <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
                     <div class="text-left lg:col-span-7" data-aos="fade-up">
                         <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs font-semibold text-[#1D1B2E]/65">
-                            <a href="index.php" class="transition hover:text-[#1D1B2E]">Home</a>
+                            <a href="./" class="transition hover:text-[#1D1B2E]">Home</a>
                             <i class="ri-arrow-right-s-line text-sm"></i>
                             <span class="text-[#E8553D]">Deals &amp; offers</span>
                         </nav>
@@ -69,7 +69,7 @@ require __DIR__ . '/partials/head.php';
                                 <span>View discounted items</span>
                                 <i class="ri-arrow-right-s-line"></i>
                             </a>
-                            <a href="marketplace.php" class="btn-secondary">
+                            <a href="marketplace" class="btn-secondary">
                                 <span>Whole marketplace</span>
                             </a>
                         </div>
@@ -138,7 +138,7 @@ require __DIR__ . '/partials/head.php';
                         <p class="text-[13px] font-semibold text-[#E8553D]">Price drops</p>
                         <h2 class="mt-1.5 font-heading text-2xl font-semibold tracking-[-0.02em] text-[#111827] sm:text-3xl">Discounted gift cards &amp; gaming</h2>
                     </div>
-                    <a href="gift-cards.php" class="inline-flex items-center gap-1 text-sm font-semibold text-dark hover:text-brand-orange">
+                    <a href="gift-cards" class="inline-flex items-center gap-1 text-sm font-semibold text-dark hover:text-brand-orange">
                         <span>All gift cards</span><i class="ri-arrow-right-line"></i>
                     </a>
                 </div>
@@ -154,7 +154,7 @@ require __DIR__ . '/partials/head.php';
                         <p class="text-[13px] font-semibold text-[#0F9D75]">Software savings</p>
                         <h2 class="mt-1.5 font-heading text-2xl font-semibold tracking-[-0.02em] text-[#111827] sm:text-3xl">Discounted software licences</h2>
                     </div>
-                    <a href="software.php" class="inline-flex items-center gap-1 text-sm font-semibold text-dark hover:text-[#0F9D75]">
+                    <a href="software" class="inline-flex items-center gap-1 text-sm font-semibold text-dark hover:text-[#0F9D75]">
                         <span>All software</span><i class="ri-arrow-right-line"></i>
                     </a>
                 </div>

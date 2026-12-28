@@ -7,9 +7,9 @@ $biz = [
     'eyebrow'    => 'Partner programme',
     'title'      => 'Build supply, distribution and technology together',
     'lead'       => 'We work with digital brands, regional distributors, payment networks and technology providers to expand cross-border commerce.',
-    'image'      => '../assets/img/media/globe.webp',
-    'cta'        => ['Become a partner', 'business-contact.php?topic=partners'],
-    'secondary'  => ['White-label services', 'business-white-label.php'],
+    'image'      => 'assets/img/media/globe.webp',
+    'cta'        => ['Become a partner', 'business-contact?topic=partners'],
+    'secondary'  => ['White-label services', 'business-white-label'],
     'benefits_title' => 'How we partner',
     'benefits' => [
         ['ri-store-3-line',       'Suppliers',    'Gift card brands, mobile aggregators, eSIM carriers and travel inventory partners.'],

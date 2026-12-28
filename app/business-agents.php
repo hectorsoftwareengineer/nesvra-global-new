@@ -7,8 +7,8 @@ $biz = [
     'eyebrow'    => 'Agents',
     'title'      => 'Earn commission selling what your community needs',
     'lead'       => 'Sell airtime, data, gift cards, eSIMs and bill payments to walk-in customers from one agent workspace with one float.',
-    'image'      => '../assets/img/media/happy-customer.webp',
-    'cta'        => ['Apply to become an agent', 'business-contact.php?topic=agents'],
+    'image'      => 'assets/img/media/happy-customer.webp',
+    'cta'        => ['Apply to become an agent', 'business-contact?topic=agents'],
     'secondary'  => ['How it works', '#how-it-works'],
     'benefits_title' => 'What you get as an agent',
     'benefits' => [

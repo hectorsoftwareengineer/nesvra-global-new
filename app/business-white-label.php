@@ -7,9 +7,9 @@ $biz = [
     'eyebrow'    => 'White-label services',
     'title'      => 'Launch your own branded digital store',
     'lead'       => 'Your brand, your domain and your choice of products and countries, running on NESVRA catalogue, fulfilment and support infrastructure.',
-    'image'      => '../assets/img/media/phone-app.webp',
-    'cta'        => ['Ask about white-label', 'business-contact.php?topic=white-label'],
-    'secondary'  => ['Partner programme', 'business-partners.php'],
+    'image'      => 'assets/img/media/phone-app.webp',
+    'cta'        => ['Ask about white-label', 'business-contact?topic=white-label'],
+    'secondary'  => ['Partner programme', 'business-partners'],
     'benefits_title' => 'Your brand, our infrastructure',
     'benefits' => [
         ['ri-palette-line',       'Your brand',        'Apply your own logo, colour palette and customer-facing storefront.'],

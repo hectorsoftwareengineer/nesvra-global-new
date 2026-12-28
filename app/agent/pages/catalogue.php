@@ -98,7 +98,7 @@ $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8')
                     <button type="button" class="<?= $initView === 'grid' ? 'is-active' : '' ?>" data-acat-view="grid">Visual</button>
                     <button type="button" class="<?= $initView === 'table' ? 'is-active' : '' ?>" data-acat-view="table">Table</button>
                 </div>
-                <a href="index.php?page=sell" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Open POS</a>
+                <a href="./?page=sell" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">Open POS</a>
             </div>
         </div>
 

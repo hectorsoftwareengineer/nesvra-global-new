@@ -51,7 +51,7 @@ require __DIR__ . '/partials/dashboard-shell.php';
             <h2 class="mt-1 font-heading text-2xl font-semibold tracking-[-0.03em] text-[#121111]">Here's your account summary</h2>
         </div>
         <div class="flex items-center gap-3">
-            <a href="dashboard.php?section=wallet&tab=add" class="btn-primary">
+            <a href="dashboard?section=wallet&tab=add" class="btn-primary">
                 <span>Add money</span>
                 <i class="ri-arrow-right-s-line"></i>
             </a>
@@ -87,7 +87,7 @@ require __DIR__ . '/partials/dashboard-shell.php';
             <p class="mt-1 text-xs text-[#6B7280]">Available balance</p>
         </div>
 
-        <a href="dashboard.php?section=rewards" class="group rounded-2xl border border-[#EAECEF] bg-white p-5 transition hover:border-[#0B57D0]/35">
+        <a href="dashboard?section=rewards" class="group rounded-2xl border border-[#EAECEF] bg-white p-5 transition hover:border-[#0B57D0]/35">
             <div class="flex items-center justify-between text-xs text-[#6B7280]">
                 <span>Reward points</span>
                 <i class="ri-award-line text-base text-brand-orange"></i>
@@ -100,13 +100,13 @@ require __DIR__ . '/partials/dashboard-shell.php';
     <!-- Quick Actions Row (Clean Hairline Pills) -->
     <div class="mt-6 flex flex-wrap gap-2">
         <?php foreach ([
-            ['airtime.php',                          'ri-smartphone-line', 'Airtime'],
-            ['mobile-data.php',                      'ri-wifi-line',       'Data'],
-            ['gift-cards.php',                       'ri-gift-2-line',     'Gift cards'],
-            ['esim.php',                             'ri-sim-card-2-line', 'Travel eSIM'],
-            ['bills.php',                            'ri-bill-line',       'Pay bill'],
-            ['flights.php',                          'ri-plane-line',      'Flights'],
-            ['dashboard.php?section=wallet&tab=send','ri-send-plane-line', 'Send money'],
+            ['airtime',                          'ri-smartphone-line', 'Airtime'],
+            ['mobile-data',                      'ri-wifi-line',       'Data'],
+            ['gift-cards',                       'ri-gift-2-line',     'Gift cards'],
+            ['esim',                             'ri-sim-card-2-line', 'Travel eSIM'],
+            ['bills',                            'ri-bill-line',       'Pay bill'],
+            ['flights',                          'ri-plane-line',      'Flights'],
+            ['dashboard?section=wallet&tab=send','ri-send-plane-line', 'Send money'],
         ] as [$href, $ic, $lbl]): ?>
             <a
                 href="<?= $href ?>"
@@ -124,11 +124,11 @@ require __DIR__ . '/partials/dashboard-shell.php';
         <section class="rounded-2xl border border-[#EAECEF] bg-white lg:col-span-8">
             <div class="flex items-center justify-between border-b border-[#EAECEF] px-5 py-4">
                 <h3 class="font-heading text-base font-semibold text-[#121111]">Recent orders</h3>
-                <a href="dashboard.php?section=orders" class="text-xs font-medium text-[#0B57D0] hover:underline">All orders &rarr;</a>
+                <a href="dashboard?section=orders" class="text-xs font-medium text-[#0B57D0] hover:underline">All orders &rarr;</a>
             </div>
             <div class="divide-y divide-[#EAECEF]">
                 <?php foreach (array_slice($orders, 0, 5) as $o): ?>
-                    <a href="dashboard.php?section=orders" class="flex items-center justify-between gap-4 px-5 py-3.5 transition hover:bg-[#FAFBFB]">
+                    <a href="dashboard?section=orders" class="flex items-center justify-between gap-4 px-5 py-3.5 transition hover:bg-[#FAFBFB]">
                         <div class="min-w-0 flex-1">
                             <p class="truncate text-sm font-medium text-[#121111]"><?= htmlspecialchars($o['item'], ENT_QUOTES, 'UTF-8') ?></p>
                             <p class="mt-0.5 font-mono text-[11px] text-[#6B7280]"><?= $o['id'] ?> &middot; <?= $o['service'] ?> &middot; <?= $o['date'] ?></p>
@@ -153,7 +153,7 @@ require __DIR__ . '/partials/dashboard-shell.php';
                 <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
                     <div class="h-full w-1/2 rounded-full bg-[#0B57D0]"></div>
                 </div>
-                <a href="dashboard.php?section=account&tab=verify" class="mt-4 inline-flex text-xs font-medium text-[#0B57D0] hover:underline">
+                <a href="dashboard?section=account&tab=verify" class="mt-4 inline-flex text-xs font-medium text-[#0B57D0] hover:underline">
                     Upgrade to Level 2 &rarr;
                 </a>
             </div>
@@ -163,15 +163,15 @@ require __DIR__ . '/partials/dashboard-shell.php';
                 <ul class="mt-3 divide-y divide-[#EAECEF] text-[13px]">
                     <li class="flex items-center justify-between gap-2 py-2.5 first:pt-0">
                         <span class="text-[#4B5563]">1 pending airtime order</span>
-                        <a href="dashboard.php?section=orders" class="font-medium text-[#0B57D0] hover:underline">View</a>
+                        <a href="dashboard?section=orders" class="font-medium text-[#0B57D0] hover:underline">View</a>
                     </li>
                     <li class="flex items-center justify-between gap-2 py-2.5">
                         <span class="text-[#4B5563]">Turn on 2-step verification</span>
-                        <a href="dashboard.php?section=account&tab=security" class="font-medium text-[#0B57D0] hover:underline">Set up</a>
+                        <a href="dashboard?section=account&tab=security" class="font-medium text-[#0B57D0] hover:underline">Set up</a>
                     </li>
                     <li class="flex items-center justify-between gap-2 py-2.5 last:pb-0">
                         <span class="text-[#4B5563]">eSIM not installed yet</span>
-                        <a href="dashboard.php?section=connect" class="font-medium text-[#0B57D0] hover:underline">Install</a>
+                        <a href="dashboard?section=connect" class="font-medium text-[#0B57D0] hover:underline">Install</a>
                     </li>
                 </ul>
             </div>
@@ -283,7 +283,7 @@ require __DIR__ . '/partials/dashboard-shell.php';
     <div data-dt-panel="withdraw" class="<?= $wt === 'withdraw' ? '' : 'hidden' ?> max-w-lg rounded-2xl border border-[#EAECEF] bg-white p-6">
         <h2 class="font-heading text-lg font-semibold">Withdraw to bank or mobile money</h2>
         <p class="mt-2 text-sm text-[#6B7280]">Add a verified payout account in Account &amp; security to enable withdrawals.</p>
-        <a href="dashboard.php?section=account&tab=verify" class="btn-primary mt-5">Complete verification</a>
+        <a href="dashboard?section=account&tab=verify" class="btn-primary mt-5">Complete verification</a>
     </div>
 
     <div data-dt-panel="exchange" class="<?= $wt === 'exchange' ? '' : 'hidden' ?> max-w-lg rounded-2xl border border-[#EAECEF] bg-white p-6">
@@ -375,18 +375,18 @@ require __DIR__ . '/partials/dashboard-shell.php';
             <h2 class="mt-4 font-heading text-lg font-semibold">Europe Regional eSIM</h2>
             <p class="mt-1 text-xs text-[#6B7280]">Validity starts when you connect in Europe.</p>
             <div class="mt-5 flex items-center gap-4">
-                <a href="esim-setup.php?tab=installation" class="btn-primary">Install guide</a>
+                <a href="esim-setup?tab=installation" class="btn-primary">Install guide</a>
             </div>
         </div>
 
-        <a href="airtime.php" class="rounded-2xl border border-[#EAECEF] bg-white p-5 transition hover:border-[#0B57D0]/35">
+        <a href="airtime" class="rounded-2xl border border-[#EAECEF] bg-white p-5 transition hover:border-[#0B57D0]/35">
             <i class="ri-smartphone-line text-2xl text-brand-orange"></i>
             <h2 class="mt-4 font-heading text-lg font-semibold">Buy airtime &amp; data</h2>
             <p class="mt-1 text-xs text-[#6B7280]">Top up numbers across 22+ markets instantly.</p>
             <span class="mt-4 inline-flex text-xs font-medium text-[#0B57D0]">Open recharge tool &rarr;</span>
         </a>
 
-        <a href="bulk-airtime.php" class="rounded-2xl border border-[#EAECEF] bg-white p-5 transition hover:border-[#0B57D0]/35">
+        <a href="bulk-airtime" class="rounded-2xl border border-[#EAECEF] bg-white p-5 transition hover:border-[#0B57D0]/35">
             <i class="ri-stack-line text-2xl text-[#0B57D0]"></i>
             <h2 class="mt-4 font-heading text-lg font-semibold">Bulk CSV recharge</h2>
             <p class="mt-1 text-xs text-[#6B7280]">Send airtime to multiple recipients in one upload.</p>
@@ -397,16 +397,16 @@ require __DIR__ . '/partials/dashboard-shell.php';
     <div class="mt-6 rounded-2xl border border-[#EAECEF] bg-white">
         <div class="flex items-center justify-between border-b border-[#EAECEF] px-5 py-4">
             <h3 class="font-heading text-base font-semibold">Saved phone numbers</h3>
-            <a href="airtime.php" class="text-xs font-medium text-[#0B57D0] hover:underline">+ Recharge number</a>
+            <a href="airtime" class="text-xs font-medium text-[#0B57D0] hover:underline">+ Recharge number</a>
         </div>
         <div class="divide-y divide-[#EAECEF] text-sm">
             <div class="flex items-center justify-between px-5 py-3.5">
                 <div><p class="font-medium">Mum · Lagos</p><p class="font-mono text-xs text-[#6B7280]">+234 803 ••• 4421 · MTN</p></div>
-                <a href="airtime.php" class="text-xs font-medium text-[#0B57D0] hover:underline">Top up</a>
+                <a href="airtime" class="text-xs font-medium text-[#0B57D0] hover:underline">Top up</a>
             </div>
             <div class="flex items-center justify-between px-5 py-3.5">
                 <div><p class="font-medium">Kwame · Accra</p><p class="font-mono text-xs text-[#6B7280]">+233 24 ••• 9104 · MTN Ghana</p></div>
-                <a href="airtime.php" class="text-xs font-medium text-[#0B57D0] hover:underline">Top up</a>
+                <a href="airtime" class="text-xs font-medium text-[#0B57D0] hover:underline">Top up</a>
             </div>
         </div>
     </div>
@@ -416,17 +416,17 @@ require __DIR__ . '/partials/dashboard-shell.php';
          5. TRAVEL & BILLS
          ========================================================= -->
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <a href="flights.php" class="rounded-2xl border border-[#EAECEF] bg-white p-5 transition hover:border-[#0B57D0]/35">
+        <a href="flights" class="rounded-2xl border border-[#EAECEF] bg-white p-5 transition hover:border-[#0B57D0]/35">
             <i class="ri-plane-line text-2xl text-[#0B57D0]"></i>
             <h2 class="mt-3 font-heading text-base font-semibold">Search flights</h2>
             <p class="mt-1 text-xs text-[#6B7280]">Compare fares and baggage rules upfront.</p>
         </a>
-        <a href="hotels.php" class="rounded-2xl border border-[#EAECEF] bg-white p-5 transition hover:border-[#0B57D0]/35">
+        <a href="hotels" class="rounded-2xl border border-[#EAECEF] bg-white p-5 transition hover:border-[#0B57D0]/35">
             <i class="ri-hotel-line text-2xl text-[#0B57D0]"></i>
             <h2 class="mt-3 font-heading text-base font-semibold">Search hotels</h2>
             <p class="mt-1 text-xs text-[#6B7280]">Rooms with clear cancellation policies.</p>
         </a>
-        <a href="bills.php" class="rounded-2xl border border-[#EAECEF] bg-white p-5 transition hover:border-[#0B57D0]/35">
+        <a href="bills" class="rounded-2xl border border-[#EAECEF] bg-white p-5 transition hover:border-[#0B57D0]/35">
             <i class="ri-bill-line text-2xl text-brand-orange"></i>
             <h2 class="mt-3 font-heading text-base font-semibold">Pay a bill</h2>
             <p class="mt-1 text-xs text-[#6B7280]">Electricity, cable TV, internet and water.</p>
@@ -436,16 +436,16 @@ require __DIR__ . '/partials/dashboard-shell.php';
     <div class="mt-6 rounded-2xl border border-[#EAECEF] bg-white">
         <div class="flex items-center justify-between border-b border-[#EAECEF] px-5 py-4">
             <h3 class="font-heading text-base font-semibold">Saved billers</h3>
-            <a href="bills.php" class="text-xs font-medium text-[#0B57D0] hover:underline">Pay new bill &rarr;</a>
+            <a href="bills" class="text-xs font-medium text-[#0B57D0] hover:underline">Pay new bill &rarr;</a>
         </div>
         <div class="divide-y divide-[#EAECEF] text-sm">
             <div class="flex items-center justify-between px-5 py-3.5">
                 <div><p class="font-medium">Home Meter · IKEDC</p><p class="font-mono text-xs text-[#6B7280]">Meter 4501 ••• 882 · Prepaid</p></div>
-                <a href="bills.php" class="text-xs font-medium text-[#0B57D0] hover:underline">Pay again</a>
+                <a href="bills" class="text-xs font-medium text-[#0B57D0] hover:underline">Pay again</a>
             </div>
             <div class="flex items-center justify-between px-5 py-3.5">
                 <div><p class="font-medium">DSTV Compact</p><p class="font-mono text-xs text-[#6B7280]">Smartcard 7029 ••• 119</p></div>
-                <a href="bills.php" class="text-xs font-medium text-[#0B57D0] hover:underline">Renew</a>
+                <a href="bills" class="text-xs font-medium text-[#0B57D0] hover:underline">Renew</a>
             </div>
         </div>
     </div>
@@ -465,7 +465,7 @@ require __DIR__ . '/partials/dashboard-shell.php';
             <p class="mt-4 font-mono text-2xl font-semibold text-[#121111]">NESVRA10</p>
             <p class="mt-1 text-xs text-[#6B7280]">10% off eligible gift cards</p>
         </div>
-        <a href="favourites.php" class="rounded-2xl border border-[#EAECEF] bg-white p-5 transition hover:border-[#0B57D0]/35">
+        <a href="favourites" class="rounded-2xl border border-[#EAECEF] bg-white p-5 transition hover:border-[#0B57D0]/35">
             <p class="font-mono text-xs text-[#6B7280]">SAVED ITEMS</p>
             <p class="mt-4 font-heading text-2xl font-semibold text-[#121111]">Open wishlist</p>
             <p class="mt-1 text-xs text-[#0B57D0]">View saved products &rarr;</p>
@@ -529,7 +529,7 @@ require __DIR__ . '/partials/dashboard-shell.php';
         </label>
         <div class="flex items-center justify-between gap-4 p-5">
             <div><p class="text-sm font-medium text-[#121111]">Password</p><p class="text-xs text-[#6B7280]">Last changed 2 months ago.</p></div>
-            <a href="reset-password.php" class="text-xs font-medium text-[#0B57D0] hover:underline">Change</a>
+            <a href="reset-password" class="text-xs font-medium text-[#0B57D0] hover:underline">Change</a>
         </div>
     </div>
 
@@ -564,15 +564,15 @@ require __DIR__ . '/partials/dashboard-shell.php';
                     <span class="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-800">Open</span>
                 </div>
             </div>
-            <a href="contact.php" class="btn-primary mt-5">New support ticket</a>
+            <a href="contact" class="btn-primary mt-5">New support ticket</a>
         </div>
 
         <div class="space-y-3 lg:col-span-5">
-            <a href="help.php" class="block rounded-2xl border border-[#EAECEF] bg-white p-5 transition hover:border-[#0B57D0]/35">
+            <a href="help" class="block rounded-2xl border border-[#EAECEF] bg-white p-5 transition hover:border-[#0B57D0]/35">
                 <h3 class="font-heading text-sm font-semibold">Help Centre</h3>
                 <p class="mt-1 text-xs text-[#6B7280]">Search answers across orders, payments and eSIMs.</p>
             </a>
-            <a href="guides.php" class="block rounded-2xl border border-[#EAECEF] bg-white p-5 transition hover:border-[#0B57D0]/35">
+            <a href="guides" class="block rounded-2xl border border-[#EAECEF] bg-white p-5 transition hover:border-[#0B57D0]/35">
                 <h3 class="font-heading text-sm font-semibold">Product guides</h3>
                 <p class="mt-1 text-xs text-[#6B7280]">Step-by-step activation and redemption guides.</p>
             </a>
@@ -666,6 +666,11 @@ require __DIR__ . '/partials/dashboard-shell.php';
             });
         })();
     </script>
+<?php
+$rihanaAppPrefix = '';
+require __DIR__ . '/partials/rihana-toggle.php';
+require __DIR__ . '/partials/rihana-chatbot.php';
+?>
 </body>
 
 </html>

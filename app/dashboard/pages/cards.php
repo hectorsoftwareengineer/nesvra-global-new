@@ -408,7 +408,7 @@ html[data-theme="dark"] .nv-vc-card.is-selected {
 
                         <div>
                             <div class="nv-vc-top">
-                                <img src="../../assets/img/brand/nesvra-logo-white.png" alt="NESVRA">
+                                <img src="../assets/img/brand/nesvra-logo-white.png" alt="NESVRA">
                                 <span class="nv-vc-badge"><?= htmlspecialchars($c['wallet'] ?? 'USD', ENT_QUOTES, 'UTF-8') ?></span>
                             </div>
                             <div class="nv-vc-chip" aria-hidden="true"></div>

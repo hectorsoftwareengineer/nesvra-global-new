@@ -16,7 +16,7 @@ require __DIR__ . '/partials/head.php';
         >
             <div class="relative z-10 mx-auto max-w-[1280px] px-6 sm:px-10 lg:px-16">
                 <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs font-semibold text-dark/60">
-                    <a href="index.php" class="transition hover:text-dark">Home</a>
+                    <a href="./" class="transition hover:text-dark">Home</a>
                     <i class="ri-arrow-right-s-line text-sm"></i>
                     <span class="text-royal">Cart</span>
                 </nav>
@@ -117,13 +117,13 @@ require __DIR__ . '/partials/head.php';
                         Add gift cards, gaming credits, software licences or travel eSIMs to check out together.
                     </p>
                     <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
-                        <a href="gift-cards.php" class="btn-primary px-6 py-2.5 text-sm">
+                        <a href="gift-cards" class="btn-primary px-6 py-2.5 text-sm">
                             <span>Shop gift cards</span>
                         </a>
-                        <a href="gaming.php" class="btn-secondary px-6 py-2.5 text-sm">
+                        <a href="gaming" class="btn-secondary px-6 py-2.5 text-sm">
                             <span>Browse gaming</span>
                         </a>
-                        <a href="software.php" class="btn-secondary px-6 py-2.5 text-sm">
+                        <a href="software" class="btn-secondary px-6 py-2.5 text-sm">
                             <span>Browse software</span>
                         </a>
                     </div>
@@ -132,6 +132,7 @@ require __DIR__ . '/partials/head.php';
         </section>
     </main>
 
+    <?php require __DIR__ . '/partials/catalog-lookup.php'; ?>
     <?php require __DIR__ . '/partials/footer.php'; ?>
 </body>
 

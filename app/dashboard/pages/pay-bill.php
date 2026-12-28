@@ -285,7 +285,7 @@ $initFee = ($initCat === 'electricity') ? 0.50 : 0.00;
 			<div>
 				<div class="nv-pb-lbl">
 					<span>Quick-fill from saved billers</span>
-					<a href="index.php?page=saved-billers" style="font-size:12px;color:#2B5BFF;font-weight:600">Manage billers</a>
+					<a href="./?page=saved-billers" style="font-size:12px;color:#2B5BFF;font-weight:600">Manage billers</a>
 				</div>
 				<div class="nv-pb-chips" id="nv-pb-chips"></div>
 			</div>
@@ -437,7 +437,7 @@ $initFee = ($initCat === 'electricity') ? 0.50 : 0.00;
 
 		<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
 			<button type="button" class="nv-pbtn nv-pbtn--ghost" id="nv-pb-done-rcp" data-rcp-open="" style="height:42px">Receipt</button>
-			<a href="index.php?page=bill-history" class="nv-pbtn nv-pbtn--add" style="height:42px;text-align:center">View history</a>
+			<a href="./?page=bill-history" class="nv-pbtn nv-pbtn--add" style="height:42px;text-align:center">View history</a>
 		</div>
 	</div>
 </div>

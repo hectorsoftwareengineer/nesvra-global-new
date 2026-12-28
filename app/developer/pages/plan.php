@@ -86,11 +86,11 @@ html[data-theme="dark"] .nv-dpln-badge--cur { color: #6ee7b7; }
         <div>
             <h1 class="nv-dpln-title">Plan</h1>
             <p class="nv-dpln-sub">
-                API access subscription: request quota, rate limits, log retention, and SLA. Separate from your order funds on <a href="index.php?page=wallet" style="color:#2B5BFF;font-weight:600;text-decoration:none">Wallet</a>.
+                API access subscription: request quota, rate limits, log retention, and SLA. Separate from your order funds on <a href="./?page=wallet" style="color:#2B5BFF;font-weight:600;text-decoration:none">Wallet</a>.
             </p>
         </div>
         <?php if (!$dpIsApproved): ?>
-            <a href="index.php?page=production" class="nv-dpln-primary">Request production access</a>
+            <a href="./?page=production" class="nv-dpln-primary">Request production access</a>
         <?php else: ?>
             <a href="#nv-dpln-grid" class="nv-dpln-primary">Compare plans</a>
         <?php endif; ?>

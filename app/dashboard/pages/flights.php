@@ -622,7 +622,7 @@ $initialFlights = [
 <!-- Inline Booking Confirmation Banner -->
 <div id="nv-flt-confirm" class="nv-flt-confirm" role="status" aria-live="polite">
     <span id="nv-flt-confirm-msg"></span>
-    <a href="index.php?page=bookings">View in My bookings</a>
+    <a href="./?page=bookings">View in My bookings</a>
 </div>
 
 <!-- Results Header -->
@@ -1308,7 +1308,7 @@ $initialFlights = [
         closeModal();
         confirmMsg.textContent = `Flight booked for ${passengers.join(', ')} (${selectedFlight.seatsStr}). PNR ${pnr} confirmed (${paidLbl} from ${walletCode} Wallet).`;
         confirmBox.classList.add('is-show');
-        showToast(`Booking confirmed (PNR ${pnr}) <a href="index.php?page=bookings">My bookings</a>`);
+        showToast(`Booking confirmed (PNR ${pnr}) <a href="./?page=bookings">My bookings</a>`);
     });
 
     // Hydrate initial state

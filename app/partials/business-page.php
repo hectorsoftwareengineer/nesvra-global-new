@@ -24,7 +24,7 @@ require __DIR__ . '/head.php';
              ========================================================= -->
         <section class="relative flex h-[70vh] min-h-[520px] max-h-[680px] w-full items-center overflow-hidden font-body text-white">
             <img
-                src="<?= htmlspecialchars($biz['image'] ?? '../assets/img/media/cta-wide.webp', ENT_QUOTES, 'UTF-8') ?>"
+                src="<?= htmlspecialchars($biz['image'] ?? 'assets/img/media/cta-wide.webp', ENT_QUOTES, 'UTF-8') ?>"
                 alt=""
                 class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
             >
@@ -33,10 +33,10 @@ require __DIR__ . '/head.php';
             <div class="relative z-10 mx-auto w-full max-w-[1280px] px-6 pb-12 pt-28 sm:px-10 lg:px-16">
                 <div class="max-w-3xl" data-aos="fade-up">
                     <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs font-semibold text-white/80">
-                        <a href="index.php" class="transition hover:text-white">Home</a>
+                        <a href="./" class="transition hover:text-white">Home</a>
                         <?php if (!empty($biz['breadcrumb']) && $biz['breadcrumb'] !== 'Business'): ?>
                             <i class="ri-arrow-right-s-line text-sm"></i>
-                            <a href="business.php" class="transition hover:text-white">Business</a>
+                            <a href="business" class="transition hover:text-white">Business</a>
                         <?php endif; ?>
                         <i class="ri-arrow-right-s-line text-sm"></i>
                         <span class="text-brand-orange"><?= htmlspecialchars($biz['breadcrumb'] ?? 'Business', ENT_QUOTES, 'UTF-8') ?></span>
@@ -51,7 +51,7 @@ require __DIR__ . '/head.php';
                     </p>
 
                     <div class="mt-8 flex flex-wrap items-center gap-6">
-                        <a href="<?= htmlspecialchars($biz['cta'][1] ?? 'business-contact.php', ENT_QUOTES, 'UTF-8') ?>" class="group btn-primary">
+                        <a href="<?= htmlspecialchars($biz['cta'][1] ?? 'business-contact', ENT_QUOTES, 'UTF-8') ?>" class="group btn-primary">
                             <span><?= htmlspecialchars($biz['cta'][0] ?? 'Talk to our team', ENT_QUOTES, 'UTF-8') ?></span>
                             <i class="ri-arrow-right-s-line"></i>
                         </a>

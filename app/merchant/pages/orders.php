@@ -47,7 +47,7 @@ $channels = array_values(array_unique(array_column($nvMerchantOrders, 'channel')
                         <option value="<?= htmlspecialchars(strtolower($ch), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($ch, ENT_QUOTES, 'UTF-8') ?></option>
                     <?php endforeach; ?>
                 </select>
-                <a href="index.php?page=catalogue" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">+ New wholesale order</a>
+                <a href="./?page=catalogue" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">+ New wholesale order</a>
             </div>
         </div>
 

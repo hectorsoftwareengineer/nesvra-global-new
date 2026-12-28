@@ -31,14 +31,14 @@ require __DIR__ . '/partials/auth-layout.php';
     <div id="fp-ok" class="hidden rounded-xl bg-emerald-50 px-4 py-3 text-xs font-medium leading-relaxed text-emerald-900">
         <p class="font-semibold">Reset link prepared</p>
         <p class="mt-1">If an account exists for that email, a link is on its way (expires in 30 minutes).
-            <a href="reset-password.php" class="font-semibold underline">I have a reset link &rarr;</a>
+            <a href="reset-password" class="font-semibold underline">I have a reset link &rarr;</a>
         </p>
     </div>
 </form>
 
 <p class="mt-5 text-center text-[13px] text-[#64748B]">
     Remembered it?
-    <a href="login.php" class="font-semibold text-[#111827] underline decoration-slate-300 underline-offset-4 transition hover:text-[#0B57D0]">Sign in</a>
+    <a href="login" class="font-semibold text-[#111827] underline decoration-slate-300 underline-offset-4 transition hover:text-[#0B57D0]">Sign in</a>
 </p>
 
 <?php require __DIR__ . '/partials/auth-layout-end.php'; ?>

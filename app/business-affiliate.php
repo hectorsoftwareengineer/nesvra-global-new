@@ -7,8 +7,8 @@ $biz = [
     'eyebrow'    => 'Affiliates',
     'title'      => 'Earn by recommending NESVRA',
     'lead'       => 'Share tracked links with your audience across travel, tech, gaming or diaspora communities and earn on attributed first purchases.',
-    'image'      => '../assets/img/media/happy-traveller.webp',
-    'cta'        => ['Apply to the programme', 'business-contact.php?topic=affiliate'],
+    'image'      => 'assets/img/media/happy-traveller.webp',
+    'cta'        => ['Apply to the programme', 'business-contact?topic=affiliate'],
     'secondary'  => ['How it works', '#how-it-works'],
     'benefits_title' => 'What affiliates get',
     'benefits' => [

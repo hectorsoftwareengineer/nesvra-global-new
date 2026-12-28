@@ -176,7 +176,7 @@ $topics = ['Orders', 'Payments', 'eSIM', 'Recharge', 'Account'];
                         <option value="<?= htmlspecialchars(strtolower($tp), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($tp, ENT_QUOTES, 'UTF-8') ?></option>
                     <?php endforeach; ?>
                 </select>
-                <a href="index.php?page=new-ticket" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">+ New ticket</a>
+                <a href="./?page=new-ticket" class="nv-pbtn nv-pbtn--add" style="height:38px;padding:0 16px">+ New ticket</a>
             </div>
         </div>
 
@@ -207,7 +207,7 @@ $topics = ['Orders', 'Payments', 'eSIM', 'Recharge', 'Account'];
             <p>Try clearing your filters or open a new support ticket.</p>
             <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">
                 <button type="button" class="nv-link-pill" id="nv-tkt-reset">Reset filters</button>
-                <a href="index.php?page=new-ticket" class="nv-link-pill">+ New ticket</a>
+                <a href="./?page=new-ticket" class="nv-link-pill">+ New ticket</a>
             </div>
         </div>
 

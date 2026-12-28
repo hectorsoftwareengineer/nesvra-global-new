@@ -2130,7 +2130,7 @@ html[data-theme="dark"] .nv-dcon-pre {
                         error: {
                             code: 'insufficient_balance',
                             message: 'API wallet balance is insufficient to cover this order. Top up under Billing & Wallet and retry with a new Idempotency-Key.',
-                            action_url: 'index.php?page=billing',
+                            action_url: './?page=billing',
                         },
                     },
                 };

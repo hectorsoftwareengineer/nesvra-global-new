@@ -96,7 +96,7 @@ html[data-theme="dark"] .nv-dinv-pill--overdue, html[data-theme="dark"] .nv-dinv
     <?php if (!empty($diFailedDed)): ?>
         <div class="nv-dinv-alert" role="alert">
             <span><strong>Auto-deduction failed:</strong> <?= $diE($diFailedDed[0]['invoice_id']) ?> could not debit your <?= $diE($diFailedDed[0]['wallet']) ?> wallet (<?= $diE($diFailedDed[0]['reason']) ?>).</span>
-            <a href="index.php?page=wallet">Top up wallet &rarr;</a>
+            <a href="./?page=wallet">Top up wallet &rarr;</a>
         </div>
     <?php endif; ?>
 
