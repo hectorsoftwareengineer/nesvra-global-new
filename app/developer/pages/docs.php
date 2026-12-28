@@ -3,21 +3,24 @@
 declare(strict_types=1);
 /**
  * Developer API Reference & Documentation (app/developer/pages/docs.php)
- * Completely self-contained inside the Developer workspace (zero external /developers/* links).
- * Hydrated from core/data/api-endpoints.php. Scoped strictly under .nv-ddoc-*.
+ * Clean, airy reading experience inspired by app/developers.php, dynamically
+ * personalized to the logged-in developer workspace (Nimbus Labs, NG / NGN,
+ * active app key prefix, and active webhook URL).
+ * Hydrated from core/data/api-endpoints.php & developer-data.php.
+ * Scoped strictly under .nv-ddoc-*.
  */
 
 $ddocEsc = static fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 
 $ddocSections = [
-    'start'      => 'Getting started',
-    'auth'       => 'Authentication & Idempotency',
-    'reference'  => 'Endpoint reference',
-    'webhooks'   => 'Webhooks & HMAC',
-    'errors'     => 'Error codes',
+    'start'     => 'Getting started',
+    'auth'      => 'Authentication & Idempotency',
+    'reference' => 'Endpoint reference',
+    'webhooks'  => 'Webhooks & HMAC',
+    'errors'    => 'Error codes',
 ];
 
-$ddocSecParam = strtolower(trim((string) ($_GET['section'] ?? 'start')));
+$ddocSecParam  = strtolower(trim((string) ($_GET['section'] ?? 'start')));
 $ddocActiveSec = array_key_exists($ddocSecParam, $ddocSections) ? $ddocSecParam : 'start';
 
 // Safely isolate require of api-endpoints.php
@@ -58,10 +61,10 @@ $ddocConsoleMap = [
     '/v1/webhooks'           => 'webhooks.list',
 ];
 
-$ddocEndpoints = [];
-$ddocModuleCounts = [];
+$ddocEndpoints     = [];
+$ddocModuleCounts  = [];
 $ddocWebhookEvents = [];
-$ddocSeenPaths = [];
+$ddocSeenPaths     = [];
 
 foreach ($ddocAllEndpoints as $__key => $__ep) {
     if (!is_array($__ep)) {
@@ -77,7 +80,7 @@ foreach ($ddocAllEndpoints as $__key => $__ep) {
         ];
         continue;
     }
-    $__path = (string) ($__ep['path'] ?? '');
+    $__path       = (string) ($__ep['path'] ?? '');
     $__isInternal = false;
     foreach ($ddocInternalPathPrefixes as $__pfx) {
         if (str_starts_with($__path, $__pfx)) {
@@ -88,7 +91,6 @@ foreach ($ddocAllEndpoints as $__key => $__ep) {
     if ($__isInternal) {
         continue;
     }
-    // Map partner-facing Commerce endpoints (e.g. GET /v1/orders) to Orders module
     if ($__mod === 'Commerce') {
         $__mod = 'Orders';
     }
@@ -98,24 +100,23 @@ foreach ($ddocAllEndpoints as $__key => $__ep) {
     $__method = strtoupper((string) ($__ep['method'] ?? 'GET'));
     $ddocSeenPaths[$__method . ' ' . $__path] = true;
     $ddocEndpoints[] = [
-        'key'         => (string) $__key,
-        'method'      => $__method,
-        'path'        => $__path,
-        'purpose'     => (string) ($__ep['purpose'] ?? ''),
-        'auth'        => (string) ($__ep['auth'] ?? 'api_key'),
-        'perm'        => (string) ($__ep['perm'] ?? ''),
-        'req'         => (string) ($__ep['req'] ?? ''),
-        'res'         => (string) ($__ep['res'] ?? ''),
-        'errors'      => (string) ($__ep['errors'] ?? ''),
-        'page'        => (string) ($__ep['page'] ?? ''),
-        'module'      => $__mod,
-        'idempotent'  => !empty($__ep['idempotent']),
-        'console_ep'  => $ddocConsoleMap[$__path] ?? '',
+        'key'        => (string) $__key,
+        'method'     => $__method,
+        'path'       => $__path,
+        'purpose'    => (string) ($__ep['purpose'] ?? ''),
+        'auth'       => (string) ($__ep['auth'] ?? 'api_key'),
+        'perm'       => (string) ($__ep['perm'] ?? ''),
+        'req'        => (string) ($__ep['req'] ?? ''),
+        'res'        => (string) ($__ep['res'] ?? ''),
+        'errors'     => (string) ($__ep['errors'] ?? ''),
+        'page'       => (string) ($__ep['page'] ?? ''),
+        'module'     => $__mod,
+        'idempotent' => !empty($__ep['idempotent']),
+        'console_ep' => $ddocConsoleMap[$__path] ?? '',
     ];
     $ddocModuleCounts[$__mod] = ($ddocModuleCounts[$__mod] ?? 0) + 1;
 }
 
-// Include canonical external webhooks listing contract matched by Sandbox Console
 if (empty($ddocSeenPaths['GET /v1/webhooks'])) {
     $ddocEndpoints[] = [
         'key'        => 'webhooks.list',
@@ -135,313 +136,315 @@ if (empty($ddocSeenPaths['GET /v1/webhooks'])) {
     $ddocModuleCounts['Webhooks'] = ($ddocModuleCounts['Webhooks'] ?? 0) + 1;
 }
 
-$ddocScenarios = is_array($nvDevSandboxScenarios ?? null) ? array_values($nvDevSandboxScenarios) : [];
+// Hydrate personalization context from developer-data.php globals
+$ddocProfile       = is_array($nvDevProfile ?? null) ? $nvDevProfile : [];
+$ddocOrg           = (string) ($ddocProfile['org'] ?? 'Nimbus Labs');
+$ddocCountryName   = (string) ($ddocProfile['country'] ?? 'Nigeria');
+$ddocCountryCode   = (string) ($nvDevDefaultCountry ?? 'NG');
+$ddocCurrency      = (string) ($nvDevDefaultWallet ?? 'NGN');
+$ddocEmail         = (string) ($ddocProfile['email'] ?? 'dev@nimbuslabs.example');
+$ddocRateRpm       = (int) ($ddocProfile['rate_limit_rpm'] ?? 600);
+$ddocScenarios     = is_array($nvDevSandboxScenarios ?? null) ? array_values($nvDevSandboxScenarios) : [];
 $ddocEndpointCount = count($ddocEndpoints);
-$ddocProfile = is_array($nvDevProfile ?? null) ? $nvDevProfile : [];
-$ddocRateRpm = (int) ($ddocProfile['rate_limit_rpm'] ?? 600);
 
-$ddocEnvSnippet = <<<'CODE'
-# Sandbox (safe test mode, zero real funds)
-NESVRA_BASE_URL=https://sandbox.api.nesvra.com/v1
-NESVRA_API_KEY=nv_test_your_sandbox_key
-NESVRA_WEBHOOK_SECRET=whsec_your_signing_secret
+$ddocRawApps     = is_array($nvDevApps ?? null) ? array_values($nvDevApps) : [];
+$ddocRawKeys     = is_array($nvDevApiKeys ?? null) ? array_values($nvDevApiKeys) : [];
+$ddocRawWebhooks = is_array($nvDevWebhooks ?? null) ? array_values($nvDevWebhooks) : [];
 
-# Production (swap only after approval)
-# NESVRA_BASE_URL=https://api.nesvra.com/v1
-# NESVRA_API_KEY=nv_live_your_live_key
-CODE;
-
-$ddocErrorRows = [
-    [
-        'code'    => '400',
-        'tone'    => 'warn',
-        'name'    => 'Bad Request',
-        'sample'  => 'invalid_request',
-        'cause'   => 'Malformed JSON syntax, missing required headers, or unsupported query parameter value.',
-        'retry'   => 'No',
-        'backoff' => 'Fix the request payload or header format before resending.',
-    ],
-    [
-        'code'    => '401',
-        'tone'    => 'warn',
-        'name'    => 'Unauthorized',
-        'sample'  => 'invalid_api_key',
-        'cause'   => 'Missing Authorization header, revoked API key, or expired bearer token.',
-        'retry'   => 'No',
-        'backoff' => 'Rotate or supply an active nv_test_ or nv_live_ key from Apps & credentials.',
-    ],
-    [
-        'code'    => '403',
-        'tone'    => 'warn',
-        'name'    => 'Forbidden',
-        'sample'  => 'insufficient_scope',
-        'cause'   => 'Authenticated key lacks the required scope (e.g. orders.write) or request IP is not allowlisted.',
-        'retry'   => 'No',
-        'backoff' => 'Update app scopes or add your egress CIDR to the IP allowlist.',
-    ],
-    [
-        'code'    => '404',
-        'tone'    => 'warn',
-        'name'    => 'Not Found',
-        'sample'  => 'resource_not_found',
-        'cause'   => 'Requested SKU, order reference, webhook ID, or operator slug does not exist in this environment.',
-        'retry'   => 'No',
-        'backoff' => 'Confirm the resource ID and verify you are querying sandbox vs production.',
-    ],
-    [
-        'code'    => '422',
-        'tone'    => 'warn',
-        'name'    => 'Unprocessable Entity',
-        'sample'  => 'validation_failed',
-        'cause'   => 'Semantically invalid input such as an invalid meter number, unsupported denomination, or wrong country code.',
-        'retry'   => 'No',
-        'backoff' => 'Inspect error.details and correct field values before submitting again.',
-    ],
-    [
-        'code'    => '429',
-        'tone'    => 'warn',
-        'name'    => 'Too Many Requests',
-        'sample'  => 'rate_limited',
-        'cause'   => 'Workspace exceeded its rolling rate limit (' . $ddocRateRpm . ' req/min) or burst quota.',
-        'retry'   => 'Yes',
-        'backoff' => 'Wait for Retry-After seconds, then retry with exponential backoff and random jitter.',
-    ],
-    [
-        'code'    => '500',
-        'tone'    => 'bad',
-        'name'    => 'Internal Server Error',
-        'sample'  => 'provider_timeout',
-        'cause'   => 'Unexpected platform error or upstream supplier timeout while processing the request.',
-        'retry'   => 'Conditional',
-        'backoff' => 'For POST /v1/orders, poll GET /v1/orders/{reference} first. Retry only with the same Idempotency-Key.',
-    ],
-];
-
-$ddocMethodCls = static function (string $m): string {
-    return match (strtoupper($m)) {
-        'POST'   => 'is-post',
-        'DELETE' => 'is-delete',
-        'PUT'    => 'is-put',
-        'PATCH'  => 'is-patch',
-        default  => 'is-get',
-    };
-};
-
-$ddocJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES;
-$ddocActiveSecJson = json_encode($ddocActiveSec, $ddocJsonFlags) ?: '"start"';
-
-// Reusable code samples
-$ddocQuickCurl = <<<'CODE'
-curl -X GET "https://sandbox.api.nesvra.com/v1/catalogue/products?country=NG" \
-  -H "Authorization: Bearer nv_test_91a8...4f2c" \
-  -H "Accept: application/json"
-CODE;
-
-$ddocQuickNode = <<<'CODE'
-const res = await fetch('https://sandbox.api.nesvra.com/v1/catalogue/products?country=NG', {
-  headers: {
-    'Authorization': `Bearer ${process.env.NESVRA_API_KEY}`,
-    'Accept': 'application/json',
-  },
-});
-
-if (!res.ok) throw new Error(`HTTP ${res.status}`);
-const data = await res.json();
-console.log(data.items);
-CODE;
-
-$ddocQuickPhp = <<<'CODE'
-<?php
-$ch = curl_init('https://sandbox.api.nesvra.com/v1/catalogue/products?country=NG');
-curl_setopt_array($ch, [
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_HTTPHEADER => [
-        'Authorization: Bearer ' . getenv('NESVRA_API_KEY'),
-        'Accept: application/json',
-    ],
-]);
-$body = curl_exec($ch);
-$status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-curl_close($ch);
-$data = json_decode($body, true);
-CODE;
-
-$ddocQuickPython = <<<'CODE'
-import os
-import requests
-
-res = requests.get(
-    "https://sandbox.api.nesvra.com/v1/catalogue/products",
-    params={"country": "NG"},
-    headers={
-        "Authorization": f"Bearer {os.environ['NESVRA_API_KEY']}",
-        "Accept": "application/json",
-    },
-    timeout=10,
-)
-res.raise_for_status()
-print(res.json())
-CODE;
-
-$ddocAuthCurl = <<<'CODE'
-curl -X POST "https://sandbox.api.nesvra.com/v1/orders" \
-  -H "Authorization: Bearer nv_test_91a8...4f2c" \
-  -H "Content-Type: application/json" \
-  -H "Idempotency-Key: 9b2f4e10-8c34-4a7b-9f1e-0d52b6318c44" \
-  -d '{
-    "sku": "GC-AMZ-050",
-    "amount_usd": 50.00,
-    "recipient": "buyer@nimbuslabs.example"
-  }'
-CODE;
-
-$ddocAuthNode = <<<'CODE'
-import crypto from 'node:crypto';
-
-const idempotencyKey = crypto.randomUUID();
-const res = await fetch('https://sandbox.api.nesvra.com/v1/orders', {
-  method: 'POST',
-  headers: {
-    'Authorization': `Bearer ${process.env.NESVRA_API_KEY}`,
-    'Content-Type': 'application/json',
-    'Idempotency-Key': idempotencyKey,
-  },
-  body: JSON.stringify({
-    sku: 'GC-AMZ-050',
-    amount_usd: 50.00,
-    recipient: 'buyer@nimbuslabs.example',
-  }),
-});
-
-const order = await res.json();
-console.log(order.id, order.status);
-CODE;
-
-$ddocAuthPhp = <<<'CODE'
-<?php
-$idempotencyKey = bin2hex(random_bytes(16));
-$payload = json_encode([
-    'sku' => 'GC-AMZ-050',
-    'amount_usd' => 50.00,
-    'recipient' => 'buyer@nimbuslabs.example',
-]);
-
-$ch = curl_init('https://sandbox.api.nesvra.com/v1/orders');
-curl_setopt_array($ch, [
-    CURLOPT_POST => true,
-    CURLOPT_POSTFIELDS => $payload,
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_HTTPHEADER => [
-        'Authorization: Bearer ' . getenv('NESVRA_API_KEY'),
-        'Content-Type: application/json',
-        'Idempotency-Key: ' . $idempotencyKey,
-    ],
-]);
-$order = json_decode(curl_exec($ch), true);
-curl_close($ch);
-CODE;
-
-$ddocAuthPython = <<<'CODE'
-import os
-import uuid
-import requests
-
-res = requests.post(
-    "https://sandbox.api.nesvra.com/v1/orders",
-    headers={
-        "Authorization": f"Bearer {os.environ['NESVRA_API_KEY']}",
-        "Content-Type": "application/json",
-        "Idempotency-Key": str(uuid.uuid4()),
-    },
-    json={
-        "sku": "GC-AMZ-050",
-        "amount_usd": 50.00,
-        "recipient": "buyer@nimbuslabs.example",
-    },
-    timeout=15,
-)
-res.raise_for_status()
-print(res.json())
-CODE;
-
-$ddocHmacCurl = <<<'CODE'
-# Test your local webhook listener with a simulated HMAC-SHA256 signature
-SECRET="whsec_7a2f84c1b0e291de"
-TS="$(date +%s)"
-BODY='{"id":"EVT-7808","type":"order.completed","data":{"order_id":"ORD-88241"}}'
-SIG="$(printf '%s.%s' "$TS" "$BODY" | openssl dgst -sha256 -hmac "$SECRET" | awk '{print $2}')"
-
-curl -X POST "https://hooks.nimbuslabs.example/nesvra/orders" \
-  -H "Content-Type: application/json" \
-  -H "X-Nesvra-Timestamp: $TS" \
-  -H "X-Nesvra-Signature: $SIG" \
-  -d "$BODY"
-CODE;
-
-$ddocHmacNode = <<<'CODE'
-import crypto from 'node:crypto';
-
-export function verifyWebhook(rawBody, timestampHeader, signatureHeader, secret) {
-  const ageSec = Math.abs(Math.floor(Date.now() / 1000) - Number(timestampHeader));
-  if (!Number.isFinite(ageSec) || ageSec > 300) {
-    return false;
-  }
-
-  const signedPayload = `${timestampHeader}.${rawBody}`;
-  const expected = crypto
-    .createHmac('sha256', secret)
-    .update(signedPayload, 'utf8')
-    .digest('hex');
-
-  const a = Buffer.from(expected, 'hex');
-  const b = Buffer.from(String(signatureHeader || ''), 'hex');
-  if (a.length !== b.length) return false;
-
-  return crypto.timingSafeEqual(a, b);
+// Resolve primary active webhook endpoint
+$ddocActiveWebhook = null;
+foreach ($ddocRawWebhooks as $__wh) {
+    if (strtolower((string) ($__wh['status'] ?? '')) === 'active') {
+        $ddocActiveWebhook = $__wh;
+        break;
+    }
 }
-CODE;
+if ($ddocActiveWebhook === null && !empty($ddocRawWebhooks)) {
+    $ddocActiveWebhook = $ddocRawWebhooks[0];
+}
+$ddocWebhookUrl        = (string) ($ddocActiveWebhook['url'] ?? 'https://hooks.nimbuslabs.example/nesvra/orders');
+$ddocWebhookSecretMask = (string) ($ddocActiveWebhook['secret_mask'] ?? 'whsec_7a2f...91de');
+$ddocWebhookSecretFull = (string) ($ddocActiveWebhook['secret_full'] ?? 'whsec_7a2f84c1b0e291de');
 
-$ddocHmacPhp = <<<'CODE'
-<?php
-function verifyNesvraWebhook(string $rawBody, string $timestamp, string $signature, string $secret): bool
-{
-    if (!ctype_digit($timestamp) || abs(time() - (int) $timestamp) > 300) {
-        return false;
+// Resolve fallback active API key prefix
+$ddocFallbackKey = 'nv_test_91a8...4f2c';
+foreach ($ddocRawKeys as $__k) {
+    if (strtolower((string) ($__k['status'] ?? '')) === 'active' && !empty($__k['prefix'])) {
+        $ddocFallbackKey = (string) $__k['prefix'];
+        break;
+    }
+}
+
+// Build personalized app profiles for the topbar selector
+$ddocAppProfiles = [];
+foreach ($ddocRawApps as $__app) {
+    $__appName  = (string) ($__app['name'] ?? 'Default App');
+    $__appId    = (string) ($__app['id'] ?? 'APP-201');
+    $__appEnv   = (string) ($__app['env'] ?? 'Sandbox');
+    $__appStat  = (string) ($__app['status'] ?? 'Active');
+    $__appRpm   = (int) ($__app['rpm'] ?? $ddocRateRpm);
+    $__scopes   = is_array($__app['scopes'] ?? null) ? array_values($__app['scopes']) : ['catalogue.read', 'orders.write'];
+    $__keyPfx   = '';
+    $__keyLabel = '';
+
+    foreach ($ddocRawKeys as $__k) {
+        if ((string) ($__k['app'] ?? '') === $__appName && strtolower((string) ($__k['status'] ?? '')) === 'active') {
+            $__keyPfx   = (string) ($__k['prefix'] ?? '');
+            $__keyLabel = (string) ($__k['label'] ?? '');
+            break;
+        }
+    }
+    if ($__keyPfx === '') {
+        foreach ($ddocRawKeys as $__k) {
+            if ((string) ($__k['app'] ?? '') === $__appName && !empty($__k['prefix'])) {
+                $__keyPfx   = (string) ($__k['prefix'] ?? '');
+                $__keyLabel = (string) ($__k['label'] ?? '');
+                break;
+            }
+        }
+    }
+    if ($__keyPfx === '') {
+        $__keyPfx = $ddocFallbackKey;
     }
 
-    $expected = hash_hmac('sha256', $timestamp . '.' . $rawBody, $secret);
-    return hash_equals($expected, strtolower(trim($signature)));
+    $__isLive = strtolower($__appEnv) === 'production' || strtolower($__appEnv) === 'live';
+    $ddocAppProfiles[] = [
+        'id'            => $__appId,
+        'name'          => $__appName,
+        'env'           => $__appEnv,
+        'status'        => $__appStat,
+        'rpm'           => $__appRpm,
+        'scopes'        => $__scopes,
+        'key_prefix'    => $__keyPfx,
+        'key_label'     => $__keyLabel,
+        'base_url'      => $__isLive ? 'https://api.nesvra.com/v1' : 'https://sandbox.api.nesvra.com/v1',
+        'webhook_url'   => $ddocWebhookUrl,
+        'webhook_mask'  => $ddocWebhookSecretMask,
+        'webhook_full'  => $ddocWebhookSecretFull,
+    ];
 }
 
-$raw = file_get_contents('php://input');
-$ts  = $_SERVER['HTTP_X_NESVRA_TIMESTAMP'] ?? '';
-$sig = $_SERVER['HTTP_X_NESVRA_SIGNATURE'] ?? '';
-
-if (!verifyNesvraWebhook($raw, $ts, $sig, getenv('NESVRA_WEBHOOK_SECRET'))) {
-    http_response_code(401);
-    exit('Invalid signature');
+if (empty($ddocAppProfiles)) {
+    $ddocAppProfiles[] = [
+        'id'            => 'APP-201',
+        'name'          => 'Storefront Checkout',
+        'env'           => 'Sandbox',
+        'status'        => 'Active',
+        'rpm'           => $ddocRateRpm,
+        'scopes'        => ['catalogue.read', 'orders.write', 'webhooks.read'],
+        'key_prefix'    => $ddocFallbackKey,
+        'key_label'     => 'Primary server key',
+        'base_url'      => 'https://sandbox.api.nesvra.com/v1',
+        'webhook_url'   => $ddocWebhookUrl,
+        'webhook_mask'  => $ddocWebhookSecretMask,
+        'webhook_full'  => $ddocWebhookSecretFull,
+    ];
 }
-http_response_code(200);
-echo '{"received":true}';
-CODE;
 
-$ddocHmacPython = <<<'CODE'
-import hashlib
-import hmac
-import time
+$ddocDefaultApp = $ddocAppProfiles[0];
+$ddocInitKey    = $ddocDefaultApp['key_prefix'];
+$ddocInitBase   = $ddocDefaultApp['base_url'];
+$ddocInitAppId  = $ddocDefaultApp['id'];
+$ddocInitAppNm  = $ddocDefaultApp['name'];
 
-def verify_nesvra_webhook(raw_body: bytes, timestamp: str, signature: str, secret: str) -> bool:
-    try:
-        ts_int = int(timestamp)
-    except ValueError:
-        return False
-    if abs(int(time.time()) - ts_int) > 300:
-        return False
+// Personalized initial server-rendered code snippets (kept in sync with JS template builder)
+$ddocEnvSnippet = "# {$ddocOrg} - {$ddocInitAppNm} ({$ddocInitAppId})\n"
+    . "NESVRA_BASE_URL={$ddocInitBase}\n"
+    . "NESVRA_API_KEY={$ddocInitKey}\n"
+    . "NESVRA_DEFAULT_COUNTRY={$ddocCountryCode}\n"
+    . "NESVRA_DEFAULT_CURRENCY={$ddocCurrency}\n"
+    . "NESVRA_WEBHOOK_URL={$ddocWebhookUrl}\n"
+    . "NESVRA_WEBHOOK_SECRET={$ddocWebhookSecretMask}\n\n"
+    . "# Production (swap only after approval)\n"
+    . "# NESVRA_BASE_URL=https://api.nesvra.com/v1\n"
+    . "# NESVRA_API_KEY=nv_live_your_live_key";
 
-    message = f"{timestamp}.".encode("utf-8") + raw_body
-    expected = hmac.new(secret.encode("utf-8"), message, hashlib.sha256).hexdigest()
-    return hmac.compare_digest(expected, signature.strip().lower())
-CODE;
+$ddocQuickCurl = "curl -X GET \"{$ddocInitBase}/catalogue/products?country={$ddocCountryCode}&currency={$ddocCurrency}\" \\\n"
+    . "  -H \"Authorization: Bearer {$ddocInitKey}\" \\\n"
+    . "  -H \"Accept: application/json\"";
+
+$ddocQuickNode = "// App: {$ddocInitAppNm} ({$ddocInitAppId})\n"
+    . "const res = await fetch('{$ddocInitBase}/catalogue/products?country={$ddocCountryCode}&currency={$ddocCurrency}', {\n"
+    . "  headers: {\n"
+    . "    'Authorization': 'Bearer {$ddocInitKey}',\n"
+    . "    'Accept': 'application/json',\n"
+    . "  },\n"
+    . "});\n\n"
+    . "if (!res.ok) throw new Error(\`HTTP \${res.status}\`);\n"
+    . "const data = await res.json();\n"
+    . "console.log(data.items);";
+
+$ddocQuickPhp = "<?php\n"
+    . "// App: {$ddocInitAppNm} ({$ddocInitAppId})\n"
+    . "\$ch = curl_init('{$ddocInitBase}/catalogue/products?country={$ddocCountryCode}&currency={$ddocCurrency}');\n"
+    . "curl_setopt_array(\$ch, [\n"
+    . "    CURLOPT_RETURNTRANSFER => true,\n"
+    . "    CURLOPT_HTTPHEADER => [\n"
+    . "        'Authorization: Bearer {$ddocInitKey}',\n"
+    . "        'Accept: application/json',\n"
+    . "    ],\n"
+    . "]);\n"
+    . "\$body   = curl_exec(\$ch);\n"
+    . "\$status = curl_getinfo(\$ch, CURLINFO_HTTP_CODE);\n"
+    . "curl_close(\$ch);\n"
+    . "\$data = json_decode(\$body, true);";
+
+$ddocQuickPython = "# App: {$ddocInitAppNm} ({$ddocInitAppId})\n"
+    . "import requests\n\n"
+    . "res = requests.get(\n"
+    . "    \"{$ddocInitBase}/catalogue/products\",\n"
+    . "    params={\"country\": \"{$ddocCountryCode}\", \"currency\": \"{$ddocCurrency}\"},\n"
+    . "    headers={\n"
+    . "        \"Authorization\": \"Bearer {$ddocInitKey}\",\n"
+    . "        \"Accept\": \"application/json\",\n"
+    . "    },\n"
+    . "    timeout=10,\n"
+    . ")\n"
+    . "res.raise_for_status()\n"
+    . "print(res.json())";
+
+$ddocAuthCurl = "curl -X POST \"{$ddocInitBase}/orders\" \\\n"
+    . "  -H \"Authorization: Bearer {$ddocInitKey}\" \\\n"
+    . "  -H \"Content-Type: application/json\" \\\n"
+    . "  -H \"Idempotency-Key: 9b2f4e10-8c34-4a7b-9f1e-0d52b6318c44\" \\\n"
+    . "  -d '{\n"
+    . "    \"sku\": \"GC-AMZ-050\",\n"
+    . "    \"country\": \"{$ddocCountryCode}\",\n"
+    . "    \"currency\": \"{$ddocCurrency}\",\n"
+    . "    \"amount\": 25000,\n"
+    . "    \"recipient\": \"{$ddocEmail}\"\n"
+    . "  }'";
+
+$ddocAuthNode = "// App: {$ddocInitAppNm} ({$ddocInitAppId})\n"
+    . "import crypto from 'node:crypto';\n\n"
+    . "const idempotencyKey = crypto.randomUUID();\n"
+    . "const res = await fetch('{$ddocInitBase}/orders', {\n"
+    . "  method: 'POST',\n"
+    . "  headers: {\n"
+    . "    'Authorization': 'Bearer {$ddocInitKey}',\n"
+    . "    'Content-Type': 'application/json',\n"
+    . "    'Idempotency-Key': idempotencyKey,\n"
+    . "  },\n"
+    . "  body: JSON.stringify({\n"
+    . "    sku: 'GC-AMZ-050',\n"
+    . "    country: '{$ddocCountryCode}',\n"
+    . "    currency: '{$ddocCurrency}',\n"
+    . "    amount: 25000,\n"
+    . "    recipient: '{$ddocEmail}',\n"
+    . "  }),\n"
+    . "});\n\n"
+    . "const order = await res.json();\n"
+    . "console.log(order.id, order.status);";
+
+$ddocAuthPhp = "<?php\n"
+    . "// App: {$ddocInitAppNm} ({$ddocInitAppId})\n"
+    . "\$idempotencyKey = bin2hex(random_bytes(16));\n"
+    . "\$payload = json_encode([\n"
+    . "    'sku'       => 'GC-AMZ-050',\n"
+    . "    'country'   => '{$ddocCountryCode}',\n"
+    . "    'currency'  => '{$ddocCurrency}',\n"
+    . "    'amount'    => 25000,\n"
+    . "    'recipient' => '{$ddocEmail}',\n"
+    . "]);\n\n"
+    . "\$ch = curl_init('{$ddocInitBase}/orders');\n"
+    . "curl_setopt_array(\$ch, [\n"
+    . "    CURLOPT_POST           => true,\n"
+    . "    CURLOPT_POSTFIELDS     => \$payload,\n"
+    . "    CURLOPT_RETURNTRANSFER => true,\n"
+    . "    CURLOPT_HTTPHEADER     => [\n"
+    . "        'Authorization: Bearer {$ddocInitKey}',\n"
+    . "        'Content-Type: application/json',\n"
+    . "        'Idempotency-Key: ' . \$idempotencyKey,\n"
+    . "    ],\n"
+    . "]);\n"
+    . "\$order = json_decode(curl_exec(\$ch), true);\n"
+    . "curl_close(\$ch);";
+
+$ddocAuthPython = "# App: {$ddocInitAppNm} ({$ddocInitAppId})\n"
+    . "import uuid\n"
+    . "import requests\n\n"
+    . "res = requests.post(\n"
+    . "    \"{$ddocInitBase}/orders\",\n"
+    . "    headers={\n"
+    . "        \"Authorization\": \"Bearer {$ddocInitKey}\",\n"
+    . "        \"Content-Type\": \"application/json\",\n"
+    . "        \"Idempotency-Key\": str(uuid.uuid4()),\n"
+    . "    },\n"
+    . "    json={\n"
+    . "        \"sku\": \"GC-AMZ-050\",\n"
+    . "        \"country\": \"{$ddocCountryCode}\",\n"
+    . "        \"currency\": \"{$ddocCurrency}\",\n"
+    . "        \"amount\": 25000,\n"
+    . "        \"recipient\": \"{$ddocEmail}\",\n"
+    . "    },\n"
+    . "    timeout=15,\n"
+    . ")\n"
+    . "res.raise_for_status()\n"
+    . "print(res.json())";
+
+$ddocHmacCurl = "# Test your active webhook listener ({$ddocInitAppNm})\n"
+    . "SECRET=\"{$ddocWebhookSecretMask}\"\n"
+    . "TS=\"\$(date +%s)\"\n"
+    . "BODY='{\"id\":\"EVT-7808\",\"type\":\"order.completed\",\"data\":{\"order_id\":\"ORD-88241\",\"currency\":\"{$ddocCurrency}\"}}'\n"
+    . "SIG=\"\$(printf '%s.%s' \"\$TS\" \"\$BODY\" | openssl dgst -sha256 -hmac \"\$SECRET\" | awk '{print \$2}')\"\n\n"
+    . "curl -X POST \"{$ddocWebhookUrl}\" \\\n"
+    . "  -H \"Content-Type: application/json\" \\\n"
+    . "  -H \"X-Nesvra-Timestamp: \$TS\" \\\n"
+    . "  -H \"X-Nesvra-Signature: \$SIG\" \\\n"
+    . "  -d \"\$BODY\"";
+
+$ddocHmacNode = "// Verify deliveries sent to {$ddocWebhookUrl}\n"
+    . "import crypto from 'node:crypto';\n\n"
+    . "export function verifyWebhook(rawBody, timestampHeader, signatureHeader, secret = process.env.NESVRA_WEBHOOK_SECRET) {\n"
+    . "  const ageSec = Math.abs(Math.floor(Date.now() / 1000) - Number(timestampHeader));\n"
+    . "  if (!Number.isFinite(ageSec) || ageSec > 300) {\n"
+    . "    return false;\n"
+    . "  }\n\n"
+    . "  const signedPayload = \`\${timestampHeader}.\${rawBody}\`;\n"
+    . "  const expected = crypto\n"
+    . "    .createHmac('sha256', secret)\n"
+    . "    .update(signedPayload, 'utf8')\n"
+    . "    .digest('hex');\n\n"
+    . "  const a = Buffer.from(expected, 'hex');\n"
+    . "  const b = Buffer.from(String(signatureHeader || ''), 'hex');\n"
+    . "  if (a.length !== b.length) return false;\n\n"
+    . "  return crypto.timingSafeEqual(a, b);\n"
+    . "}";
+
+$ddocHmacPhp = "<?php\n"
+    . "// Verify deliveries sent to {$ddocWebhookUrl}\n"
+    . "function verifyNesvraWebhook(string \$rawBody, string \$timestamp, string \$signature, string \$secret): bool\n"
+    . "{\n"
+    . "    if (!ctype_digit(\$timestamp) || abs(time() - (int) \$timestamp) > 300) {\n"
+    . "        return false;\n"
+    . "    }\n\n"
+    . "    \$expected = hash_hmac('sha256', \$timestamp . '.' . \$rawBody, \$secret);\n"
+    . "    return hash_equals(\$expected, strtolower(trim(\$signature)));\n"
+    . "}\n\n"
+    . "\$raw = file_get_contents('php://input');\n"
+    . "\$ts  = \$_SERVER['HTTP_X_NESVRA_TIMESTAMP'] ?? '';\n"
+    . "\$sig = \$_SERVER['HTTP_X_NESVRA_SIGNATURE'] ?? '';\n\n"
+    . "if (!verifyNesvraWebhook(\$raw, \$ts, \$sig, getenv('NESVRA_WEBHOOK_SECRET'))) {\n"
+    . "    http_response_code(401);\n"
+    . "    exit('Invalid signature');\n"
+    . "}\n"
+    . "http_response_code(200);\n"
+    . "echo '{\"received\":true}';";
+
+$ddocHmacPython = "# Verify deliveries sent to {$ddocWebhookUrl}\n"
+    . "import hashlib\n"
+    . "import hmac\n"
+    . "import time\n\n"
+    . "def verify_nesvra_webhook(raw_body: bytes, timestamp: str, signature: str, secret: str) -> bool:\n"
+    . "    try:\n"
+    . "        ts_int = int(timestamp)\n"
+    . "    except ValueError:\n"
+    . "        return False\n"
+    . "    if abs(int(time.time()) - ts_int) > 300:\n"
+    . "        return False\n\n"
+    . "    message = f\"{timestamp}.\".encode(\"utf-8\") + raw_body\n"
+    . "    expected = hmac.new(secret.encode(\"utf-8\"), message, hashlib.sha256).hexdigest()\n"
+    . "    return hmac.compare_digest(expected, signature.strip().lower())";
 
 $ddocErrorEnvelope = <<<'CODE'
 {
@@ -453,71 +456,196 @@ $ddocErrorEnvelope = <<<'CODE'
   }
 }
 CODE;
+
+$ddocContract = is_array($nvDevContract ?? null) ? $nvDevContract : nv_developer_contract();
+$ddocSandboxBase = (string) ($ddocContract['base_urls']['sandbox'] ?? 'https://sandbox.api.nesvra.com/v1');
+$ddocLiveBase    = (string) ($ddocContract['base_urls']['live'] ?? 'https://api.nesvra.com/v1');
+
+$ddocErrorNameMap = [
+    400 => 'Bad Request',
+    401 => 'Unauthorized',
+    402 => 'Payment Required',
+    403 => 'Forbidden',
+    404 => 'Not Found',
+    409 => 'Conflict',
+    422 => 'Unprocessable Entity',
+    429 => 'Too Many Requests',
+    500 => 'Internal Server Error',
+];
+$ddocErrorRows = array_map(static function (array $row) use ($ddocErrorNameMap): array {
+    $status = (int) ($row['status'] ?? 400);
+    $retry = in_array($status, [429], true) ? 'Yes' : ($status >= 500 ? 'Conditional' : 'No');
+    return [
+        'code'    => (string) $status,
+        'tone'    => $status >= 500 ? 'bad' : 'warn',
+        'name'    => $ddocErrorNameMap[$status] ?? 'Error',
+        'sample'  => (string) ($row['code'] ?? 'error'),
+        'cause'   => (string) ($row['meaning'] ?? ''),
+        'retry'   => $retry,
+        'backoff' => (string) ($row['action'] ?? ''),
+    ];
+}, $ddocContract['errors']);
+
+$ddocMethodCls = static function (string $m): string {
+    return match (strtoupper($m)) {
+        'POST'   => 'is-post',
+        'DELETE' => 'is-delete',
+        'PUT'    => 'is-put',
+        'PATCH'  => 'is-patch',
+        default  => 'is-get',
+    };
+};
+
+$ddocJsonFlags     = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES;
+$ddocActiveSecJson = json_encode($ddocActiveSec, $ddocJsonFlags) ?: '"start"';
+$ddocCtxJson       = json_encode([
+    'org'         => $ddocOrg,
+    'country'     => $ddocCountryCode,
+    'countryName' => $ddocCountryName,
+    'currency'    => $ddocCurrency,
+    'email'       => $ddocEmail,
+    'rateRpm'     => $ddocRateRpm,
+    'webhookUrl'  => $ddocWebhookUrl,
+    'webhookMask' => $ddocWebhookSecretMask,
+    'apps'        => $ddocAppProfiles,
+], $ddocJsonFlags) ?: '{}';
 ?>
 
 <style>
+/* ============================================================================
+   NESVRA Developer Documentation (app/developer/pages/docs.php)
+   Clean, airy, zero-card-soup reading surface matching app/developers.php
+   Scoped strictly under .nv-ddoc-*
+   ============================================================================ */
 .nv-ddoc-page {
     display: flex;
     flex-direction: column;
-    gap: var(--nv-gap, 18px);
+    gap: 0;
+    background: var(--nv-card);
+    border: 1px solid var(--nv-line);
+    border-radius: var(--nv-radius, 18px);
+    overflow: hidden;
 }
 
-/* Header Banner */
-.nv-ddoc-hero {
+/* Personalized Reading Header (.nv-ddoc-topbar) */
+.nv-ddoc-topbar {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 28px 34px 22px;
+    border-bottom: 1px solid var(--nv-line);
+}
+
+.nv-ddoc-topbar__head {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 16px;
+    gap: 18px;
     flex-wrap: wrap;
-    padding: 20px 24px;
-    border-radius: var(--nv-radius, 18px);
-    background: var(--nv-card);
-    border: 1px solid var(--nv-line);
 }
 
-.nv-ddoc-hero__main {
+.nv-ddoc-topbar__intro {
+    max-width: 720px;
     min-width: 240px;
-    flex: 1 1 360px;
+    flex: 1 1 380px;
 }
 
-.nv-ddoc-hero__meta {
+.nv-ddoc-eyebrow {
     display: flex;
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--nv-accent-text);
 }
 
-.nv-ddoc-hero__title {
+.nv-ddoc-eyebrow__sep {
+    color: var(--nv-line-2);
+}
+
+.nv-ddoc-eyebrow__meta {
+    color: var(--nv-muted);
+    font-weight: 500;
+}
+
+.nv-ddoc-topbar__title {
     margin: 0;
-    font-size: 20px;
+    font-size: 26px;
     font-weight: 700;
     letter-spacing: -0.025em;
+    line-height: 1.2;
     color: var(--nv-ink);
 }
 
-.nv-ddoc-hero__sub {
-    margin: 6px 0 0;
-    font-size: 13.5px;
-    line-height: 1.5;
+.nv-ddoc-topbar__sub {
+    margin: 8px 0 0;
+    font-size: 14.5px;
+    line-height: 1.65;
     color: var(--nv-muted);
-    max-width: 68ch;
 }
 
-.nv-ddoc-hero__actions {
+.nv-ddoc-topbar__actions {
     display: flex;
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
-    align-self: center;
+    align-self: flex-start;
+}
+
+/* Personalization Control Strip */
+.nv-ddoc-personalize {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding-top: 16px;
+    border-top: 1px solid var(--nv-line);
+}
+
+.nv-ddoc-personalize__left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.nv-ddoc-personalize__label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--nv-ink-2);
+    white-space: nowrap;
+}
+
+.nv-ddoc-personalize__right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.nv-ddoc-ctx-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 7px;
+    background: var(--nv-card-2);
+    border: 1px solid var(--nv-line);
+    font-family: var(--nv-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--nv-ink-2);
 }
 
 .nv-ddoc-host {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 3px 10px;
-    border-radius: 8px;
+    padding: 4px 10px;
+    border-radius: 7px;
     background: var(--nv-card-2);
     border: 1px solid var(--nv-line);
     font-family: var(--nv-mono);
@@ -533,69 +661,141 @@ CODE;
     color: var(--nv-accent-text);
 }
 
-/* Section Switcher Pills */
+/* Clean Section Underline Navigation */
 .nv-ddoc-nav {
     display: flex;
     align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    padding: 6px;
-    border-radius: 14px;
-    background: var(--nv-card);
-    border: 1px solid var(--nv-line);
+    gap: 6px;
+    overflow-x: auto;
+    padding: 0 34px;
+    border-bottom: 1px solid var(--nv-line);
+    background: var(--nv-surface);
 }
 
 .nv-ddoc-nav__btn {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    height: 36px;
-    padding: 0 14px;
-    border-radius: 10px;
-    border: 1px solid transparent;
+    height: 46px;
+    padding: 0 12px;
+    border: 0;
+    border-bottom: 2px solid transparent;
     background: transparent;
     color: var(--nv-muted);
     font-family: var(--nv-font);
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
-    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    transition: color 0.15s ease, border-color 0.15s ease;
 }
 
 .nv-ddoc-nav__btn:hover {
     color: var(--nv-ink);
-    background: var(--nv-card-2);
 }
 
 .nv-ddoc-nav__btn[aria-selected="true"] {
-    background: var(--nv-ink);
-    color: var(--nv-card);
+    color: var(--nv-accent-text);
+    border-bottom-color: var(--nv-accent);
 }
 
 .nv-ddoc-nav__cnt {
     font-family: var(--nv-mono);
     font-size: 11px;
-    padding: 1px 6px;
+    padding: 1px 7px;
     border-radius: 999px;
     background: var(--nv-card-2);
     color: var(--nv-ink-2);
 }
 
 .nv-ddoc-nav__btn[aria-selected="true"] .nv-ddoc-nav__cnt {
-    background: rgba(255, 255, 255, 0.18);
-    color: inherit;
+    background: var(--nv-accent-soft);
+    color: var(--nv-accent-text);
 }
 
-/* Sections */
+/* Airy Reading Canvas */
+.nv-ddoc-canvas {
+    padding: 36px 34px 44px;
+}
+
 .nv-ddoc-sec {
     display: flex;
     flex-direction: column;
-    gap: var(--nv-gap, 18px);
+    gap: 0;
 }
 
 .nv-ddoc-sec[hidden] {
     display: none !important;
+}
+
+.nv-ddoc-prose {
+    max-width: 820px;
+}
+
+.nv-ddoc-hr {
+    border: 0;
+    border-top: 1px solid var(--nv-line);
+    margin: 34px 0;
+}
+
+.nv-ddoc-h2 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--nv-ink);
+}
+
+.nv-ddoc-h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--nv-ink);
+}
+
+.nv-ddoc-p {
+    margin: 10px 0 0;
+    font-size: 14.5px;
+    line-height: 1.72;
+    color: var(--nv-ink-2);
+}
+
+.nv-ddoc-muted {
+    margin: 6px 0 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--nv-muted);
+}
+
+.nv-ddoc-canvas code:not(.nv-ddoc-code-raw) {
+    font-family: var(--nv-mono);
+    font-size: 12.2px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--nv-card-2);
+    border: 1px solid var(--nv-line);
+    color: var(--nv-ink);
+}
+
+.nv-ddoc-link {
+    color: var(--nv-accent-text);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.nv-ddoc-link:hover {
+    text-decoration: underline;
+}
+
+.nv-ddoc-sec-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
 }
 
 /* Buttons */
@@ -606,7 +806,7 @@ CODE;
     gap: 6px;
     height: 36px;
     padding: 0 14px;
-    border-radius: 10px;
+    border-radius: 9px;
     border: 1px solid var(--nv-line-2);
     background: var(--nv-card);
     color: var(--nv-ink);
@@ -644,64 +844,27 @@ CODE;
     font-size: 12px;
 }
 
-/* Cards */
-.nv-ddoc-card {
-    background: var(--nv-card);
-    border: 1px solid var(--nv-line);
-    border-radius: var(--nv-radius, 18px);
-    padding: 22px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    min-width: 0;
-}
-
-.nv-ddoc-card__title {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--nv-ink);
-}
-
-.nv-ddoc-card__sub {
-    margin: 0;
-    font-size: 13px;
-    line-height: 1.55;
-    color: var(--nv-muted);
-}
-
-.nv-ddoc-card code {
-    font-family: var(--nv-mono);
-    font-size: 12px;
-    padding: 1px 6px;
-    border-radius: 6px;
-    background: var(--nv-card-2);
-    border: 1px solid var(--nv-line);
-    color: var(--nv-ink);
-}
-
-/* Quickstart 4-step grid */
+/* 4-Step Playbook (Clean hairline columns, zero heavy nested cards) */
 .nv-ddoc-steps {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
+    gap: 24px;
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid var(--nv-line);
 }
 
 .nv-ddoc-step {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 18px;
-    border-radius: 16px;
-    background: var(--nv-card);
-    border: 1px solid var(--nv-line);
+    min-width: 0;
 }
 
 .nv-ddoc-step__num {
-    width: 28px;
-    height: 28px;
-    border-radius: 9px;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
     display: grid;
     place-items: center;
     background: var(--nv-accent-soft);
@@ -713,17 +876,37 @@ CODE;
 
 .nv-ddoc-step h3 {
     margin: 2px 0 0;
-    font-size: 14px;
+    font-size: 14.5px;
     font-weight: 700;
     color: var(--nv-ink);
 }
 
 .nv-ddoc-step p {
     margin: 0;
-    font-size: 12.5px;
-    line-height: 1.5;
+    font-size: 13px;
+    line-height: 1.58;
     color: var(--nv-muted);
     flex: 1;
+}
+
+.nv-ddoc-step__apis {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 4px 0 6px;
+    padding-left: 10px;
+    border-left: 2px solid var(--nv-line-2);
+}
+
+.nv-ddoc-step__apis code {
+    font-family: var(--nv-mono);
+    font-size: 11px;
+    line-height: 1.45;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: var(--nv-ink-2);
+    word-break: break-word;
 }
 
 .nv-ddoc-step a {
@@ -740,89 +923,52 @@ CODE;
     text-decoration: underline;
 }
 
-.nv-ddoc-step__apis {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin: 2px 0 4px;
-    padding: 8px 10px;
-    border-radius: 10px;
-    background: var(--nv-card-2);
-    border: 1px solid var(--nv-line);
-}
-
-.nv-ddoc-step__apis code {
-    font-family: var(--nv-mono);
-    font-size: 10.8px;
-    line-height: 1.45;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--nv-ink);
-    word-break: break-word;
-}
-
-.nv-ddoc-tag.is-ext {
-    background: var(--nv-good-soft);
-    border-color: transparent;
-    color: var(--nv-good);
-    font-family: var(--nv-font);
-    font-weight: 700;
-    letter-spacing: 0.01em;
-}
-
+/* Base URLs hairline strip */
 .nv-ddoc-base-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 14px;
+    margin: 22px 0 18px;
 }
 
 .nv-ddoc-base-box {
     display: flex;
-    flex-direction: column;
-    gap: 4px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     padding: 12px 14px;
-    border-radius: 12px;
-    background: var(--nv-card-2);
+    border-radius: 10px;
+    background: var(--nv-surface);
     border: 1px solid var(--nv-line);
 }
 
 .nv-ddoc-base-box small {
+    display: block;
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--nv-muted);
+    margin-bottom: 3px;
 }
 
 .nv-ddoc-base-box code {
-    font-family: var(--nv-mono);
-    font-size: 12px;
-    padding: 0;
-    border: 0;
-    background: none;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    font-size: 12.5px;
+    font-weight: 600;
     color: var(--nv-ink);
     word-break: break-all;
 }
 
-/* 2-col info grid */
-.nv-ddoc-2col {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-}
-
-/* Code Blocks with Language Tabs */
+/* Crisp #0F172A Dark Code Blocks (app/developers.php style) */
 .nv-ddoc-codebox {
-    border-radius: 14px;
-    border: 1px solid var(--nv-line);
+    border-radius: 10px;
+    border: 1px solid #1e293b;
     overflow: hidden;
-    background: #141416;
-}
-
-html[data-theme="dark"] .nv-ddoc-codebox {
-    background: #101012;
-    border-color: var(--nv-line-2);
+    background: #0F172A;
+    margin-top: 16px;
 }
 
 .nv-ddoc-codebox__bar {
@@ -831,9 +977,9 @@ html[data-theme="dark"] .nv-ddoc-codebox {
     justify-content: space-between;
     gap: 10px;
     flex-wrap: wrap;
-    padding: 8px 12px;
-    background: rgba(255, 255, 255, 0.04);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 8px 14px;
+    background: rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .nv-ddoc-lang-tabs {
@@ -844,12 +990,12 @@ html[data-theme="dark"] .nv-ddoc-codebox {
 }
 
 .nv-ddoc-lang-btn {
-    height: 28px;
-    padding: 0 11px;
-    border-radius: 7px;
+    height: 27px;
+    padding: 0 10px;
+    border-radius: 6px;
     border: 0;
     background: transparent;
-    color: #9ca3af;
+    color: #94a3b8;
     font-family: var(--nv-mono);
     font-size: 11.5px;
     font-weight: 600;
@@ -858,11 +1004,11 @@ html[data-theme="dark"] .nv-ddoc-codebox {
 }
 
 .nv-ddoc-lang-btn:hover {
-    color: #f3f4f6;
+    color: #f8fafc;
 }
 
 .nv-ddoc-lang-btn[aria-selected="true"] {
-    background: rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.12);
     color: #ffffff;
 }
 
@@ -870,38 +1016,39 @@ html[data-theme="dark"] .nv-ddoc-codebox {
     font-family: var(--nv-mono);
     font-size: 11.5px;
     font-weight: 600;
-    color: #9ca3af;
+    color: #94a3b8;
 }
 
 .nv-ddoc-copy-code {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    height: 28px;
+    height: 27px;
     padding: 0 10px;
-    border-radius: 7px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(255, 255, 255, 0.06);
-    color: #f3f4f6;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: #e2e8f0;
     font-family: var(--nv-font);
     font-size: 11.5px;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.14s ease, border-color 0.14s ease;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 
 .nv-ddoc-copy-code:hover {
     background: rgba(255, 255, 255, 0.14);
     border-color: rgba(255, 255, 255, 0.28);
+    color: #ffffff;
 }
 
 .nv-ddoc-pre {
     margin: 0;
-    padding: 15px 16px;
-    color: #f3f4f6;
+    padding: 16px 18px;
+    color: #e2e8f0;
     font-family: var(--nv-mono);
-    font-size: 12.2px;
-    line-height: 1.58;
+    font-size: 12.5px;
+    line-height: 1.62;
     overflow-x: auto;
     white-space: pre;
     tab-size: 2;
@@ -916,54 +1063,58 @@ html[data-theme="dark"] .nv-ddoc-codebox {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+    margin-top: 14px;
 }
 
 .nv-ddoc-scope {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 5px 10px;
-    border-radius: 8px;
-    background: var(--nv-card-2);
+    padding: 4px 10px;
+    border-radius: 7px;
+    background: var(--nv-surface);
     border: 1px solid var(--nv-line);
     font-family: var(--nv-mono);
     font-size: 11.5px;
     font-weight: 600;
+    color: var(--nv-ink-2);
+}
+
+.nv-ddoc-scope.is-active {
+    background: var(--nv-accent-soft);
+    border-color: var(--nv-accent);
+    color: var(--nv-accent-text);
+}
+
+/* Inputs & Selects */
+.nv-ddoc-input,
+.nv-ddoc-select {
+    height: 36px;
+    border-radius: 9px;
+    border: 1px solid var(--nv-line-2);
+    background: var(--nv-card);
     color: var(--nv-ink);
+    font-family: var(--nv-font);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 0 12px;
 }
 
-/* Endpoint Reference */
-.nv-ddoc-chead {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    flex-wrap: wrap;
-    padding: 18px 22px;
-    border-bottom: 1px solid var(--nv-line);
+.nv-ddoc-input:focus,
+.nv-ddoc-select:focus {
+    outline: none;
+    border-color: var(--nv-accent);
+    box-shadow: 0 0 0 3px var(--nv-accent-soft);
 }
 
-.nv-ddoc-chead__title {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--nv-ink);
-}
-
-.nv-ddoc-chead__sub {
-    margin: 3px 0 0;
-    font-size: 12.5px;
-    color: var(--nv-muted);
-}
-
+/* Endpoint Reference (Hairline list, zero card soup) */
 .nv-ddoc-ref-toolbar {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding: 14px 22px;
+    padding: 16px 0 18px;
+    border-top: 1px solid var(--nv-line);
     border-bottom: 1px solid var(--nv-line);
-    background: var(--nv-surface);
 }
 
 .nv-ddoc-ref-top {
@@ -976,7 +1127,7 @@ html[data-theme="dark"] .nv-ddoc-codebox {
 .nv-ddoc-search {
     position: relative;
     flex: 1 1 240px;
-    max-width: 380px;
+    max-width: 400px;
     min-width: 190px;
 }
 
@@ -991,28 +1142,9 @@ html[data-theme="dark"] .nv-ddoc-codebox {
     pointer-events: none;
 }
 
-.nv-ddoc-input,
-.nv-ddoc-select {
-    height: 38px;
-    border-radius: 10px;
-    border: 1px solid var(--nv-line-2);
-    background: var(--nv-card);
-    color: var(--nv-ink);
-    font-family: var(--nv-font);
-    font-size: 13px;
-    padding: 0 12px;
-}
-
 .nv-ddoc-search .nv-ddoc-input {
     width: 100%;
     padding-left: 36px;
-}
-
-.nv-ddoc-input:focus,
-.nv-ddoc-select:focus {
-    outline: none;
-    border-color: var(--nv-accent);
-    box-shadow: 0 0 0 3px var(--nv-accent-soft);
 }
 
 .nv-ddoc-mod-pills {
@@ -1065,17 +1197,12 @@ html[data-theme="dark"] .nv-ddoc-codebox {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: 18px 22px;
+    padding: 20px 0;
     border-bottom: 1px solid var(--nv-line);
-    transition: background-color 0.14s ease;
 }
 
 .nv-ddoc-ep:last-child {
     border-bottom: 0;
-}
-
-.nv-ddoc-ep:hover {
-    background: var(--nv-surface);
 }
 
 .nv-ddoc-ep[hidden] {
@@ -1102,9 +1229,9 @@ html[data-theme="dark"] .nv-ddoc-codebox {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 58px;
-    padding: 3px 9px;
-    border-radius: 7px;
+    min-width: 56px;
+    padding: 3px 8px;
+    border-radius: 6px;
     font-family: var(--nv-mono);
     font-size: 10.5px;
     font-weight: 700;
@@ -1124,12 +1251,12 @@ html[data-theme="dark"] .nv-ddoc-codebox {
     align-items: center;
     gap: 7px;
     padding: 4px 10px;
-    border-radius: 8px;
-    border: 1px solid var(--nv-line-2);
-    background: var(--nv-card-2);
+    border-radius: 7px;
+    border: 1px solid var(--nv-line);
+    background: var(--nv-surface);
     color: var(--nv-ink);
     font-family: var(--nv-mono);
-    font-size: 12.2px;
+    font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
     word-break: break-all;
@@ -1162,13 +1289,21 @@ html[data-theme="dark"] .nv-ddoc-codebox {
     align-items: center;
     padding: 2px 8px;
     border-radius: 6px;
-    background: var(--nv-card-2);
+    background: var(--nv-surface);
     border: 1px solid var(--nv-line);
     font-family: var(--nv-mono);
     font-size: 10.5px;
     font-weight: 600;
     color: var(--nv-ink-2);
     white-space: nowrap;
+}
+
+.nv-ddoc-tag.is-ext {
+    background: var(--nv-good-soft);
+    border-color: transparent;
+    color: var(--nv-good);
+    font-family: var(--nv-font);
+    font-weight: 700;
 }
 
 .nv-ddoc-tag.is-auth-api {
@@ -1191,21 +1326,23 @@ html[data-theme="dark"] .nv-ddoc-codebox {
 
 .nv-ddoc-ep__desc {
     margin: 0;
-    font-size: 13px;
-    line-height: 1.5;
+    font-size: 13.5px;
+    line-height: 1.55;
     color: var(--nv-ink-2);
+    max-width: 820px;
 }
 
 .nv-ddoc-ep__specs {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 8px;
+    gap: 10px;
+    margin-top: 2px;
 }
 
 .nv-ddoc-spec {
-    padding: 8px 11px;
-    border-radius: 9px;
-    background: var(--nv-card-2);
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: var(--nv-surface);
     border: 1px solid var(--nv-line);
     font-size: 12px;
     color: var(--nv-muted);
@@ -1218,16 +1355,16 @@ html[data-theme="dark"] .nv-ddoc-codebox {
     text-transform: uppercase;
     letter-spacing: 0.04em;
     color: var(--nv-ink-2);
-    margin-bottom: 2px;
+    margin-bottom: 3px;
 }
 
 .nv-ddoc-spec code {
     font-family: var(--nv-mono);
     font-size: 11.5px;
     color: var(--nv-ink);
-    background: none;
-    border: 0;
-    padding: 0;
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
 }
 
 .nv-ddoc-empty {
@@ -1250,36 +1387,47 @@ html[data-theme="dark"] .nv-ddoc-codebox {
     display: none !important;
 }
 
-/* Tables (Webhook events & Error codes) */
+/* Clean Hairline Tables */
 .nv-ddoc-table-wrap {
     width: 100%;
     overflow-x: auto;
+    border-top: 1px solid var(--nv-line);
+    border-bottom: 1px solid var(--nv-line);
 }
 
 .nv-ddoc-table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 680px;
+    min-width: 660px;
 }
 
 .nv-ddoc-table th {
-    padding: 12px 18px;
+    padding: 12px 14px;
     text-align: left;
     font-size: 11.5px;
     font-weight: 600;
     letter-spacing: 0.02em;
     color: var(--nv-muted);
     border-bottom: 1px solid var(--nv-line);
-    background: var(--nv-card);
     white-space: nowrap;
 }
 
+.nv-ddoc-table th:first-child,
+.nv-ddoc-table td:first-child {
+    padding-left: 0;
+}
+
+.nv-ddoc-table th:last-child,
+.nv-ddoc-table td:last-child {
+    padding-right: 0;
+}
+
 .nv-ddoc-table td {
-    padding: 14px 18px;
+    padding: 14px;
     border-bottom: 1px solid var(--nv-line);
     vertical-align: top;
     font-size: 13px;
-    line-height: 1.5;
+    line-height: 1.55;
     color: var(--nv-ink-2);
 }
 
@@ -1303,19 +1451,23 @@ html[data-theme="dark"] .nv-ddoc-codebox {
 .nv-ddoc-code-pill.is-good { background: var(--nv-good-soft); color: var(--nv-good); }
 .nv-ddoc-code-pill.is-info { background: var(--nv-info-soft); color: var(--nv-info); }
 
+/* Calm Inline Callouts */
 .nv-ddoc-callout {
     display: flex;
     align-items: flex-start;
     gap: 12px;
     padding: 14px 16px;
-    border-radius: 12px;
+    margin-top: 18px;
+    border-radius: 10px;
+    border-left: 3px solid var(--nv-info);
     background: var(--nv-info-soft);
     color: var(--nv-ink);
-    font-size: 12.5px;
-    line-height: 1.5;
+    font-size: 13px;
+    line-height: 1.55;
 }
 
 .nv-ddoc-callout.is-warn {
+    border-left-color: var(--nv-warn);
     background: var(--nv-warn-soft);
 }
 
@@ -1323,7 +1475,7 @@ html[data-theme="dark"] .nv-ddoc-codebox {
     width: 17px;
     height: 17px;
     flex: none;
-    margin-top: 1px;
+    margin-top: 2px;
     color: var(--nv-info);
 }
 
@@ -1335,13 +1487,21 @@ html[data-theme="dark"] .nv-ddoc-codebox {
     .nv-ddoc-steps {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .nv-ddoc-2col,
     .nv-ddoc-base-grid {
         grid-template-columns: minmax(0, 1fr);
     }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 720px) {
+    .nv-ddoc-topbar,
+    .nv-ddoc-canvas {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+    .nv-ddoc-nav {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
     .nv-ddoc-steps {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -1353,28 +1513,55 @@ html[data-theme="dark"] .nv-ddoc-codebox {
 
 <div class="nv-ddoc-page" id="nv-ddoc-root">
 
-    <!-- Header Banner -->
-    <header class="nv-ddoc-hero">
-        <div class="nv-ddoc-hero__main">
-            <div class="nv-ddoc-hero__meta">
-                <span class="nv-pill is-good">API v1.4</span>
-                <button type="button" class="nv-ddoc-host" data-ddoc-copy="https://sandbox.api.nesvra.com" title="Copy sandbox base URL">
-                    https://sandbox.api.nesvra.com
+    <!-- Personalized Reading Header -->
+    <header class="nv-ddoc-topbar">
+        <div class="nv-ddoc-topbar__head">
+            <div class="nv-ddoc-topbar__intro">
+                <div class="nv-ddoc-eyebrow">
+                    <span>API Documentation</span>
+                    <span class="nv-ddoc-eyebrow__sep">/</span>
+                    <span class="nv-ddoc-eyebrow__meta"><?= $ddocEsc($ddocOrg) ?></span>
+                    <span class="nv-ddoc-eyebrow__sep">&middot;</span>
+                    <span class="nv-ddoc-eyebrow__meta"><?= $ddocEsc($ddocCountryName) ?> (<?= $ddocEsc($ddocCountryCode) ?> / <?= $ddocEsc($ddocCurrency) ?>)</span>
+                    <span class="nv-pill is-good">v1.4</span>
+                </div>
+                <h1 class="nv-ddoc-topbar__title">NESVRA Developer Reference</h1>
+                <p class="nv-ddoc-topbar__sub">
+                    Integrate gift cards, airtime and data recharge, eSIM plans, bill payments, idempotent orders, and HMAC-signed webhooks directly from your backend.
+                </p>
+            </div>
+            <div class="nv-ddoc-topbar__actions">
+                <a href="index.php?page=console" class="nv-ddoc-btn nv-ddoc-btn--primary">Open Sandbox Console</a>
+                <a href="index.php?page=keys" class="nv-ddoc-btn">API Keys</a>
+                <a href="index.php?page=production" class="nv-ddoc-btn">Go Live</a>
+            </div>
+        </div>
+
+        <div class="nv-ddoc-personalize">
+            <div class="nv-ddoc-personalize__left">
+                <label for="nv-ddoc-app-select" class="nv-ddoc-personalize__label">Personalize examples for:</label>
+                <select id="nv-ddoc-app-select" class="nv-ddoc-select" aria-label="Personalize code examples for application">
+                    <?php foreach ($ddocAppProfiles as $__idx => $__ap): ?>
+                        <option value="<?= $ddocEsc($__ap['id']) ?>" <?= $__idx === 0 ? 'selected' : '' ?>>
+                            <?= $ddocEsc($__ap['name']) ?> (<?= $ddocEsc($__ap['env']) ?>)
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+                <span class="nv-ddoc-ctx-chip" id="nv-ddoc-active-key" title="Active API key prefix for selected app">
+                    <?= $ddocEsc($ddocInitKey) ?>
+                </span>
+            </div>
+
+            <div class="nv-ddoc-personalize__right">
+                <button type="button" class="nv-ddoc-host" id="nv-ddoc-base-copy" data-ddoc-copy="<?= $ddocEsc($ddocInitBase) ?>" title="Copy API base URL">
+                    <span id="nv-ddoc-base-label"><?= $ddocEsc($ddocInitBase) ?></span>
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                 </button>
             </div>
-            <h2 class="nv-ddoc-hero__title">NESVRA Developer Documentation</h2>
-            <p class="nv-ddoc-hero__sub">
-                Self-contained reference for integrating gift cards, airtime and data recharge, eSIM plans, bill payments, orders, and signed webhooks directly from your workspace.
-            </p>
-        </div>
-        <div class="nv-ddoc-hero__actions">
-            <a href="index.php?page=console" class="nv-ddoc-btn nv-ddoc-btn--primary">Open Sandbox Console</a>
-            <a href="index.php?page=apps&amp;tab=keys" class="nv-ddoc-btn">API Keys</a>
         </div>
     </header>
 
-    <!-- Section Switcher Pills -->
+    <!-- Section Switcher Tabs -->
     <nav class="nv-ddoc-nav" role="tablist" aria-label="Documentation sections">
         <?php foreach ($ddocSections as $__secKey => $__secLabel): ?>
             <button type="button" role="tab"
@@ -1391,14 +1578,17 @@ html[data-theme="dark"] .nv-ddoc-codebox {
         <?php endforeach; ?>
     </nav>
 
-    <!-- SECTION 1: GETTING STARTED -->
-    <section class="nv-ddoc-sec" id="nv-ddoc-sec-start" role="tabpanel" aria-labelledby="nv-ddoc-tab-start" data-ddoc-panel="start" <?= $ddocActiveSec !== 'start' ? 'hidden' : '' ?>>
-        <article class="nv-ddoc-card">
-            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
-                <div>
-                    <h3 class="nv-ddoc-card__title">4-Step "Zero to First Live Order" Playbook</h3>
-                    <p class="nv-ddoc-card__sub" style="margin-top:4px">
-                        The exact external partner APIs to wire into your backend before switching from <code>nv_test_</code> to <code>nv_live_</code>.
+    <div class="nv-ddoc-canvas">
+
+        <!-- SECTION 1: GETTING STARTED -->
+        <section class="nv-ddoc-sec" id="nv-ddoc-sec-start" role="tabpanel" aria-labelledby="nv-ddoc-tab-start" data-ddoc-panel="start" <?= $ddocActiveSec !== 'start' ? 'hidden' : '' ?>>
+            <div class="nv-ddoc-sec-head">
+                <div class="nv-ddoc-prose">
+                    <h2 class="nv-ddoc-h2">4-Step "Zero to First Live Order" Playbook</h2>
+                    <p class="nv-ddoc-p">
+                        Wire these external partner APIs into your backend before requesting live credentials in
+                        <a href="index.php?page=production" class="nv-ddoc-link">Production access</a> and funding your settlement wallet under
+                        <a href="index.php?page=billing" class="nv-ddoc-link">Billing &amp; wallet</a>.
                     </p>
                 </div>
                 <span class="nv-pill is-good">External Partner API</span>
@@ -1414,12 +1604,12 @@ html[data-theme="dark"] .nv-ddoc-codebox {
                         <code>api.nesvra.com/v1</code>
                         <code>Bearer nv_test_...</code>
                     </div>
-                    <a href="index.php?page=apps&amp;tab=keys">Apps &amp; credentials &rarr;</a>
+                    <a href="index.php?page=keys">API keys &amp; apps &rarr;</a>
                 </article>
                 <article class="nv-ddoc-step">
                     <span class="nv-ddoc-step__num">2</span>
                     <h3>Discover &amp; Validate</h3>
-                    <p>Query available SKUs, detect mobile carriers, verify meter references, and list travel eSIM plans before debiting a user.</p>
+                    <p>Query available SKUs for <?= $ddocEsc($ddocCountryName) ?> (<?= $ddocEsc($ddocCountryCode) ?>), detect carriers, verify meters, and list travel eSIM plans before debiting a user.</p>
                     <div class="nv-ddoc-step__apis">
                         <code>GET /v1/catalogue/products</code>
                         <code>POST /v1/recharge/lookup</code>
@@ -1452,184 +1642,200 @@ html[data-theme="dark"] .nv-ddoc-codebox {
                 </article>
             </div>
 
-            <div class="nv-ddoc-base-grid">
-                <div class="nv-ddoc-base-box">
-                    <small>Sandbox Base URL (nv_test_)</small>
-                    <code>https://sandbox.api.nesvra.com/v1</code>
-                </div>
-                <div class="nv-ddoc-base-box">
-                    <small>Production Base URL (nv_live_)</small>
-                    <code>https://api.nesvra.com/v1</code>
-                </div>
-            </div>
-
-            <div class="nv-ddoc-codebox">
-                <div class="nv-ddoc-codebox__bar">
-                    <span class="nv-ddoc-code-label">.env (backend server only)</span>
-                    <button type="button" class="nv-ddoc-copy-code" data-ddoc-copy="<?= $ddocEsc($ddocEnvSnippet) ?>">Copy .env</button>
-                </div>
-                <pre class="nv-ddoc-pre"><?= $ddocEsc($ddocEnvSnippet) ?></pre>
-            </div>
-        </article>
-
-        <?php if (!empty($ddocScenarios)): ?>
-        <article class="nv-card nv-card--flush">
-            <div class="nv-ddoc-chead">
-                <div>
-                    <h3 class="nv-ddoc-chead__title">Sandbox test scenarios</h3>
-                    <p class="nv-ddoc-chead__sub">Use these deterministic triggers to test happy paths, async polling, balance errors, validation, rate limits, and timeouts.</p>
-                </div>
-                <a href="index.php?page=console" class="nv-ddoc-btn nv-ddoc-btn--sm">Open Console</a>
-            </div>
-            <div class="nv-ddoc-table-wrap">
-                <table class="nv-ddoc-table nv-table--cards">
-                    <thead>
-                        <tr>
-                            <th>Trigger</th>
-                            <th>Endpoint</th>
-                            <th>HTTP Code</th>
-                            <th>Expected behavior</th>
-                            <th style="text-align:right">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($ddocScenarios as $__sc): ?>
-                            <?php
-                            $__scId   = (string) ($__sc['id'] ?? '');
-                            $__scTone = (string) ($__sc['tone'] ?? 'info');
-                            $__scPill = match ($__scTone) {
-                                'good' => 'is-good',
-                                'warn' => 'is-warn',
-                                'bad'  => 'is-bad',
-                                default => 'is-info',
-                            };
-                            ?>
-                            <tr>
-                                <td data-label="Trigger">
-                                    <div style="font-weight:700;color:var(--nv-ink);margin-bottom:3px"><?= $ddocEsc($__sc['label'] ?? $__scId) ?></div>
-                                    <code style="font-family:var(--nv-mono);font-size:11.5px;color:var(--nv-muted)"><?= $ddocEsc($__sc['trigger'] ?? '') ?></code>
-                                </td>
-                                <td data-label="Endpoint">
-                                    <code style="font-family:var(--nv-mono);font-size:12px"><?= $ddocEsc($__sc['endpoint'] ?? '') ?></code>
-                                </td>
-                                <td data-label="HTTP Code">
-                                    <span class="nv-ddoc-code-pill <?= $__scPill ?>"><?= (int) ($__sc['http'] ?? 200) ?></span>
-                                </td>
-                                <td data-label="Expected behavior"><?= $ddocEsc($__sc['summary'] ?? '') ?></td>
-                                <td data-label="Action" style="text-align:right;white-space:nowrap">
-                                    <a href="index.php?page=console&amp;scenario=<?= rawurlencode($__scId) ?>" class="nv-ddoc-btn nv-ddoc-btn--sm">Test in Console</a>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        </article>
-        <?php endif; ?>
-
-        <article class="nv-ddoc-card">
-            <div>
-                <h3 class="nv-ddoc-card__title">Your first API request</h3>
-                <p class="nv-ddoc-card__sub" style="margin-top:4px">
-                    All endpoints accept and return UTF-8 JSON over HTTPS. Replace the masked token with your sandbox key from
-                    <a href="index.php?page=apps&amp;tab=keys" style="color:var(--nv-accent-text);font-weight:600;text-decoration:none">Apps &amp; credentials</a>.
-                </p>
-            </div>
-
-            <div class="nv-ddoc-codebox" data-ddoc-codegroup>
-                <div class="nv-ddoc-codebox__bar">
-                    <div class="nv-ddoc-lang-tabs" role="tablist" aria-label="First request language">
-                        <button type="button" role="tab" class="nv-ddoc-lang-btn" aria-selected="true" data-ddoc-lang="curl">cURL</button>
-                        <button type="button" role="tab" class="nv-ddoc-lang-btn" aria-selected="false" data-ddoc-lang="node">Node.js</button>
-                        <button type="button" role="tab" class="nv-ddoc-lang-btn" aria-selected="false" data-ddoc-lang="php">PHP</button>
-                        <button type="button" role="tab" class="nv-ddoc-lang-btn" aria-selected="false" data-ddoc-lang="python">Python</button>
+            <div class="nv-ddoc-prose">
+                <div class="nv-ddoc-base-grid">
+                    <div class="nv-ddoc-base-box">
+                        <div>
+                            <small>Sandbox Base URL (nv_test_)</small>
+                            <code>https://sandbox.api.nesvra.com/v1</code>
+                        </div>
+                        <button type="button" class="nv-ddoc-btn nv-ddoc-btn--sm" data-ddoc-copy="https://sandbox.api.nesvra.com/v1">Copy</button>
                     </div>
-                    <button type="button" class="nv-ddoc-copy-code" data-ddoc-copy-active>Copy</button>
+                    <div class="nv-ddoc-base-box">
+                        <div>
+                            <small>Production Base URL (nv_live_)</small>
+                            <code>https://api.nesvra.com/v1</code>
+                        </div>
+                        <button type="button" class="nv-ddoc-btn nv-ddoc-btn--sm" data-ddoc-copy="https://api.nesvra.com/v1">Copy</button>
+                    </div>
                 </div>
-                <pre class="nv-ddoc-pre" data-ddoc-code="curl"><?= $ddocEsc($ddocQuickCurl) ?></pre>
-                <pre class="nv-ddoc-pre" data-ddoc-code="node" hidden><?= $ddocEsc($ddocQuickNode) ?></pre>
-                <pre class="nv-ddoc-pre" data-ddoc-code="php" hidden><?= $ddocEsc($ddocQuickPhp) ?></pre>
-                <pre class="nv-ddoc-pre" data-ddoc-code="python" hidden><?= $ddocEsc($ddocQuickPython) ?></pre>
+
+                <div class="nv-ddoc-codebox" data-ddoc-singlecode>
+                    <div class="nv-ddoc-codebox__bar">
+                        <span class="nv-ddoc-code-label">.env (backend server only)</span>
+                        <button type="button" class="nv-ddoc-copy-code" data-ddoc-copy-single>Copy .env</button>
+                    </div>
+                    <pre class="nv-ddoc-pre" data-ddoc-tpl="env"><?= $ddocEsc($ddocEnvSnippet) ?></pre>
+                </div>
             </div>
 
-            <div class="nv-ddoc-callout">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                <span>
-                    Keep secret API keys strictly on your backend server. Check your go-live progress anytime in the
-                    <a href="index.php?page=checklist" style="color:var(--nv-accent-text);font-weight:600;text-decoration:none">Go-live checklist</a>.
-                </span>
-            </div>
-        </article>
-    </section>
+            <hr class="nv-ddoc-hr">
 
-    <!-- SECTION 2: AUTHENTICATION & IDEMPOTENCY -->
-    <section class="nv-ddoc-sec" id="nv-ddoc-sec-auth" role="tabpanel" aria-labelledby="nv-ddoc-tab-auth" data-ddoc-panel="auth" <?= $ddocActiveSec !== 'auth' ? 'hidden' : '' ?>>
-        <div class="nv-ddoc-2col">
-            <article class="nv-ddoc-card">
-                <h3 class="nv-ddoc-card__title">Bearer / API key authentication</h3>
-                <p class="nv-ddoc-card__sub">
-                    Authenticate server-to-server calls using your app secret in the <code>Authorization</code> header as a bearer token. Sandbox keys start with <code>nv_test_</code> and production keys start with <code>nv_live_</code>.
+            <div class="nv-ddoc-prose">
+                <h2 class="nv-ddoc-h2">Your first API request</h2>
+                <p class="nv-ddoc-p">
+                    All endpoints accept and return UTF-8 JSON over HTTPS. The examples below are pre-filled for
+                    <strong data-ddoc-app-name><?= $ddocEsc($ddocInitAppNm) ?></strong> using region <code><?= $ddocEsc($ddocCountryCode) ?></code> and currency <code><?= $ddocEsc($ddocCurrency) ?></code>. Manage or rotate keys anytime in
+                    <a href="index.php?page=keys" class="nv-ddoc-link">API keys &amp; apps</a>.
                 </p>
-                <div class="nv-ddoc-scopes" aria-label="Available API scopes">
-                    <span class="nv-ddoc-scope">catalogue.read</span>
-                    <span class="nv-ddoc-scope">orders.write</span>
-                    <span class="nv-ddoc-scope">recharge.write</span>
-                    <span class="nv-ddoc-scope">esim.read</span>
-                    <span class="nv-ddoc-scope">webhooks.read</span>
+
+                <div class="nv-ddoc-codebox" data-ddoc-codegroup>
+                    <div class="nv-ddoc-codebox__bar">
+                        <div class="nv-ddoc-lang-tabs" role="tablist" aria-label="First request language">
+                            <button type="button" role="tab" class="nv-ddoc-lang-btn" aria-selected="true" data-ddoc-lang="curl">cURL</button>
+                            <button type="button" role="tab" class="nv-ddoc-lang-btn" aria-selected="false" data-ddoc-lang="node">Node.js</button>
+                            <button type="button" role="tab" class="nv-ddoc-lang-btn" aria-selected="false" data-ddoc-lang="php">PHP</button>
+                            <button type="button" role="tab" class="nv-ddoc-lang-btn" aria-selected="false" data-ddoc-lang="python">Python</button>
+                        </div>
+                        <button type="button" class="nv-ddoc-copy-code" data-ddoc-copy-active>Copy</button>
+                    </div>
+                    <pre class="nv-ddoc-pre" data-ddoc-code="curl" data-ddoc-tpl="quick.curl"><?= $ddocEsc($ddocQuickCurl) ?></pre>
+                    <pre class="nv-ddoc-pre" data-ddoc-code="node" data-ddoc-tpl="quick.node" hidden><?= $ddocEsc($ddocQuickNode) ?></pre>
+                    <pre class="nv-ddoc-pre" data-ddoc-code="php" data-ddoc-tpl="quick.php" hidden><?= $ddocEsc($ddocQuickPhp) ?></pre>
+                    <pre class="nv-ddoc-pre" data-ddoc-code="python" data-ddoc-tpl="quick.python" hidden><?= $ddocEsc($ddocQuickPython) ?></pre>
                 </div>
-                <p class="nv-ddoc-card__sub">
-                    When rotating keys, the previous secret remains valid during a 24-hour grace period so you can deploy updates without downtime.
-                </p>
-            </article>
 
-            <article class="nv-ddoc-card">
-                <h3 class="nv-ddoc-card__title">Idempotency-Key header</h3>
-                <p class="nv-ddoc-card__sub">
-                    Pass a unique <code>Idempotency-Key</code> (such as UUID v4) on every mutating request like <code>POST /v1/orders</code>.
+                <div class="nv-ddoc-callout">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    <span>
+                        Keep secret API keys strictly on your backend server. Track your integration readiness in the
+                        <a href="index.php?page=checklist" class="nv-ddoc-link">Go-live checklist</a> or submit your live review under
+                        <a href="index.php?page=production" class="nv-ddoc-link">Production access</a>.
+                    </span>
+                </div>
+            </div>
+
+            <?php if (!empty($ddocScenarios)): ?>
+                <hr class="nv-ddoc-hr">
+
+                <div class="nv-ddoc-sec-head">
+                    <div class="nv-ddoc-prose">
+                        <h2 class="nv-ddoc-h2">Sandbox test scenarios</h2>
+                        <p class="nv-ddoc-muted">
+                            Deterministic triggers for happy paths, async polling, low wallet balance, validation errors, rate limits, and supplier timeouts.
+                        </p>
+                    </div>
+                    <a href="index.php?page=console" class="nv-ddoc-btn nv-ddoc-btn--sm">Open Console</a>
+                </div>
+
+                <div class="nv-ddoc-table-wrap">
+                    <table class="nv-ddoc-table nv-table--cards">
+                        <thead>
+                            <tr>
+                                <th>Trigger</th>
+                                <th>Endpoint</th>
+                                <th>HTTP Code</th>
+                                <th>Expected behavior</th>
+                                <th style="text-align:right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($ddocScenarios as $__sc): ?>
+                                <?php
+                                $__scId   = (string) ($__sc['id'] ?? '');
+                                $__scTone = (string) ($__sc['tone'] ?? 'info');
+                                $__scPill = match ($__scTone) {
+                                    'good' => 'is-good',
+                                    'warn' => 'is-warn',
+                                    'bad'  => 'is-bad',
+                                    default => 'is-info',
+                                };
+                                ?>
+                                <tr>
+                                    <td data-label="Trigger">
+                                        <div style="font-weight:700;color:var(--nv-ink);margin-bottom:4px"><?= $ddocEsc($__sc['label'] ?? $__scId) ?></div>
+                                        <code><?= $ddocEsc($__sc['trigger'] ?? '') ?></code>
+                                    </td>
+                                    <td data-label="Endpoint">
+                                        <code><?= $ddocEsc($__sc['endpoint'] ?? '') ?></code>
+                                    </td>
+                                    <td data-label="HTTP Code">
+                                        <span class="nv-ddoc-code-pill <?= $__scPill ?>"><?= (int) ($__sc['http'] ?? 200) ?></span>
+                                    </td>
+                                    <td data-label="Expected behavior"><?= $ddocEsc($__sc['summary'] ?? '') ?></td>
+                                    <td data-label="Action" style="text-align:right;white-space:nowrap">
+                                        <a href="index.php?page=console&amp;scenario=<?= rawurlencode($__scId) ?>" class="nv-ddoc-btn nv-ddoc-btn--sm">Test in Console</a>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+        </section>
+
+        <!-- SECTION 2: AUTHENTICATION & IDEMPOTENCY -->
+        <section class="nv-ddoc-sec" id="nv-ddoc-sec-auth" role="tabpanel" aria-labelledby="nv-ddoc-tab-auth" data-ddoc-panel="auth" <?= $ddocActiveSec !== 'auth' ? 'hidden' : '' ?>>
+            <div class="nv-ddoc-prose">
+                <h2 class="nv-ddoc-h2">Bearer / API key authentication</h2>
+                <p class="nv-ddoc-p">
+                    Authenticate server-to-server calls using your application secret in the <code>Authorization</code> header as a bearer token. Sandbox keys start with <code>nv_test_</code> and production keys start with <code>nv_live_</code>.
                 </p>
-                <p class="nv-ddoc-card__sub">
-                    Retrying the exact same request with the same key within <strong>24 hours</strong> safely returns the original cached response instead of creating a duplicate order or double charge.
+                <p class="nv-ddoc-p">
+                    When rotating keys in <a href="index.php?page=keys" class="nv-ddoc-link">API keys &amp; apps</a>, the previous secret remains valid during a 24-hour grace window so you can deploy updates without downtime. Highlighted scopes below are active on <strong data-ddoc-app-name><?= $ddocEsc($ddocInitAppNm) ?></strong>:
+                </p>
+                <div class="nv-ddoc-scopes" id="nv-ddoc-scope-list" aria-label="Available API scopes">
+                    <?php
+                    $__allScopes = array_keys($ddocContract['scopes'] ?? []);
+                    foreach ($__allScopes as $__scName):
+                        $__isOn = in_array($__scName, $ddocDefaultApp['scopes'], true);
+                    ?>
+                        <span class="nv-ddoc-scope <?= $__isOn ? 'is-active' : '' ?>" data-ddoc-scope="<?= $ddocEsc($__scName) ?>" title="<?= $ddocEsc($ddocContract['scopes'][$__scName] ?? '') ?>">
+                            <?= $ddocEsc($__scName) ?>
+                        </span>
+                    <?php endforeach; ?>
+                </div>
+                <div class="nv-ddoc-callout is-info" style="margin-top:14px">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    <span><strong>Partner API vs Dashboard API:</strong> External apps call <code><?= $ddocEsc($ddocContract['api_separation']['partner']['prefix'] ?? '/v1') ?></code> with a Bearer API key (<code><?= $ddocEsc($ddocSandboxBase) ?></code> / <code><?= $ddocEsc($ddocLiveBase) ?></code>). The dashboard UI uses <code><?= $ddocEsc($ddocContract['api_separation']['dashboard']['prefix'] ?? '/api/developer') ?></code> with session cookies and CSRF tokens only.</span>
+                </div>
+            </div>
+
+            <hr class="nv-ddoc-hr">
+
+            <div class="nv-ddoc-prose">
+                <h2 class="nv-ddoc-h2">Idempotency-Key header</h2>
+                <p class="nv-ddoc-p">
+                    Pass a unique <code>Idempotency-Key</code> (such as UUID v4) on every mutating request like <code>POST /v1/orders</code>. Retrying the exact same request with the same key within <strong>24 hours</strong> safely returns the original cached response instead of creating a duplicate order or double debit.
                 </p>
                 <div class="nv-ddoc-callout is-warn">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                     <span>Never reuse the same <code>Idempotency-Key</code> for a different customer, SKU, or order amount.</span>
                 </div>
-            </article>
-        </div>
+            </div>
 
-        <article class="nv-ddoc-card">
-            <div>
-                <h3 class="nv-ddoc-card__title">Authenticated idempotent order example</h3>
-                <p class="nv-ddoc-card__sub" style="margin-top:4px">
-                    Create a gift card order safely using bearer auth and a generated <code>Idempotency-Key</code>.
+            <hr class="nv-ddoc-hr">
+
+            <div class="nv-ddoc-prose">
+                <h2 class="nv-ddoc-h2">Authenticated idempotent order example</h2>
+                <p class="nv-ddoc-p">
+                    Create a gift card order safely using bearer auth for <strong data-ddoc-app-name><?= $ddocEsc($ddocInitAppNm) ?></strong>, settlement currency <code><?= $ddocEsc($ddocCurrency) ?></code>, and a freshly generated <code>Idempotency-Key</code>.
                 </p>
-            </div>
 
-            <div class="nv-ddoc-codebox" data-ddoc-codegroup>
-                <div class="nv-ddoc-codebox__bar">
-                    <div class="nv-ddoc-lang-tabs" role="tablist" aria-label="Authentication example language">
-                        <button type="button" role="tab" class="nv-ddoc-lang-btn" aria-selected="true" data-ddoc-lang="curl">cURL</button>
-                        <button type="button" role="tab" class="nv-ddoc-lang-btn" aria-selected="false" data-ddoc-lang="node">Node.js</button>
-                        <button type="button" role="tab" class="nv-ddoc-lang-btn" aria-selected="false" data-ddoc-lang="php">PHP</button>
-                        <button type="button" role="tab" class="nv-ddoc-lang-btn" aria-selected="false" data-ddoc-lang="python">Python</button>
+                <div class="nv-ddoc-codebox" data-ddoc-codegroup>
+                    <div class="nv-ddoc-codebox__bar">
+                        <div class="nv-ddoc-lang-tabs" role="tablist" aria-label="Authentication example language">
+                            <button type="button" role="tab" class="nv-ddoc-lang-btn" aria-selected="true" data-ddoc-lang="curl">cURL</button>
+                            <button type="button" role="tab" class="nv-ddoc-lang-btn" aria-selected="false" data-ddoc-lang="node">Node.js</button>
+                            <button type="button" role="tab" class="nv-ddoc-lang-btn" aria-selected="false" data-ddoc-lang="php">PHP</button>
+                            <button type="button" role="tab" class="nv-ddoc-lang-btn" aria-selected="false" data-ddoc-lang="python">Python</button>
+                        </div>
+                        <button type="button" class="nv-ddoc-copy-code" data-ddoc-copy-active>Copy</button>
                     </div>
-                    <button type="button" class="nv-ddoc-copy-code" data-ddoc-copy-active>Copy</button>
+                    <pre class="nv-ddoc-pre" data-ddoc-code="curl" data-ddoc-tpl="auth.curl"><?= $ddocEsc($ddocAuthCurl) ?></pre>
+                    <pre class="nv-ddoc-pre" data-ddoc-code="node" data-ddoc-tpl="auth.node" hidden><?= $ddocEsc($ddocAuthNode) ?></pre>
+                    <pre class="nv-ddoc-pre" data-ddoc-code="php" data-ddoc-tpl="auth.php" hidden><?= $ddocEsc($ddocAuthPhp) ?></pre>
+                    <pre class="nv-ddoc-pre" data-ddoc-code="python" data-ddoc-tpl="auth.python" hidden><?= $ddocEsc($ddocAuthPython) ?></pre>
                 </div>
-                <pre class="nv-ddoc-pre" data-ddoc-code="curl"><?= $ddocEsc($ddocAuthCurl) ?></pre>
-                <pre class="nv-ddoc-pre" data-ddoc-code="node" hidden><?= $ddocEsc($ddocAuthNode) ?></pre>
-                <pre class="nv-ddoc-pre" data-ddoc-code="php" hidden><?= $ddocEsc($ddocAuthPhp) ?></pre>
-                <pre class="nv-ddoc-pre" data-ddoc-code="python" hidden><?= $ddocEsc($ddocAuthPython) ?></pre>
             </div>
-        </article>
-    </section>
+        </section>
 
-    <!-- SECTION 3: ENDPOINT REFERENCE -->
-    <section class="nv-ddoc-sec" id="nv-ddoc-sec-reference" role="tabpanel" aria-labelledby="nv-ddoc-tab-reference" data-ddoc-panel="reference" <?= $ddocActiveSec !== 'reference' ? 'hidden' : '' ?>>
-        <article class="nv-card nv-card--flush">
-            <div class="nv-ddoc-chead">
-                <div>
-                    <h3 class="nv-ddoc-chead__title">Endpoint reference</h3>
-                    <p class="nv-ddoc-chead__sub">
+        <!-- SECTION 3: ENDPOINT REFERENCE -->
+        <section class="nv-ddoc-sec" id="nv-ddoc-sec-reference" role="tabpanel" aria-labelledby="nv-ddoc-tab-reference" data-ddoc-panel="reference" <?= $ddocActiveSec !== 'reference' ? 'hidden' : '' ?>>
+            <div class="nv-ddoc-sec-head">
+                <div class="nv-ddoc-prose">
+                    <h2 class="nv-ddoc-h2">Endpoint reference</h2>
+                    <p class="nv-ddoc-muted">
                         <span id="nv-ddoc-ref-count"><?= $ddocEndpointCount ?></span> external partner APIs across <?= count($ddocModuleCounts) ?> modules. Internal customer session routes are excluded.
                     </p>
                 </div>
@@ -1739,55 +1945,56 @@ html[data-theme="dark"] .nv-ddoc-codebox {
                 <span>Clear the search input or choose a different module or HTTP method.</span>
                 <button type="button" class="nv-ddoc-btn" id="nv-ddoc-ep-reset">Reset filters</button>
             </div>
-        </article>
-    </section>
+        </section>
 
-    <!-- SECTION 4: WEBHOOKS & HMAC -->
-    <section class="nv-ddoc-sec" id="nv-ddoc-sec-webhooks" role="tabpanel" aria-labelledby="nv-ddoc-tab-webhooks" data-ddoc-panel="webhooks" <?= $ddocActiveSec !== 'webhooks' ? 'hidden' : '' ?>>
-        <article class="nv-ddoc-card">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-                <div>
-                    <h3 class="nv-ddoc-card__title">HMAC-SHA256 webhook signature verification</h3>
-                    <p class="nv-ddoc-card__sub" style="margin-top:4px">
-                        Every delivery includes <code>X-Nesvra-Timestamp</code> and <code>X-Nesvra-Signature</code> computed as
-                        <code>HMAC-SHA256("{timestamp}.{raw_body}", secret)</code> using your endpoint <code>whsec_</code> secret.
-                    </p>
-                </div>
-                <a href="index.php?page=webhooks" class="nv-ddoc-btn nv-ddoc-btn--sm">Manage webhooks</a>
-            </div>
-
-            <div class="nv-ddoc-codebox" data-ddoc-codegroup>
-                <div class="nv-ddoc-codebox__bar">
-                    <div class="nv-ddoc-lang-tabs" role="tablist" aria-label="Webhook verification language">
-                        <button type="button" role="tab" class="nv-ddoc-lang-btn" aria-selected="true" data-ddoc-lang="curl">cURL</button>
-                        <button type="button" role="tab" class="nv-ddoc-lang-btn" aria-selected="false" data-ddoc-lang="node">Node.js</button>
-                        <button type="button" role="tab" class="nv-ddoc-lang-btn" aria-selected="false" data-ddoc-lang="php">PHP</button>
-                        <button type="button" role="tab" class="nv-ddoc-lang-btn" aria-selected="false" data-ddoc-lang="python">Python</button>
+        <!-- SECTION 4: WEBHOOKS & HMAC -->
+        <section class="nv-ddoc-sec" id="nv-ddoc-sec-webhooks" role="tabpanel" aria-labelledby="nv-ddoc-tab-webhooks" data-ddoc-panel="webhooks" <?= $ddocActiveSec !== 'webhooks' ? 'hidden' : '' ?>>
+            <div class="nv-ddoc-prose">
+                <div class="nv-ddoc-sec-head" style="margin-bottom:10px">
+                    <div>
+                        <h2 class="nv-ddoc-h2">HMAC-SHA256 webhook signature verification</h2>
                     </div>
-                    <button type="button" class="nv-ddoc-copy-code" data-ddoc-copy-active>Copy</button>
+                    <a href="index.php?page=webhooks" class="nv-ddoc-btn nv-ddoc-btn--sm">Manage webhooks</a>
                 </div>
-                <pre class="nv-ddoc-pre" data-ddoc-code="curl"><?= $ddocEsc($ddocHmacCurl) ?></pre>
-                <pre class="nv-ddoc-pre" data-ddoc-code="node" hidden><?= $ddocEsc($ddocHmacNode) ?></pre>
-                <pre class="nv-ddoc-pre" data-ddoc-code="php" hidden><?= $ddocEsc($ddocHmacPhp) ?></pre>
-                <pre class="nv-ddoc-pre" data-ddoc-code="python" hidden><?= $ddocEsc($ddocHmacPython) ?></pre>
+                <p class="nv-ddoc-p">
+                    Every delivery to your active endpoint <code id="nv-ddoc-wh-url"><?= $ddocEsc($ddocWebhookUrl) ?></code> includes <code>X-Nesvra-Timestamp</code> and <code>X-Nesvra-Signature</code> computed as
+                    <code>HMAC-SHA256("{timestamp}.{raw_body}", secret)</code> using your signing secret (<code><?= $ddocEsc($ddocWebhookSecretMask) ?></code>).
+                </p>
+
+                <div class="nv-ddoc-codebox" data-ddoc-codegroup>
+                    <div class="nv-ddoc-codebox__bar">
+                        <div class="nv-ddoc-lang-tabs" role="tablist" aria-label="Webhook verification language">
+                            <button type="button" role="tab" class="nv-ddoc-lang-btn" aria-selected="true" data-ddoc-lang="curl">cURL</button>
+                            <button type="button" role="tab" class="nv-ddoc-lang-btn" aria-selected="false" data-ddoc-lang="node">Node.js</button>
+                            <button type="button" role="tab" class="nv-ddoc-lang-btn" aria-selected="false" data-ddoc-lang="php">PHP</button>
+                            <button type="button" role="tab" class="nv-ddoc-lang-btn" aria-selected="false" data-ddoc-lang="python">Python</button>
+                        </div>
+                        <button type="button" class="nv-ddoc-copy-code" data-ddoc-copy-active>Copy</button>
+                    </div>
+                    <pre class="nv-ddoc-pre" data-ddoc-code="curl" data-ddoc-tpl="hmac.curl"><?= $ddocEsc($ddocHmacCurl) ?></pre>
+                    <pre class="nv-ddoc-pre" data-ddoc-code="node" data-ddoc-tpl="hmac.node" hidden><?= $ddocEsc($ddocHmacNode) ?></pre>
+                    <pre class="nv-ddoc-pre" data-ddoc-code="php" data-ddoc-tpl="hmac.php" hidden><?= $ddocEsc($ddocHmacPhp) ?></pre>
+                    <pre class="nv-ddoc-pre" data-ddoc-code="python" data-ddoc-tpl="hmac.python" hidden><?= $ddocEsc($ddocHmacPython) ?></pre>
+                </div>
+
+                <div class="nv-ddoc-callout">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <span>
+                        Verify signatures against the exact raw request body before parsing JSON, enforce a 5-minute timestamp window against replay attacks, compare digests with constant-time equality, and return HTTP <code>200</code> quickly before running async jobs.
+                    </span>
+                </div>
             </div>
 
-            <div class="nv-ddoc-callout">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                <span>
-                    Verify signatures against the exact raw request body before parsing JSON, enforce a 5-minute timestamp window against replay attacks, compare digests with constant-time equality, and return HTTP <code>200</code> quickly before running async jobs.
-                </span>
-            </div>
-        </article>
+            <hr class="nv-ddoc-hr">
 
-        <article class="nv-card nv-card--flush">
-            <div class="nv-ddoc-chead">
-                <div>
-                    <h3 class="nv-ddoc-chead__title">Subscribed event types</h3>
-                    <p class="nv-ddoc-chead__sub">Non-2xx responses are retried automatically with exponential backoff.</p>
+            <div class="nv-ddoc-sec-head">
+                <div class="nv-ddoc-prose">
+                    <h2 class="nv-ddoc-h2">Subscribed event types</h2>
+                    <p class="nv-ddoc-muted">Non-2xx responses are retried automatically with exponential backoff.</p>
                 </div>
                 <a href="index.php?page=webhooks&amp;tab=deliveries" class="nv-ddoc-btn nv-ddoc-btn--sm">Delivery history</a>
             </div>
+
             <div class="nv-ddoc-table-wrap">
                 <table class="nv-ddoc-table nv-table--cards">
                     <thead>
@@ -1801,41 +2008,44 @@ html[data-theme="dark"] .nv-ddoc-codebox {
                         <?php foreach ($ddocWebhookEvents as $__ev): ?>
                             <tr>
                                 <td><span class="nv-ddoc-code-pill is-info"><?= $ddocEsc($__ev['name']) ?></span></td>
-                                <td data-label="Payload"><code style="font-family:var(--nv-mono);font-size:12px"><?= $ddocEsc($__ev['res']) ?></code></td>
+                                <td data-label="Payload"><code><?= $ddocEsc($__ev['res']) ?></code></td>
                                 <td data-label="Description"><?= $ddocEsc($__ev['purpose']) ?></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
                 </table>
             </div>
-        </article>
-    </section>
+        </section>
 
-    <!-- SECTION 5: ERROR CODES -->
-    <section class="nv-ddoc-sec" id="nv-ddoc-sec-errors" role="tabpanel" aria-labelledby="nv-ddoc-tab-errors" data-ddoc-panel="errors" <?= $ddocActiveSec !== 'errors' ? 'hidden' : '' ?>>
-        <article class="nv-ddoc-card">
-            <h3 class="nv-ddoc-card__title">Standard error response envelope</h3>
-            <p class="nv-ddoc-card__sub">
-                Every non-2xx API response returns a structured JSON object containing a machine-readable <code>code</code>, human-readable <code>message</code>, and correlation <code>request_id</code> you can inspect under
-                <a href="index.php?page=logs" style="color:var(--nv-accent-text);font-weight:600;text-decoration:none">Request logs</a>.
-            </p>
-            <div class="nv-ddoc-codebox">
-                <div class="nv-ddoc-codebox__bar">
-                    <span class="nv-ddoc-code-label">application/json</span>
-                    <button type="button" class="nv-ddoc-copy-code" data-ddoc-copy="<?= $ddocEsc($ddocErrorEnvelope) ?>">Copy</button>
+        <!-- SECTION 5: ERROR CODES -->
+        <section class="nv-ddoc-sec" id="nv-ddoc-sec-errors" role="tabpanel" aria-labelledby="nv-ddoc-tab-errors" data-ddoc-panel="errors" <?= $ddocActiveSec !== 'errors' ? 'hidden' : '' ?>>
+            <div class="nv-ddoc-prose">
+                <h2 class="nv-ddoc-h2">Standard error response envelope</h2>
+                <p class="nv-ddoc-p">
+                    Every non-2xx API response returns a structured JSON object containing a machine-readable <code>code</code>, human-readable <code>message</code>, and correlation <code>request_id</code> you can inspect under
+                    <a href="index.php?page=logs" class="nv-ddoc-link">Request logs</a>. For wallet balance errors (<code>402</code>), top up your <?= $ddocEsc($ddocCurrency) ?> balance in
+                    <a href="index.php?page=billing" class="nv-ddoc-link">Billing &amp; wallet</a>.
+                </p>
+
+                <div class="nv-ddoc-codebox" data-ddoc-singlecode>
+                    <div class="nv-ddoc-codebox__bar">
+                        <span class="nv-ddoc-code-label">application/json</span>
+                        <button type="button" class="nv-ddoc-copy-code" data-ddoc-copy-single>Copy</button>
+                    </div>
+                    <pre class="nv-ddoc-pre"><?= $ddocEsc($ddocErrorEnvelope) ?></pre>
                 </div>
-                <pre class="nv-ddoc-pre"><?= $ddocEsc($ddocErrorEnvelope) ?></pre>
             </div>
-        </article>
 
-        <article class="nv-card nv-card--flush">
-            <div class="nv-ddoc-chead">
-                <div>
-                    <h3 class="nv-ddoc-chead__title">HTTP status &amp; retry guidance</h3>
-                    <p class="nv-ddoc-chead__sub">Recommended handling for 4xx client responses, rate limiting, and 5xx supplier errors.</p>
+            <hr class="nv-ddoc-hr">
+
+            <div class="nv-ddoc-sec-head">
+                <div class="nv-ddoc-prose">
+                    <h2 class="nv-ddoc-h2">HTTP status &amp; retry guidance</h2>
+                    <p class="nv-ddoc-muted">Recommended handling for 4xx client responses, rate limiting, and 5xx supplier errors.</p>
                 </div>
                 <a href="index.php?page=logs&amp;tab=usage" class="nv-ddoc-btn nv-ddoc-btn--sm">Monitor 429 limits</a>
             </div>
+
             <div class="nv-ddoc-table-wrap">
                 <table class="nv-ddoc-table nv-table--cards">
                     <thead>
@@ -1857,7 +2067,7 @@ html[data-theme="dark"] .nv-ddoc-codebox {
                                     <span class="nv-ddoc-code-pill is-<?= $ddocEsc($__err['tone']) ?>"><?= $ddocEsc($__err['code']) ?></span>
                                     <div style="font-size:11.5px;color:var(--nv-muted);margin-top:4px"><?= $ddocEsc($__err['name']) ?></div>
                                 </td>
-                                <td data-label="Code"><code style="font-family:var(--nv-mono);font-size:12px"><?= $ddocEsc($__err['sample']) ?></code></td>
+                                <td data-label="Code"><code><?= $ddocEsc($__err['sample']) ?></code></td>
                                 <td data-label="Cause"><?= $ddocEsc($__err['cause']) ?></td>
                                 <td data-label="Retryable"><span class="nv-ddoc-code-pill <?= $__retryTone ?>"><?= $ddocEsc($__err['retry']) ?></span></td>
                                 <td data-label="Handling"><?= $ddocEsc($__err['backoff']) ?></td>
@@ -1866,8 +2076,9 @@ html[data-theme="dark"] .nv-ddoc-codebox {
                     </tbody>
                 </table>
             </div>
-        </article>
-    </section>
+        </section>
+
+    </div>
 
 </div>
 
@@ -1875,19 +2086,29 @@ html[data-theme="dark"] .nv-ddoc-codebox {
 (() => {
     'use strict';
 
-    const INIT_SEC = <?= $ddocActiveSecJson ?>;
+    const INIT_SEC   = <?= $ddocActiveSecJson ?>;
+    const DDOC_CTX   = <?= $ddocCtxJson ?>;
     const VALID_SECS = ['start', 'auth', 'reference', 'webhooks', 'errors'];
 
-    const secBtns = Array.from(document.querySelectorAll('[data-ddoc-sec]'));
+    const secBtns   = Array.from(document.querySelectorAll('[data-ddoc-sec]'));
     const secPanels = Array.from(document.querySelectorAll('[data-ddoc-panel]'));
 
-    const epSearch = document.getElementById('nv-ddoc-ep-search');
-    const epMethod = document.getElementById('nv-ddoc-ep-method');
-    const epReset = document.getElementById('nv-ddoc-ep-reset');
+    const appSelect    = document.getElementById('nv-ddoc-app-select');
+    const activeKeyEl  = document.getElementById('nv-ddoc-active-key');
+    const baseCopyBtn  = document.getElementById('nv-ddoc-base-copy');
+    const baseLabelEl  = document.getElementById('nv-ddoc-base-label');
+    const whUrlEl      = document.getElementById('nv-ddoc-wh-url');
+    const appNameNodes = Array.from(document.querySelectorAll('[data-ddoc-app-name]'));
+    const scopeNodes   = Array.from(document.querySelectorAll('[data-ddoc-scope]'));
+    const tplNodes     = Array.from(document.querySelectorAll('[data-ddoc-tpl]'));
+
+    const epSearch  = document.getElementById('nv-ddoc-ep-search');
+    const epMethod  = document.getElementById('nv-ddoc-ep-method');
+    const epReset   = document.getElementById('nv-ddoc-ep-reset');
     const epModBtns = Array.from(document.querySelectorAll('[data-ddoc-mod]'));
-    const epCards = Array.from(document.querySelectorAll('[data-ddoc-ep]'));
-    const epEmpty = document.getElementById('nv-ddoc-ep-empty');
-    const epCount = document.getElementById('nv-ddoc-ref-count');
+    const epCards   = Array.from(document.querySelectorAll('[data-ddoc-ep]'));
+    const epEmpty   = document.getElementById('nv-ddoc-ep-empty');
+    const epCount   = document.getElementById('nv-ddoc-ref-count');
 
     let activeMod = 'ALL';
 
@@ -1920,6 +2141,300 @@ html[data-theme="dark"] .nv-ddoc-codebox {
         } catch (e) {
             notify('Unable to copy automatically.', 'warn');
         }
+    }
+
+    // Dynamic snippet personalization (zero page reload)
+    function buildSnippets(app) {
+        const org      = DDOC_CTX.org || 'Nimbus Labs';
+        const country  = DDOC_CTX.country || 'NG';
+        const currency = DDOC_CTX.currency || 'NGN';
+        const email    = DDOC_CTX.email || 'dev@nimbuslabs.example';
+        const key      = app.key_prefix || 'nv_test_your_sandbox_key';
+        const base     = app.base_url || 'https://sandbox.api.nesvra.com/v1';
+        const whUrl    = app.webhook_url || DDOC_CTX.webhookUrl || 'https://hooks.nimbuslabs.example/nesvra/orders';
+        const whMask   = app.webhook_mask || DDOC_CTX.webhookMask || 'whsec_7a2f...91de';
+
+        return {
+            'env': [
+                `# ${org} - ${app.name} (${app.id})`,
+                `NESVRA_BASE_URL=${base}`,
+                `NESVRA_API_KEY=${key}`,
+                `NESVRA_DEFAULT_COUNTRY=${country}`,
+                `NESVRA_DEFAULT_CURRENCY=${currency}`,
+                `NESVRA_WEBHOOK_URL=${whUrl}`,
+                `NESVRA_WEBHOOK_SECRET=${whMask}`,
+                '',
+                '# Production (swap only after approval)',
+                '# NESVRA_BASE_URL=https://api.nesvra.com/v1',
+                '# NESVRA_API_KEY=nv_live_your_live_key',
+            ].join('\n'),
+
+            'quick.curl': [
+                `curl -X GET "${base}/catalogue/products?country=${country}&currency=${currency}" \\`,
+                `  -H "Authorization: Bearer ${key}" \\`,
+                '  -H "Accept: application/json"',
+            ].join('\n'),
+
+            'quick.node': [
+                `// App: ${app.name} (${app.id})`,
+                `const res = await fetch('${base}/catalogue/products?country=${country}&currency=${currency}', {`,
+                '  headers: {',
+                `    'Authorization': 'Bearer ${key}',`,
+                "    'Accept': 'application/json',",
+                '  },',
+                '});',
+                '',
+                'if (!res.ok) throw new Error(`HTTP ${res.status}`);',
+                'const data = await res.json();',
+                'console.log(data.items);',
+            ].join('\n'),
+
+            'quick.php': [
+                '<?php',
+                `// App: ${app.name} (${app.id})`,
+                `$ch = curl_init('${base}/catalogue/products?country=${country}&currency=${currency}');`,
+                'curl_setopt_array($ch, [',
+                '    CURLOPT_RETURNTRANSFER => true,',
+                '    CURLOPT_HTTPHEADER => [',
+                `        'Authorization: Bearer ${key}',`,
+                "        'Accept: application/json',",
+                '    ],',
+                ']);',
+                '$body   = curl_exec($ch);',
+                '$status = curl_getinfo($ch, CURLINFO_HTTP_CODE);',
+                'curl_close($ch);',
+                '$data = json_decode($body, true);',
+            ].join('\n'),
+
+            'quick.python': [
+                `# App: ${app.name} (${app.id})`,
+                'import requests',
+                '',
+                'res = requests.get(',
+                `    "${base}/catalogue/products",`,
+                `    params={"country": "${country}", "currency": "${currency}"},`,
+                '    headers={',
+                `        "Authorization": "Bearer ${key}",`,
+                '        "Accept": "application/json",',
+                '    },',
+                '    timeout=10,',
+                ')',
+                'res.raise_for_status()',
+                'print(res.json())',
+            ].join('\n'),
+
+            'auth.curl': [
+                `curl -X POST "${base}/orders" \\`,
+                `  -H "Authorization: Bearer ${key}" \\`,
+                '  -H "Content-Type: application/json" \\',
+                '  -H "Idempotency-Key: 9b2f4e10-8c34-4a7b-9f1e-0d52b6318c44" \\',
+                "  -d '{",
+                '    "sku": "GC-AMZ-050",',
+                `    "country": "${country}",`,
+                `    "currency": "${currency}",`,
+                '    "amount": 25000,',
+                `    "recipient": "${email}"`,
+                "  }'",
+            ].join('\n'),
+
+            'auth.node': [
+                `// App: ${app.name} (${app.id})`,
+                "import crypto from 'node:crypto';",
+                '',
+                'const idempotencyKey = crypto.randomUUID();',
+                `const res = await fetch('${base}/orders', {`,
+                "  method: 'POST',",
+                '  headers: {',
+                `    'Authorization': 'Bearer ${key}',`,
+                "    'Content-Type': 'application/json',",
+                "    'Idempotency-Key': idempotencyKey,",
+                '  },',
+                '  body: JSON.stringify({',
+                "    sku: 'GC-AMZ-050',",
+                `    country: '${country}',`,
+                `    currency: '${currency}',`,
+                '    amount: 25000,',
+                `    recipient: '${email}',`,
+                '  }),',
+                '});',
+                '',
+                'const order = await res.json();',
+                'console.log(order.id, order.status);',
+            ].join('\n'),
+
+            'auth.php': [
+                '<?php',
+                `// App: ${app.name} (${app.id})`,
+                '$idempotencyKey = bin2hex(random_bytes(16));',
+                '$payload = json_encode([',
+                "    'sku'       => 'GC-AMZ-050',",
+                `    'country'   => '${country}',`,
+                `    'currency'  => '${currency}',`,
+                "    'amount'    => 25000,",
+                `    'recipient' => '${email}',`,
+                ']);',
+                '',
+                `$ch = curl_init('${base}/orders');`,
+                'curl_setopt_array($ch, [',
+                '    CURLOPT_POST           => true,',
+                '    CURLOPT_POSTFIELDS     => $payload,',
+                '    CURLOPT_RETURNTRANSFER => true,',
+                '    CURLOPT_HTTPHEADER     => [',
+                `        'Authorization: Bearer ${key}',`,
+                "        'Content-Type: application/json',",
+                "        'Idempotency-Key: ' . $idempotencyKey,",
+                '    ],',
+                ']);',
+                '$order = json_decode(curl_exec($ch), true);',
+                'curl_close($ch);',
+            ].join('\n'),
+
+            'auth.python': [
+                `# App: ${app.name} (${app.id})`,
+                'import uuid',
+                'import requests',
+                '',
+                'res = requests.post(',
+                `    "${base}/orders",`,
+                '    headers={',
+                `        "Authorization": "Bearer ${key}",`,
+                '        "Content-Type": "application/json",',
+                '        "Idempotency-Key": str(uuid.uuid4()),',
+                '    },',
+                '    json={',
+                '        "sku": "GC-AMZ-050",',
+                `        "country": "${country}",`,
+                `        "currency": "${currency}",`,
+                '        "amount": 25000,',
+                `        "recipient": "${email}",`,
+                '    },',
+                '    timeout=15,',
+                ')',
+                'res.raise_for_status()',
+                'print(res.json())',
+            ].join('\n'),
+
+            'hmac.curl': [
+                `# Test your active webhook listener (${app.name})`,
+                `SECRET="${whMask}"`,
+                'TS="$(date +%s)"',
+                `BODY='{"id":"EVT-7808","type":"order.completed","data":{"order_id":"ORD-88241","currency":"${currency}"}}'`,
+                'SIG="$(printf \'%s.%s\' "$TS" "$BODY" | openssl dgst -sha256 -hmac "$SECRET" | awk \'{print $2}\')"',
+                '',
+                `curl -X POST "${whUrl}" \\`,
+                '  -H "Content-Type: application/json" \\',
+                '  -H "X-Nesvra-Timestamp: $TS" \\',
+                '  -H "X-Nesvra-Signature: $SIG" \\',
+                '  -d "$BODY"',
+            ].join('\n'),
+
+            'hmac.node': [
+                `// Verify deliveries sent to ${whUrl}`,
+                "import crypto from 'node:crypto';",
+                '',
+                'export function verifyWebhook(rawBody, timestampHeader, signatureHeader, secret = process.env.NESVRA_WEBHOOK_SECRET) {',
+                '  const ageSec = Math.abs(Math.floor(Date.now() / 1000) - Number(timestampHeader));',
+                '  if (!Number.isFinite(ageSec) || ageSec > 300) {',
+                '    return false;',
+                '  }',
+                '',
+                '  const signedPayload = `${timestampHeader}.${rawBody}`;',
+                '  const expected = crypto',
+                "    .createHmac('sha256', secret)",
+                "    .update(signedPayload, 'utf8')",
+                "    .digest('hex');",
+                '',
+                "  const a = Buffer.from(expected, 'hex');",
+                "  const b = Buffer.from(String(signatureHeader || ''), 'hex');",
+                '  if (a.length !== b.length) return false;',
+                '',
+                '  return crypto.timingSafeEqual(a, b);',
+                '}',
+            ].join('\n'),
+
+            'hmac.php': [
+                '<?php',
+                `// Verify deliveries sent to ${whUrl}`,
+                'function verifyNesvraWebhook(string $rawBody, string $timestamp, string $signature, string $secret): bool',
+                '{',
+                '    if (!ctype_digit($timestamp) || abs(time() - (int) $timestamp) > 300) {',
+                '        return false;',
+                '    }',
+                '',
+                "    $expected = hash_hmac('sha256', $timestamp . '.' . $rawBody, $secret);",
+                '    return hash_equals($expected, strtolower(trim($signature)));',
+                '}',
+                '',
+                "$raw = file_get_contents('php://input');",
+                "$ts  = $_SERVER['HTTP_X_NESVRA_TIMESTAMP'] ?? '';",
+                "$sig = $_SERVER['HTTP_X_NESVRA_SIGNATURE'] ?? '';",
+                '',
+                "if (!verifyNesvraWebhook($raw, $ts, $sig, getenv('NESVRA_WEBHOOK_SECRET'))) {",
+                '    http_response_code(401);',
+                "    exit('Invalid signature');",
+                '}',
+                'http_response_code(200);',
+                'echo \'{"received":true}\';',
+            ].join('\n'),
+
+            'hmac.python': [
+                `# Verify deliveries sent to ${whUrl}`,
+                'import hashlib',
+                'import hmac',
+                'import time',
+                '',
+                'def verify_nesvra_webhook(raw_body: bytes, timestamp: str, signature: str, secret: str) -> bool:',
+                '    try:',
+                '        ts_int = int(timestamp)',
+                '    except ValueError:',
+                '        return False',
+                '    if abs(int(time.time()) - ts_int) > 300:',
+                '        return False',
+                '',
+                '    message = f"{timestamp}.".encode("utf-8") + raw_body',
+                '    expected = hmac.new(secret.encode("utf-8"), message, hashlib.sha256).hexdigest()',
+                '    return hmac.compare_digest(expected, signature.strip().lower())',
+            ].join('\n'),
+        };
+    }
+
+    function applyPersonalization(appId, announce) {
+        const apps = Array.isArray(DDOC_CTX.apps) ? DDOC_CTX.apps : [];
+        const app  = apps.find((a) => a.id === appId) || apps[0];
+        if (!app) return;
+
+        const snippets = buildSnippets(app);
+        tplNodes.forEach((node) => {
+            const key = node.getAttribute('data-ddoc-tpl');
+            if (key && Object.prototype.hasOwnProperty.call(snippets, key)) {
+                node.textContent = snippets[key];
+            }
+        });
+
+        if (activeKeyEl) activeKeyEl.textContent = app.key_prefix;
+        if (baseLabelEl) baseLabelEl.textContent = app.base_url;
+        if (baseCopyBtn) baseCopyBtn.setAttribute('data-ddoc-copy', app.base_url);
+        if (whUrlEl)     whUrlEl.textContent     = app.webhook_url;
+
+        appNameNodes.forEach((el) => {
+            el.textContent = app.name;
+        });
+
+        const activeScopes = Array.isArray(app.scopes) ? app.scopes : [];
+        scopeNodes.forEach((el) => {
+            const sc = el.getAttribute('data-ddoc-scope') || '';
+            el.classList.toggle('is-active', activeScopes.includes(sc));
+        });
+
+        if (announce) {
+            notify('Code examples updated for ' + app.name + ' (' + app.key_prefix + ').', 'good');
+        }
+    }
+
+    if (appSelect) {
+        appSelect.addEventListener('change', () => {
+            applyPersonalization(appSelect.value, true);
+        });
     }
 
     function switchSection(sec, syncUrl) {
@@ -1957,8 +2472,8 @@ html[data-theme="dark"] .nv-ddoc-codebox {
 
     // Multi-language code example switcher (synced per codebox)
     document.querySelectorAll('[data-ddoc-codegroup]').forEach((group) => {
-        const btns = Array.from(group.querySelectorAll('[data-ddoc-lang]'));
-        const pres = Array.from(group.querySelectorAll('[data-ddoc-code]'));
+        const btns    = Array.from(group.querySelectorAll('[data-ddoc-lang]'));
+        const pres    = Array.from(group.querySelectorAll('[data-ddoc-code]'));
         const copyBtn = group.querySelector('[data-ddoc-copy-active]');
 
         btns.forEach((btn) => {
@@ -1984,7 +2499,21 @@ html[data-theme="dark"] .nv-ddoc-codebox {
         }
     });
 
-    // Generic copy triggers (base URL, path chips, error envelope)
+    // Single code block copy (.env, error envelope)
+    document.querySelectorAll('[data-ddoc-singlecode]').forEach((box) => {
+        const pre     = box.querySelector('pre');
+        const copyBtn = box.querySelector('[data-ddoc-copy-single]');
+        if (copyBtn && pre) {
+            copyBtn.addEventListener('click', () => {
+                copyText(pre.textContent || '', 'Snippet copied to clipboard.');
+                const prev = copyBtn.textContent;
+                copyBtn.textContent = 'Copied';
+                setTimeout(() => { copyBtn.textContent = prev; }, 1400);
+            });
+        }
+    });
+
+    // Generic copy triggers (base URL, path chips)
     document.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-ddoc-copy]');
         if (!btn) return;
@@ -1998,14 +2527,14 @@ html[data-theme="dark"] .nv-ddoc-codebox {
 
     // Endpoint reference filtering
     function filterEndpoints() {
-        const q = String((epSearch && epSearch.value) || '').trim().toLowerCase();
+        const q      = String((epSearch && epSearch.value) || '').trim().toLowerCase();
         const method = String((epMethod && epMethod.value) || 'ALL').toUpperCase();
         let shown = 0;
 
         epCards.forEach((card) => {
             const cMethod = String(card.dataset.method || '').toUpperCase();
-            const cMod = String(card.dataset.module || '');
-            const cHay = String(card.dataset.search || '');
+            const cMod    = String(card.dataset.module || '');
+            const cHay    = String(card.dataset.search || '');
             let ok = true;
             if (method !== 'ALL' && cMethod !== method) ok = false;
             if (ok && activeMod !== 'ALL' && cMod !== activeMod) ok = false;

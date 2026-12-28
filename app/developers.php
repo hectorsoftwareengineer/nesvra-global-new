@@ -1,6 +1,10 @@
 <?php
 
 declare(strict_types=1);
+require_once __DIR__ . '/data/developer-contract.php';
+$contract = nv_developer_contract();
+$sandboxBase = (string) $contract['base_urls']['sandbox'];
+$liveBase = (string) $contract['base_urls']['live'];
 $pageTitle = 'NESVRA API Documentation';
 
 $docGroups = [
@@ -29,15 +33,17 @@ foreach ($docGroups as $items) {
 }
 $activeDoc = isset($flatDocs[$_GET['doc'] ?? '']) ? (string) $_GET['doc'] : 'overview';
 
-$endpoints = [
-    ['method' => 'GET',  'path' => '/v1/esim/plans',         'mod' => 'eSIM',      'purpose' => 'List country, regional and global eSIM plans',            'idem' => false, 'resp' => '{"data":[{"id":"ESM-FR5","name":"France 5 GB","data_gb":5,"days":15,"price":{"amount":"11.00","currency":"USD"}}]}'],
-    ['method' => 'GET',  'path' => '/v1/products',           'mod' => 'Catalogue', 'purpose' => 'Browse gift cards, gaming codes and software licences',     'idem' => false, 'resp' => '{"data":[{"id":"PRD-AMZ","slug":"amazon-gift-card","name":"Amazon Gift Card","currency":"USD"}]}'],
-    ['method' => 'POST', 'path' => '/v1/orders',             'mod' => 'Orders',    'purpose' => 'Create an idempotent order for digital goods or recharge',  'idem' => true,  'resp' => '{"reference":"ORD-7Q2K9A","status":"pending","total":{"amount":"25.00","currency":"USD"}}'],
-    ['method' => 'GET',  'path' => '/v1/orders/{reference}', 'mod' => 'Orders',    'purpose' => 'Retrieve order status and masked delivery code',            'idem' => false, 'resp' => '{"reference":"ORD-7Q2K9A","status":"completed","delivered_at":"2026-12-21T15:00:00Z"}'],
-    ['method' => 'POST', 'path' => '/v1/airtime/lookup',     'mod' => 'Airtime',   'purpose' => 'Detect carrier and denominations for a phone number',       'idem' => false, 'resp' => '{"country":"NG","operator":"MTN Nigeria","prefix_match":true}'],
-    ['method' => 'POST', 'path' => '/v1/bills/verify',       'mod' => 'Bills',     'purpose' => 'Verify meter, smartcard or account name before paying',     'idem' => false, 'resp' => '{"verified":true,"account_name":"Demo Household","biller":"Ikeja Electric"}'],
-    ['method' => 'POST', 'path' => '/v1/webhooks/endpoints', 'mod' => 'Webhooks',  'purpose' => 'Register a signed HTTPS URL for order status callbacks',    'idem' => true,  'resp' => '{"id":"WH-9012","url":"https://app.example.com/webhooks/nesvra","status":"active"}'],
-];
+$endpoints = array_map(static function (array $ep): array {
+    return [
+        'method' => (string) $ep['method'],
+        'path'   => (string) $ep['path'],
+        'mod'    => (string) $ep['module'],
+        'scope'  => (string) $ep['scope'],
+        'purpose'=> (string) $ep['purpose'],
+        'idem'   => !empty($ep['idempotent']),
+        'resp'   => (string) $ep['sample_response'],
+    ];
+}, $contract['endpoints']);
 
 $methodClasses = [
     'GET'    => 'bg-sky-50 text-sky-700',
@@ -157,9 +163,9 @@ require __DIR__ . '/partials/head.php';
                     </p>
 
                     <ul class="list-disc space-y-2.5 pl-5 text-[15px] leading-7 text-[#374151]">
-                        <li><strong>Catalogue APIs</strong> — List gift cards, gaming codes, software licences and eSIM plans with region availability and currency pricing.</li>
-                        <li><strong>Order APIs</strong> — Place idempotent orders using an <code class="rounded bg-[#F3F4F6] px-1.5 py-0.5 font-mono text-[13px] text-[#111827]">Idempotency-Key</code> header so network retries never duplicate charges.</li>
-                        <li><strong>Webhook Events</strong> — Receive HMAC-SHA256 signed notifications whenever an order completes, fails, or changes status.</li>
+                        <li><strong>Catalogue APIs:</strong> List gift cards, gaming codes, software licences and eSIM plans with region availability and currency pricing.</li>
+                        <li><strong>Order APIs:</strong> Place idempotent orders using an <code class="rounded bg-[#F3F4F6] px-1.5 py-0.5 font-mono text-[13px] text-[#111827]">Idempotency-Key</code> header so network retries never duplicate charges.</li>
+                        <li><strong>Webhook Events:</strong> Receive HMAC-SHA256 signed notifications whenever an order completes, fails, or changes status.</li>
                     </ul>
 
                     <hr class="border-[#EAECEF]">
@@ -184,13 +190,13 @@ require __DIR__ . '/partials/head.php';
                                 <span>cURL</span>
                                 <button type="button" data-copy-target="ov-code" class="cursor-pointer font-medium text-slate-300 hover:text-white">Copy</button>
                             </div>
-                            <pre id="ov-code" class="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-slate-200">curl https://api.example.com/v1/esim/plans?country=FR \
+                            <pre id="ov-code" class="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-slate-200">curl <?= htmlspecialchars($sandboxBase, ENT_QUOTES, 'UTF-8') ?>/esim/plans?country=FR \
   -H "Authorization: Bearer nv_test_****"
 
 # 200 OK
 {
   "data": [{
-    "id": "ESM-FR5",
+    "slug": "france-5gb-15d",
     "name": "France 5 GB",
     "data_gb": 5,
     "days": 15,
@@ -215,7 +221,7 @@ require __DIR__ . '/partials/head.php';
                     <ol class="list-decimal space-y-4 pl-5 text-[15px] leading-7 text-[#374151]">
                         <li><strong>Create a sandbox application</strong> inside your NESVRA developer workspace.</li>
                         <li><strong>Copy your test key</strong> (<code class="rounded bg-[#F3F4F6] px-1.5 py-0.5 font-mono text-[13px]">nv_test_</code>). Keys are shown only once, so store them in environment variables.</li>
-                        <li><strong>Query the catalogue</strong> with <code class="rounded bg-[#F3F4F6] px-1.5 py-0.5 font-mono text-[13px]">GET /v1/products</code> or <code class="rounded bg-[#F3F4F6] px-1.5 py-0.5 font-mono text-[13px]">GET /v1/esim/plans</code>.</li>
+                        <li><strong>Query the catalogue</strong> with <code class="rounded bg-[#F3F4F6] px-1.5 py-0.5 font-mono text-[13px]">GET /v1/catalogue/products</code> or <code class="rounded bg-[#F3F4F6] px-1.5 py-0.5 font-mono text-[13px]">GET /v1/esim/plans</code>.</li>
                         <li><strong>Submit a test order</strong> using <code class="rounded bg-[#F3F4F6] px-1.5 py-0.5 font-mono text-[13px]">POST /v1/orders</code> with a unique <code class="rounded bg-[#F3F4F6] px-1.5 py-0.5 font-mono text-[13px]">Idempotency-Key</code>.</li>
                         <li><strong>Register a webhook URL</strong> and verify the HMAC-SHA256 signature header.</li>
                         <li><strong>Request production access</strong> once your sandbox integration checklist passes review.</li>
@@ -241,11 +247,17 @@ require __DIR__ . '/partials/head.php';
                     <section id="auth-scopes" data-toc-label="Permission scopes" class="space-y-3">
                         <h2 class="font-heading text-2xl font-semibold text-[#111827]">Permission scopes</h2>
                         <ul class="list-disc space-y-2 pl-5 text-[15px] leading-7 text-[#374151]">
-                            <li><code class="rounded bg-[#F3F4F6] px-1.5 py-0.5 font-mono text-[13px]">catalogue.read</code> — Browse products, pricing and eSIM plans.</li>
-                            <li><code class="rounded bg-[#F3F4F6] px-1.5 py-0.5 font-mono text-[13px]">orders.read</code> — Check status and retrieve order receipts.</li>
-                            <li><code class="rounded bg-[#F3F4F6] px-1.5 py-0.5 font-mono text-[13px]">orders.write</code> — Create new idempotent orders.</li>
-                            <li><code class="rounded bg-[#F3F4F6] px-1.5 py-0.5 font-mono text-[13px]">webhooks.manage</code> — Register and rotate webhook endpoints.</li>
+                            <?php foreach ($contract['scopes'] as $scopeKey => $scopeDesc): ?>
+                                <li><code class="rounded bg-[#F3F4F6] px-1.5 py-0.5 font-mono text-[13px]"><?= htmlspecialchars((string) $scopeKey, ENT_QUOTES, 'UTF-8') ?></code>: <?= htmlspecialchars((string) $scopeDesc, ENT_QUOTES, 'UTF-8') ?>.</li>
+                            <?php endforeach; ?>
                         </ul>
+                        <div class="mt-4 rounded-lg border border-[#EAECEF] bg-[#FAFBFB] p-4 text-[13.5px] leading-relaxed text-[#374151]">
+                            <strong>Two separate APIs:</strong> External integrations call the Partner API (<code><?= htmlspecialchars($contract['api_separation']['partner']['prefix'], ENT_QUOTES, 'UTF-8') ?></code>) with a Bearer secret key. The developer dashboard UI uses its own internal API (<code><?= htmlspecialchars($contract['api_separation']['dashboard']['prefix'], ENT_QUOTES, 'UTF-8') ?></code>) authenticated by session cookie and CSRF token.
+                        </div>
+                        <div class="mt-3 text-[13.5px] text-[#4B5563]">
+                            <strong>Sandbox base URL:</strong> <code class="rounded bg-[#F3F4F6] px-1.5 py-0.5 font-mono text-[12.5px]"><?= htmlspecialchars($sandboxBase, ENT_QUOTES, 'UTF-8') ?></code> &middot;
+                            <strong>Live base URL:</strong> <code class="rounded bg-[#F3F4F6] px-1.5 py-0.5 font-mono text-[12.5px]"><?= htmlspecialchars($liveBase, ENT_QUOTES, 'UTF-8') ?></code>
+                        </div>
                     </section>
                 </article>
 
@@ -284,6 +296,7 @@ require __DIR__ . '/partials/head.php';
                                 <div class="mt-4 space-y-3 pl-1">
                                     <p class="text-xs text-[#6B7280]">
                                         <strong>Module:</strong> <?= htmlspecialchars($ep['mod'], ENT_QUOTES, 'UTF-8') ?> &middot;
+                                        <strong>Scope:</strong> <code><?= htmlspecialchars($ep['scope'], ENT_QUOTES, 'UTF-8') ?></code> &middot;
                                         <strong>Idempotency-Key:</strong> <?= $ep['idem'] ? 'Required' : 'Optional' ?>
                                     </p>
                                     <pre class="overflow-x-auto rounded-lg bg-[#0F172A] p-4 font-mono text-[12px] leading-relaxed text-emerald-300"><?= htmlspecialchars($ep['resp'], ENT_QUOTES, 'UTF-8') ?></pre>
@@ -345,13 +358,13 @@ http_response_code(200);</pre>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-[#EAECEF] text-[#374151]">
-                                <tr><td class="py-3 pr-4 font-mono font-semibold">400</td><td class="py-3 pr-4 font-mono text-[13px]">bad_request</td><td class="py-3">Malformed JSON or missing required parameter.</td></tr>
-                                <tr><td class="py-3 pr-4 font-mono font-semibold">401</td><td class="py-3 pr-4 font-mono text-[13px]">unauthenticated</td><td class="py-3">Missing or invalid Bearer API key.</td></tr>
-                                <tr><td class="py-3 pr-4 font-mono font-semibold">403</td><td class="py-3 pr-4 font-mono text-[13px]">forbidden</td><td class="py-3">Key lacks required scope or module access.</td></tr>
-                                <tr><td class="py-3 pr-4 font-mono font-semibold">409</td><td class="py-3 pr-4 font-mono text-[13px]">price_changed</td><td class="py-3">Catalogue price changed since quote. Re-verify.</td></tr>
-                                <tr><td class="py-3 pr-4 font-mono font-semibold">422</td><td class="py-3 pr-4 font-mono text-[13px]">validation_failed</td><td class="py-3">Phone number prefix or payload failed validation.</td></tr>
-                                <tr><td class="py-3 pr-4 font-mono font-semibold">429</td><td class="py-3 pr-4 font-mono text-[13px]">rate_limited</td><td class="py-3">Rate limit exceeded. Back off using Retry-After.</td></tr>
-                                <tr><td class="py-3 pr-4 font-mono font-semibold">504</td><td class="py-3 pr-4 font-mono text-[13px]">upstream_timeout</td><td class="py-3">Outcome unknown. Check order status before retry.</td></tr>
+                                <?php foreach ($contract['errors'] as $errRow): ?>
+                                    <tr>
+                                        <td class="py-3 pr-4 font-mono font-semibold"><?= (int) $errRow['status'] ?></td>
+                                        <td class="py-3 pr-4 font-mono text-[13px]"><?= htmlspecialchars((string) $errRow['code'], ENT_QUOTES, 'UTF-8') ?></td>
+                                        <td class="py-3"><?= htmlspecialchars((string) $errRow['meaning'], ENT_QUOTES, 'UTF-8') ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
                             </tbody>
                         </table>
                     </div>
@@ -379,7 +392,7 @@ http_response_code(200);</pre>
                         <div class="flex flex-col gap-3 border-b border-white/10 px-4 py-3 sm:flex-row sm:items-center">
                             <div class="flex flex-1 items-center gap-2 font-mono text-xs text-slate-200">
                                 <span data-sb-method class="rounded bg-emerald-500/20 px-2 py-0.5 font-bold text-emerald-300">POST</span>
-                                <code data-sb-url class="truncate">https://api.example.com/v1/orders</code>
+                                <code data-sb-url class="truncate"><?= htmlspecialchars($sandboxBase, ENT_QUOTES, 'UTF-8') ?>/orders</code>
                             </div>
                             <button type="button" data-sb-send class="cursor-pointer rounded-lg bg-[#2F5BFF] px-4 py-1.5 text-xs font-medium text-white hover:bg-[#1E44D9]">Send request</button>
                         </div>
@@ -427,12 +440,12 @@ http_response_code(200);</pre>
                             </div>
                             <button type="button" data-sdk-copy class="cursor-pointer font-medium text-slate-300 hover:text-white">Copy</button>
                         </div>
-                        <pre data-sdk-code="curl" class="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed">curl -X POST https://api.example.com/v1/orders \
+                        <pre data-sdk-code="curl" class="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed">curl -X POST <?= htmlspecialchars($sandboxBase, ENT_QUOTES, 'UTF-8') ?>/orders \
   -H "Authorization: Bearer nv_test_****" \
   -H "Idempotency-Key: 6f1c2a1e-9d3b-4b1e-8f7e" \
   -H "Content-Type: application/json" \
   -d '{"product":"europe-10gb-30-days","recipient":{"email":"ada@example.com"}}'</pre>
-                        <pre data-sdk-code="php" class="hidden overflow-x-auto p-4 font-mono text-[13px] leading-relaxed">$ch = curl_init('https://api.example.com/v1/orders');
+                        <pre data-sdk-code="php" class="hidden overflow-x-auto p-4 font-mono text-[13px] leading-relaxed">$ch = curl_init('<?= htmlspecialchars($sandboxBase, ENT_QUOTES, 'UTF-8') ?>/orders');
 curl_setopt_array($ch, [
   CURLOPT_POST => true,
   CURLOPT_RETURNTRANSFER => true,
@@ -447,7 +460,7 @@ curl_setopt_array($ch, [
   ]),
 ]);
 $response = curl_exec($ch);</pre>
-                        <pre data-sdk-code="node" class="hidden overflow-x-auto p-4 font-mono text-[13px] leading-relaxed">const res = await fetch('https://api.example.com/v1/orders', {
+                        <pre data-sdk-code="node" class="hidden overflow-x-auto p-4 font-mono text-[13px] leading-relaxed">const res = await fetch('<?= htmlspecialchars($sandboxBase, ENT_QUOTES, 'UTF-8') ?>/orders', {
   method: 'POST',
   headers: {
     Authorization: `Bearer ${process.env.NESVRA_API_KEY}`,

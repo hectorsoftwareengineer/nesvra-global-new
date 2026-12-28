@@ -179,15 +179,27 @@ foreach ($dconScenariosRaw as $sc) {
 $dconInitScenario = trim((string) ($_GET['scenario'] ?? ''));
 $dconInitEndpoint = trim((string) ($_GET['endpoint'] ?? ''));
 
+$dconAppsRaw      = is_array($nvDevApps ?? null) ? array_values($nvDevApps) : [];
+$dconAppsClient   = [];
+foreach ($dconAppsRaw as $ap) {
+    $dconAppsClient[] = [
+        'id'     => (string) ($ap['id'] ?? ''),
+        'name'   => (string) ($ap['name'] ?? ''),
+        'status' => (string) ($ap['status'] ?? 'Active'),
+        'scopes' => array_values(array_map('strval', (array) ($ap['scopes'] ?? []))),
+    ];
+}
+$dconContract = is_array($nvDevContract ?? null) ? $nvDevContract : nv_developer_contract();
 $dconBootstrap = [
     'defaultCountry'  => $dconDefaultCountry,
     'org'             => $dconOrgName,
     'env'             => strtolower($dconEnvName),
-    'apiBase'         => 'https://sandbox.api.nesvra.com',
-    'prodApiBase'     => 'https://api.nesvra.com',
+    'apiBase'         => (string) ($dconContract['base_urls']['sandbox_host'] ?? 'https://sandbox.api.nesvra.com'),
+    'prodApiBase'     => (string) ($dconContract['base_urls']['live_host'] ?? 'https://api.nesvra.com'),
     'initialScenario' => $dconInitScenario,
     'initialEndpoint' => $dconInitEndpoint,
     'apiKeys'         => $dconApiKeysClient,
+    'apps'            => $dconAppsClient,
     'scenarios'       => $dconScenariosClient,
     'datasets'        => [
         'giftCards' => $dconGiftCardsClient,
@@ -1136,6 +1148,11 @@ html[data-theme="dark"] .nv-dcon-pre {
 </style>
 
 <div class="nv-dcon" id="nv-dcon-root">
+    <?php if (($nvDevActiveEnv ?? 'test') === 'live'): ?>
+        <div style="margin-bottom:14px;padding:12px 16px;border-radius:14px;border:1px solid rgba(16,185,129,.35);background:rgba(16,185,129,.08);font-size:13px;color:var(--nv-ink)">
+            <strong>Safety guard active:</strong> You are viewing the dashboard in Live mode. Test console executions remain safely in <strong>Sandbox</strong> so no real funds are spent from your settlement wallet.
+        </div>
+    <?php endif; ?>
 
     <!-- 1. Top Header Banner -->
     <section class="nv-dcon-banner" aria-label="Sandbox API console status">
@@ -1208,7 +1225,7 @@ html[data-theme="dark"] .nv-dcon-pre {
                         <select class="nv-dcon-select nv-dcon-select--mono" id="nv-dcon-endpoint" aria-label="Select API endpoint">
                             <option value="catalogue.products">GET /v1/catalogue/products</option>
                             <option value="orders.create">POST /v1/orders</option>
-                            <option value="orders.get">GET /v1/orders/{id}</option>
+                            <option value="orders.get">GET /v1/orders/{reference}</option>
                             <option value="recharge.lookup">POST /v1/recharge/lookup</option>
                             <option value="esim.plans">GET /v1/esim/plans</option>
                             <option value="bills.validate">POST /v1/bills/validate</option>
@@ -1498,7 +1515,7 @@ html[data-theme="dark"] .nv-dcon-pre {
         'orders.get': {
             key: 'orders.get',
             method: 'GET',
-            path: '/v1/orders/{id}',
+            path: '/v1/orders/{reference}',
             desc: 'Retrieve status for an existing seed order (ORD-88241, ORD-88239, ORD-88235) or one created in this session.',
             presetType: 'none',
             sample: () => ({
@@ -2618,7 +2635,61 @@ html[data-theme="dark"] .nv-dcon-pre {
         sendBtn.disabled = true;
         const t0 = (typeof performance === 'object' && performance.now) ? performance.now() : Date.now();
 
-        let sim = evaluateSandboxRequest(ep, rawBody, idemKey);
+        // Strict API-key, app-status, and scope enforcement before executing any request
+        const ENDPOINT_SCOPES = {
+            'catalogue.products': 'catalogue.read',
+            'orders.create':      'orders.write',
+            'orders.get':         'orders.read',
+            'recharge.lookup':    'recharge.write',
+            'esim.plans':         'esim.read',
+            'bills.validate':     'orders.write',
+            'webhooks.list':      'webhooks.read',
+        };
+        const selectedKeyObj = (Array.isArray(BOOTSTRAP.apiKeys) ? BOOTSTRAP.apiKeys : []).find((k) => String(k.prefix || '') === apiKey) || null;
+        const owningAppObj = selectedKeyObj
+            ? (Array.isArray(BOOTSTRAP.apps) ? BOOTSTRAP.apps : []).find((a) => String(a.name || '').toLowerCase() === String(selectedKeyObj.app || '').toLowerCase()) || null
+            : null;
+        let authFailure = null;
+        if (selectedKeyObj && String(selectedKeyObj.status || '').toLowerCase() === 'revoked') {
+            authFailure = {
+                status: 401,
+                body: {
+                    error: {
+                        code: 'invalid_api_key',
+                        message: 'This API key has been revoked and can no longer authenticate requests.',
+                    },
+                },
+            };
+        } else if (owningAppObj && String(owningAppObj.status || '').toLowerCase() === 'paused') {
+            authFailure = {
+                status: 403,
+                body: {
+                    error: {
+                        code: 'app_paused',
+                        message: `Application "${owningAppObj.name}" is paused. Resume it under Build > Apps.`,
+                    },
+                },
+            };
+        } else if (selectedKeyObj && ENDPOINT_SCOPES[ep.key]) {
+            const reqScope = ENDPOINT_SCOPES[ep.key];
+            const keyScopes = String(selectedKeyObj.scopes || '').split(',').map((s) => s.trim()).filter(Boolean);
+            const appScopes = owningAppObj && Array.isArray(owningAppObj.scopes) ? owningAppObj.scopes : [];
+            const merged = new Set(keyScopes.concat(appScopes));
+            const okScope = merged.has(reqScope) || (reqScope === 'orders.read' && merged.has('orders.write'));
+            if (!okScope) {
+                authFailure = {
+                    status: 403,
+                    body: {
+                        error: {
+                            code: 'insufficient_scope',
+                            message: `API key lacks required scope "${reqScope}" for ${ep.method} ${ep.path}.`,
+                        },
+                    },
+                };
+            }
+        }
+
+        let sim = authFailure || evaluateSandboxRequest(ep, rawBody, idemKey);
         const dispatchPayload = {
             endpoint_key: ep.key,
             method: ep.method,
@@ -2659,6 +2730,15 @@ html[data-theme="dark"] .nv-dcon-pre {
 
         setResponseView(sim.status, sim.body, latencyMs, sim.headers || null, sim.webhook || null);
         switchTab('response');
+
+        // Auto-tick Get started milestones strictly from real successful responses
+        if (window.nvDevEnvBar && typeof window.nvDevEnvBar.markProgress === 'function') {
+            if (ep.key === 'catalogue.products' && Number(sim.status) === 200) {
+                window.nvDevEnvBar.markProgress('step-catalogue');
+            } else if (ep.key === 'orders.create' && (Number(sim.status) === 201 || Number(sim.status) === 202)) {
+                window.nvDevEnvBar.markProgress('step-order');
+            }
+        }
 
         recordHistory({
             time: formatTimeNow(),

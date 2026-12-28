@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Developer Billing, API Wallet & Subscription Plans Hub (app/developer/pages/billing.php)
  * Tostra design system with light/dark CSS tokens. Scoped under .nv-dbil-*.
  * 3-tab architecture synced to ?tab=overview|plans|invoices:
- *   1. Overview & API wallet (shared wallet-balance.php + sufficiency + auto-deduct + active plan)
+ *   1. Overview & API wallet (Single-focus NGN API Wallet + NGN sufficiency + auto-deduct + active plan)
  *   2. Developer plans (4-tier comparison grid + upgrade/switch modal with balance guard)
  *   3. Invoices & settlements (unpaid Due invoices show Pay now / View invoice ONLY; Paid show Receipt)
  * Wired exclusively to registered window.nvDevApi.dispatch() routes:
@@ -67,7 +67,7 @@ if (!$dbilActivePlan) {
 // Normalize prefs
 $dbilPrefs = [
     'auto_deduct'          => !empty($dbilBillingPrefs['auto_deduct']),
-    'billing_wallet'       => strtoupper((string) ($dbilBillingPrefs['billing_wallet'] ?? $dbilDefaultWallet)),
+    'billing_wallet'       => 'NGN',
     'low_balance_usd'      => max(0.0, (float) ($dbilBillingPrefs['low_balance_usd'] ?? 150.0)),
     'next_billing_date'    => (string) ($dbilBillingPrefs['next_billing_date'] ?? 'Dec 05, 2026'),
     'est_7d_api_spend_usd' => max(0.0, (float) ($dbilBillingPrefs['est_7d_api_spend_usd'] ?? 280.0)),
@@ -77,7 +77,7 @@ $dbilPrefs = [
 foreach ($dbilInvoices as &$__inv) {
     $isPaidRow = strcasecmp((string) ($__inv['status'] ?? ''), 'Paid') === 0;
     if (!isset($__inv['method'])) {
-        $__inv['method'] = $isPaidRow ? 'Developer Wallet' : '';
+        $__inv['method'] = $isPaidRow ? 'NGN Wallet' : '';
     }
     if (!isset($__inv['ref'])) {
         $__inv['ref'] = $isPaidRow ? ('TXN-' . str_replace('DEV-', '', (string) ($__inv['id'] ?? ''))) : '';
@@ -85,11 +85,31 @@ foreach ($dbilInvoices as &$__inv) {
 }
 unset($__inv);
 
-// Totals & sufficiency calculation
-$dbilTotalUsd = isset($nvDevTotalUsd) && is_numeric($nvDevTotalUsd)
-    ? (float) $nvDevTotalUsd
-    : (function_exists('nv_wallets_usd_total') ? nv_wallets_usd_total($dbilWallets) : 0.0);
+// Single-focus NGN home API wallet
+$dbilHomeWallet = is_array($nvDevHomeWallet ?? null)
+    ? $nvDevHomeWallet
+    : (function_exists('nv_find_wallet')
+        ? nv_find_wallet($dbilWallets, 'NGN')
+        : [
+            'code'     => 'NGN',
+            'name'     => 'Nigerian Naira',
+            'symbol'   => '₦',
+            'amount'   => 854000.0,
+            'pending'  => 0.0,
+            'reserved' => 50000.0,
+            'rate'     => 1520.0,
+            'decimals' => 0,
+        ]);
+$dbilHomeCode     = strtoupper((string) ($dbilHomeWallet['code'] ?? 'NGN'));
+$dbilHomeRate     = max(0.0001, (float) ($dbilHomeWallet['rate'] ?? 1520.0));
+$dbilHomeDecimals = (int) ($dbilHomeWallet['decimals'] ?? 0);
+$dbilHomeAvail    = (float) ($dbilHomeWallet['amount'] ?? 0.0);
+$dbilHomeReserved = (float) ($dbilHomeWallet['reserved'] ?? 0.0);
+$homeUsdEq        = function_exists('nv_wallet_to_usd')
+    ? round(nv_wallet_to_usd($dbilHomeAvail, $dbilHomeCode), 2)
+    : round($dbilHomeAvail / $dbilHomeRate, 2);
 
+// Totals & NGN sufficiency calculation
 $dbilDueCount = 0;
 $dbilDueUsd   = 0.0;
 foreach ($dbilInvoices as $inv) {
@@ -99,11 +119,15 @@ foreach ($dbilInvoices as $inv) {
     }
 }
 
-$dbilRequiredUsd    = round($dbilDueUsd + $dbilPrefs['est_7d_api_spend_usd'], 2);
-$dbilCushionUsd     = round($dbilTotalUsd - $dbilRequiredUsd, 2);
-$dbilIsSufficient   = $dbilCushionUsd >= 0;
-$dbilDailySpendUsd  = $dbilPrefs['est_7d_api_spend_usd'] > 0 ? ($dbilPrefs['est_7d_api_spend_usd'] / 7.0) : 0.0;
-$dbilRunwayDays     = $dbilDailySpendUsd > 0 ? (int) floor(max(0.0, $dbilTotalUsd - $dbilDueUsd) / $dbilDailySpendUsd) : 99;
+$dbilDueNgn          = round($dbilDueUsd * $dbilHomeRate, $dbilHomeDecimals);
+$dbilEst7dNgn        = round($dbilPrefs['est_7d_api_spend_usd'] * $dbilHomeRate, $dbilHomeDecimals);
+$dbilRequiredNgn     = round($dbilDueNgn + $dbilEst7dNgn, $dbilHomeDecimals);
+$dbilCushionNgn      = round($dbilHomeAvail - $dbilRequiredNgn, $dbilHomeDecimals);
+$dbilIsSufficient    = $dbilCushionNgn >= 0;
+$dbilDailySpendNgn   = $dbilEst7dNgn > 0 ? ($dbilEst7dNgn / 7.0) : 0.0;
+$dbilRunwayDays      = $dbilDailySpendNgn > 0 ? (int) floor(max(0.0, $dbilHomeAvail - $dbilDueNgn) / $dbilDailySpendNgn) : 99;
+$dbilLowThresholdNgn = round($dbilPrefs['low_balance_usd'] * $dbilHomeRate, $dbilHomeDecimals);
+$dbilPrefs['low_balance_ngn'] = $dbilLowThresholdNgn;
 
 // Plan quota metrics
 $dbilPlanName    = (string) ($dbilActivePlan['name'] ?? 'Growth API');
@@ -157,7 +181,8 @@ $dbilStateJson = json_encode([
     'org'           => $dbilOrg,
     'owner'         => $dbilOwner,
     'monthlyUsed'   => $dbilUsed,
-    'defaultWallet' => $dbilDefaultWalletCode,
+    'defaultWallet' => $dbilHomeCode,
+    'homeWallet'    => $dbilHomeWallet,
     'displayCur'    => [
         'code'     => $dbilActiveCode,
         'symbol'   => (string) ($dbilDisplayMeta['symbol'] ?? ''),
@@ -289,45 +314,97 @@ $dbilStateJson = json_encode([
 /* ---------- Tab 1: Overview Bento ---------- */
 .nv-dbil-bento {
     display: grid;
-    grid-template-columns: minmax(320px, 410px) minmax(0, 1fr);
+    grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
     gap: 18px;
     align-items: stretch;
 }
 
-.nv-dbil-wb-wrap {
+/* Single-Focus NGN API Wallet Card */
+.nv-dbil-wallet {
+    padding: 22px 24px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    justify-content: space-between;
+    gap: 18px;
     min-width: 0;
 }
 
-.nv-dbil-wb-wrap .wb {
-    flex: 1;
-}
-
-.nv-dbil-wb-total {
+.nv-dbil-wallet__top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 12px 16px;
-    border-radius: 16px;
-    background: var(--nv-card);
-    border: 1px solid var(--nv-line);
+    gap: 10px;
+    flex-wrap: wrap;
 }
 
-.nv-dbil-wb-total span {
+.nv-dbil-wallet__eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--nv-muted);
+}
+
+.nv-dbil-wallet__balance {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.nv-dbil-wallet__balance-label {
     font-size: 12px;
     font-weight: 600;
     color: var(--nv-muted);
 }
 
-.nv-dbil-wb-total strong {
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+.nv-dbil-wallet__amount {
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
     color: var(--nv-ink);
     font-variant-numeric: tabular-nums;
+}
+
+.nv-dbil-wallet__stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.nv-dbil-wallet__stat {
+    padding: 11px 13px;
+    border-radius: 12px;
+    background: var(--nv-card-2);
+    border: 1px solid var(--nv-line);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.nv-dbil-wallet__stat span {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--nv-muted);
+}
+
+.nv-dbil-wallet__stat strong {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--nv-ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.nv-dbil-wallet__helper {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.48;
+    color: var(--nv-muted);
+}
+
+.nv-dbil-wallet__cta {
+    width: 100%;
+    height: 40px;
+    font-size: 13px;
 }
 
 /* Sufficiency & Auto-Deduct Card */
@@ -487,7 +564,7 @@ $dbilStateJson = json_encode([
 
 .nv-dbil-autopay__grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
 }
 
@@ -1186,65 +1263,78 @@ $dbilStateJson = json_encode([
         aria-labelledby="nv-dbil-tab-overview"
         <?= $dbilActiveTab !== 'overview' ? 'hidden' : '' ?>
     >
-        <!-- Row 1 Bento: Shared Wallet Balance + Sufficiency & Auto-Deduct -->
+        <!-- Row 1 Bento: Single-Focus NGN API Wallet + Sufficiency & Auto-Deduct -->
         <div class="nv-dbil-bento">
-            <div class="nv-dbil-wb-wrap" id="nv-dbil-wb-wrap">
-                <?php
-                $wbWallets    = $dbilWallets;
-                $wbDefaultCur = $dbilDefaultWalletCode;
-                $wbMode       = 'compact';
-                $wbFill       = true;
-                $wbWalletHref = '#';
-                require dirname(__DIR__, 2) . '/dashboard/partials/wallet-balance.php';
-                ?>
-                <div class="nv-dbil-wb-total">
-                    <span>Combined API wallet balance</span>
-                    <strong id="nv-dbil-total-local"><?= $dbilE(nv_fmt_local($dbilTotalUsd)) ?></strong>
+            <section class="nv-card nv-dbil-wallet" id="nv-dbil-wallet-card" aria-label="NGN API Wallet">
+                <div class="nv-dbil-wallet__top">
+                    <span class="nv-dbil-wallet__eyebrow">Primary API Wallet · Nigeria (NGN)</span>
+                    <span class="nv-pill is-good">Active</span>
                 </div>
-            </div>
 
-            <div class="nv-card nv-dbil-suff-card" aria-label="Wallet sufficiency and auto-pay settings">
+                <div class="nv-dbil-wallet__balance">
+                    <span class="nv-dbil-wallet__balance-label">Available balance</span>
+                    <strong class="nv-dbil-wallet__amount" id="nv-dbil-home-avail"><?= $dbilE(nv_fmt_money($dbilHomeAvail, 'NGN')) ?></strong>
+                </div>
+
+                <div class="nv-dbil-wallet__stats">
+                    <div class="nv-dbil-wallet__stat">
+                        <span>Reserved (pending orders)</span>
+                        <strong id="nv-dbil-home-reserved"><?= $dbilE(nv_fmt_money($dbilHomeReserved, 'NGN')) ?></strong>
+                    </div>
+                    <div class="nv-dbil-wallet__stat">
+                        <span>USD equivalent</span>
+                        <strong id="nv-dbil-home-usd"><?= $dbilE(nv_fmt_usd($homeUsdEq)) ?></strong>
+                    </div>
+                </div>
+
+                <p class="nv-dbil-wallet__helper">
+                    Live API orders and monthly developer plan fees debit directly from your NGN wallet.
+                </p>
+
+                <button type="button" class="nv-dbil-btn-primary nv-dbil-wallet__cta" id="nv-dbil-open-topup">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    <span>Fund NGN wallet</span>
+                </button>
+            </section>
+
+            <div class="nv-card nv-dbil-suff-card" aria-label="NGN wallet sufficiency and auto-pay settings">
                 <div class="nv-dbil-suff-top">
                     <div class="nv-dbil-suff-head">
-                        <h3>API wallet sufficiency &amp; auto-deduct</h3>
-                        <p>Keep your API wallet funded to prevent interrupted webhooks, orders, or renewal retries.</p>
+                        <h3>NGN wallet sufficiency &amp; auto-deduct</h3>
+                        <p>Keep your NGN API wallet funded to prevent interrupted orders, webhooks, or monthly renewals.</p>
                     </div>
-                    <button type="button" class="nv-dbil-btn-primary" id="nv-dbil-open-topup">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
-                            <line x1="12" y1="5" x2="12" y2="19"/>
-                            <line x1="5" y1="12" x2="19" y2="12"/>
-                        </svg>
-                        <span>Top up API wallet</span>
-                    </button>
+                    <span class="nv-pill <?= $dbilIsSufficient ? 'is-good' : 'is-warn' ?>" id="nv-dbil-suff-pill">
+                        <?= $dbilIsSufficient ? 'Sufficient' : 'Top up recommended' ?>
+                    </span>
                 </div>
 
-                <!-- Live Balance Sufficiency Banner -->
+                <!-- Live NGN Balance Sufficiency Banner -->
                 <div class="nv-dbil-suff-banner <?= $dbilIsSufficient ? 'is-good' : 'is-warn' ?>" id="nv-dbil-suff-banner">
                     <div class="nv-dbil-suff-banner__row">
-                        <span class="nv-pill <?= $dbilIsSufficient ? 'is-good' : 'is-warn' ?>" id="nv-dbil-suff-pill">
-                            <?= $dbilIsSufficient ? 'Sufficient balance' : 'Top up recommended' ?>
-                        </span>
                         <span class="nv-dbil-suff-banner__msg" id="nv-dbil-suff-msg">
                             <?php if ($dbilIsSufficient): ?>
-                                Covers due invoices plus 7-day estimated API spend (about <?= $dbilRunwayDays ?> days runway).
+                                Your NGN balance covers upcoming due invoices plus 7-day estimated API spend (about <?= $dbilRunwayDays ?> days runway).
                             <?php else: ?>
-                                Short by <?= $dbilE(nv_fmt_local(abs($dbilCushionUsd))) ?> to cover due invoices and 7-day estimated spend.
+                                Short by <?= $dbilE(nv_fmt_money(abs($dbilCushionNgn), 'NGN')) ?> to cover due invoices and 7-day estimated API spend.
                             <?php endif; ?>
                         </span>
                     </div>
 
                     <div class="nv-dbil-suff-stats">
                         <div class="nv-dbil-suff-stat">
-                            <span>Available (all wallets)</span>
-                            <strong id="nv-dbil-suff-avail"><?= $dbilE(nv_fmt_local($dbilTotalUsd)) ?></strong>
+                            <span>Available (NGN)</span>
+                            <strong id="nv-dbil-suff-avail"><?= $dbilE(nv_fmt_money($dbilHomeAvail, 'NGN')) ?></strong>
                         </div>
                         <div class="nv-dbil-suff-stat">
                             <span>Due + 7d est. spend</span>
-                            <strong id="nv-dbil-suff-req"><?= $dbilE(nv_fmt_local($dbilRequiredUsd)) ?></strong>
+                            <strong id="nv-dbil-suff-req"><?= $dbilE(nv_fmt_money($dbilRequiredNgn, 'NGN')) ?></strong>
                         </div>
                         <div class="nv-dbil-suff-stat">
                             <span id="nv-dbil-suff-diff-label"><?= $dbilIsSufficient ? 'Surplus cushion' : 'Recommended top-up' ?></span>
-                            <strong class="<?= $dbilIsSufficient ? 'is-good' : 'is-warn' ?>" id="nv-dbil-suff-diff"><?= $dbilE(nv_fmt_local(abs($dbilCushionUsd))) ?></strong>
+                            <strong class="<?= $dbilIsSufficient ? 'is-good' : 'is-warn' ?>" id="nv-dbil-suff-diff"><?= $dbilE(nv_fmt_money(abs($dbilCushionNgn), 'NGN')) ?></strong>
                         </div>
                     </div>
                 </div>
@@ -1254,42 +1344,27 @@ $dbilStateJson = json_encode([
                     <div class="nv-dbil-autopay__head">
                         <h4>Automated deduction (Auto-Pay)</h4>
                         <span class="nv-pill <?= $dbilPrefs['auto_deduct'] ? 'is-good' : '' ?>" id="nv-dbil-autopay-badge">
-                            <?= $dbilPrefs['auto_deduct'] ? ('Auto-pay: ' . $dbilE($dbilPrefs['billing_wallet'])) : 'Manual payment' ?>
+                            <?= $dbilPrefs['auto_deduct'] ? 'Auto-pay: NGN' : 'Manual payment' ?>
                         </span>
                     </div>
 
                     <label class="nv-dbil-switch" for="nv-dbil-autopay-toggle">
                         <input type="checkbox" id="nv-dbil-autopay-toggle" <?= $dbilPrefs['auto_deduct'] ? 'checked' : '' ?>>
-                        <span>Auto-deduct invoices on due date</span>
+                        <span>Auto-deduct invoices from NGN wallet on due date</span>
                     </label>
 
                     <div class="nv-dbil-autopay__grid">
                         <div class="nv-dbil-field">
-                            <label for="nv-dbil-autopay-wallet">Preferred billing wallet</label>
-                            <select id="nv-dbil-autopay-wallet">
-                                <?php foreach ($dbilWallets as $w):
-                                    $wCode = strtoupper((string) ($w['code'] ?? ''));
-                                    $wName = (string) ($w['name'] ?? $wCode);
-                                    $wAmt  = (float) ($w['amount'] ?? 0.0);
-                                ?>
-                                <option value="<?= $dbilE($wCode) ?>" <?= $wCode === $dbilPrefs['billing_wallet'] ? 'selected' : '' ?>>
-                                    <?= $dbilE($wCode . ' - ' . $wName . ' (' . nv_fmt_money($wAmt, $wCode) . ')') ?>
-                                </option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-
-                        <div class="nv-dbil-field">
-                            <label for="nv-dbil-low-threshold">Low-balance alert threshold (USD base)</label>
+                            <label for="nv-dbil-low-threshold">Low-balance alert threshold (NGN)</label>
                             <input
                                 type="number"
                                 id="nv-dbil-low-threshold"
                                 min="0"
-                                step="10"
-                                value="<?= $dbilE((string) round($dbilPrefs['low_balance_usd'], 2)) ?>"
+                                step="1000"
+                                value="<?= $dbilE((string) ((int) round($dbilLowThresholdNgn))) ?>"
                             >
                             <span class="nv-dbil-field__hint" id="nv-dbil-threshold-hint">
-                                Approx. <?= $dbilE(nv_fmt_local($dbilPrefs['low_balance_usd'])) ?> in display currency
+                                Alert when NGN balance drops below <?= $dbilE(nv_fmt_money($dbilLowThresholdNgn, 'NGN')) ?> (approx. <?= $dbilE(nv_fmt_usd($dbilPrefs['low_balance_usd'])) ?>)
                             </span>
                         </div>
                     </div>
@@ -1297,7 +1372,7 @@ $dbilStateJson = json_encode([
                     <div class="nv-dbil-autopay__foot">
                         <span class="nv-dbil-autopay__note" id="nv-dbil-autopay-note">
                             <?php if ($dbilPrefs['auto_deduct']): ?>
-                                Next scheduled renewal on <?= $dbilE($dbilPrefs['next_billing_date']) ?> via <?= $dbilE($dbilPrefs['billing_wallet']) ?> wallet.
+                                Next scheduled renewal on <?= $dbilE($dbilPrefs['next_billing_date']) ?> via NGN wallet.
                             <?php else: ?>
                                 Invoices will remain open until you pay them manually under Invoices &amp; settlements.
                             <?php endif; ?>
@@ -1605,14 +1680,14 @@ $dbilStateJson = json_encode([
 </div>
 
 <!-- ====================================================================
-     MODAL 1: TOP UP API WALLET (#nv-dbil-topup-modal)
+     MODAL 1: FUND NGN API WALLET (#nv-dbil-topup-modal)
      ==================================================================== -->
 <div class="nv-qmodal" id="nv-dbil-topup-modal" aria-hidden="true">
     <div class="nv-qmodal__box nv-dbil-modal-box" role="dialog" aria-modal="true" aria-labelledby="nv-dbil-topup-title">
         <div class="nv-dbil-modal-head">
             <div>
-                <h3 id="nv-dbil-topup-title">Top up API wallet</h3>
-                <p>Add liquidity in any supported wallet currency to cover renewals and live API volume.</p>
+                <h3 id="nv-dbil-topup-title">Fund NGN API wallet</h3>
+                <p>Add Nigerian Naira (NGN) liquidity to cover live API orders, overages, and monthly developer plan renewals.</p>
             </div>
             <button type="button" class="nv-dbil-modal-close" data-dbil-close="nv-dbil-topup-modal" aria-label="Close modal">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
@@ -1624,37 +1699,31 @@ $dbilStateJson = json_encode([
         <form id="nv-dbil-topup-form" novalidate>
             <div class="nv-dbil-modal-body">
                 <div class="nv-dbil-field">
-                    <label for="nv-dbil-topup-wallet">Wallet to credit</label>
-                    <select id="nv-dbil-topup-wallet"></select>
-                </div>
-
-                <div class="nv-dbil-field">
-                    <label for="nv-dbil-topup-amount" id="nv-dbil-topup-amount-label">Amount</label>
-                    <input type="number" id="nv-dbil-topup-amount" min="1" step="any" placeholder="Enter amount" required>
+                    <label for="nv-dbil-topup-amount" id="nv-dbil-topup-amount-label">Amount (NGN)</label>
+                    <input type="number" id="nv-dbil-topup-amount" min="1000" step="1000" placeholder="Enter NGN amount" required>
                     <div class="nv-dbil-presets" id="nv-dbil-topup-presets"></div>
                 </div>
 
                 <div class="nv-dbil-field">
                     <label for="nv-dbil-topup-rail">Payment rail</label>
                     <select id="nv-dbil-topup-rail">
-                        <option value="bank_transfer">Bank transfer / Virtual account</option>
-                        <option value="card">Debit or credit card</option>
-                        <option value="mobile_money">Mobile money</option>
-                        <option value="wire">International wire transfer</option>
+                        <option value="bank_transfer">Bank transfer / Dedicated NGN virtual account</option>
+                        <option value="paystack">Paystack checkout (Instant NGN)</option>
+                        <option value="card">Naira debit card (Verve / Mastercard / Visa)</option>
                     </select>
                 </div>
 
                 <div class="nv-dbil-breakdown">
                     <div class="nv-dbil-breakdown__row is-debit">
-                        <span>Credit to wallet</span>
+                        <span>Credit to NGN wallet</span>
                         <strong id="nv-dbil-topup-credit"></strong>
                     </div>
                     <div class="nv-dbil-breakdown__row">
-                        <span>Display equivalent</span>
+                        <span>USD equivalent</span>
                         <strong id="nv-dbil-topup-usd-eq"></strong>
                     </div>
                     <div class="nv-dbil-breakdown__row">
-                        <span>New wallet balance</span>
+                        <span>New NGN balance</span>
                         <strong id="nv-dbil-topup-new-bal"></strong>
                     </div>
                 </div>
@@ -1670,7 +1739,7 @@ $dbilStateJson = json_encode([
 
             <div class="nv-dbil-modal-foot">
                 <button type="button" class="nv-dbil-btn-ghost" data-dbil-close="nv-dbil-topup-modal" style="height:38px;padding:0 16px">Cancel</button>
-                <button type="submit" class="nv-dbil-btn-primary" id="nv-dbil-topup-confirm" style="height:38px;padding:0 18px;font-size:13px">Confirm top-up</button>
+                <button type="submit" class="nv-dbil-btn-primary" id="nv-dbil-topup-confirm" style="height:38px;padding:0 18px;font-size:13px">Fund NGN wallet</button>
             </div>
         </form>
     </div>
@@ -1902,20 +1971,32 @@ $dbilStateJson = json_encode([
 
     function getWallet(code) {
         const c = String(code || '').toUpperCase();
-        return state.wallets.find((w) => String(w.code || '').toUpperCase() === c) || state.wallets[0] || null;
+        return state.wallets.find((w) => String(w.code || '').toUpperCase() === c) || state.homeWallet || state.wallets[0] || null;
+    }
+
+    function getHomeWallet() {
+        const code = String((state.homeWallet && state.homeWallet.code) || state.defaultWallet || 'NGN').toUpperCase();
+        const match = state.wallets.find((w) => String(w.code || '').toUpperCase() === code);
+        if (match) return match;
+        if (state.homeWallet) return state.homeWallet;
+        return { code: 'NGN', name: 'Nigerian Naira', symbol: '\u20A6', amount: 854000, pending: 0, reserved: 50000, rate: 1520, decimals: 0 };
+    }
+
+    const usdFormatter = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    });
+
+    function fmtUsd(usd) {
+        return usdFormatter.format(Number(usd || 0));
     }
 
     function getActivePlan() {
         return state.plans.find((p) => Boolean(p.current)) || state.plans[0] || {
             id: 'growth', name: 'Growth API', price_usd: 49, rpm: 600, monthly_quota: 250000, overage_per_1k: 0.45, sla: '99.9% uptime SLA',
         };
-    }
-
-    function totalWalletsUsd() {
-        return roundTo(state.wallets.reduce((sum, w) => {
-            const rate = Number(w.rate || 1);
-            return sum + (rate > 0 ? (Number(w.amount || 0) / rate) : 0);
-        }, 0), 2);
     }
 
     function fmtLocal(usd) {
@@ -1985,41 +2066,16 @@ $dbilStateJson = json_encode([
         }).join('');
     }
 
-    /* ---------------- Live Sync for Shared wallet-balance.php Card ---------------- */
-    function syncWalletBalanceCard(changedCode) {
-        const wrap = $('nv-dbil-wb-wrap');
-        if (!wrap) return;
-        const rows = wrap.querySelectorAll('[data-wb-row]');
-        const targetCodes = changedCode ? [String(changedCode).toUpperCase()] : state.wallets.map((w) => String(w.code).toUpperCase());
-
-        rows.forEach((btn) => {
-            const code = String(btn.dataset.code || '').toUpperCase();
-            if (!targetCodes.includes(code)) return;
-            const w = getWallet(code);
-            if (!w) return;
-            const headerAmt = fmtNative(w.amount, code, true);
-            const shortAmt = fmtNative(w.amount, code, false);
-            btn.dataset.rawAvail = String(w.amount);
-            btn.dataset.amt = headerAmt;
-            btn.setAttribute('title', code + ': ' + shortAmt);
-            btn.setAttribute('aria-label', code + ' balance ' + shortAmt);
-
-            if (btn.classList.contains('is-active')) {
-                const amtEl = wrap.querySelector('[data-wb-amt]');
-                if (amtEl) amtEl.textContent = headerAmt;
-            }
-        });
-    }
-
-    // Repurpose compact wallet card '#' link to open top-up modal cleanly
-    const wbLink = document.querySelector('#nv-dbil-wb-wrap .wb-wlink[href="#"]');
-    if (wbLink) {
-        wbLink.setAttribute('title', 'Top up API wallet');
-        wbLink.setAttribute('aria-label', 'Top up API wallet');
-        wbLink.addEventListener('click', (e) => {
-            e.preventDefault();
-            openTopupModal();
-        });
+    /* ---------------- Live Sync for Single-Focus NGN API Wallet Card ---------------- */
+    function syncHomeWalletCard() {
+        const hw = getHomeWallet();
+        if (!hw) return;
+        const availEl = $('nv-dbil-home-avail');
+        const resEl = $('nv-dbil-home-reserved');
+        const usdEl = $('nv-dbil-home-usd');
+        if (availEl) availEl.textContent = fmtNative(hw.amount, hw.code);
+        if (resEl) resEl.textContent = fmtNative(hw.reserved || 0, hw.code);
+        if (usdEl) usdEl.textContent = fmtUsd(nativeToUsd(hw.amount, hw));
     }
 
     /* ---------------- Tabs & URL Sync ---------------- */
@@ -2091,21 +2147,27 @@ $dbilStateJson = json_encode([
     const gotoInvoicesBtn = $('nv-dbil-goto-invoices');
     if (gotoInvoicesBtn) gotoInvoicesBtn.addEventListener('click', () => activateTab('invoices', true));
 
-    /* ---------------- Live Overview & Sufficiency Sync ---------------- */
+    /* ---------------- Live Overview & NGN Sufficiency Sync ---------------- */
     function syncAllMetrics() {
-        const totalUsd = totalWalletsUsd();
+        const hw = getHomeWallet();
+        const homeCode = hw ? hw.code : 'NGN';
+        const homeDec = hw && Number.isFinite(Number(hw.decimals)) ? Number(hw.decimals) : 0;
+        const homeAvail = roundTo(Number((hw && hw.amount) || 0), homeDec);
+
         const dueInvs = state.invoices.filter((i) => String(i.status || '').toLowerCase() === 'due');
         const dueCount = dueInvs.length;
         const dueUsd = roundTo(dueInvs.reduce((acc, i) => acc + Number(i.usd || 0), 0), 2);
-        const est7d = Math.max(0, Number((state.billingPrefs && state.billingPrefs.est_7d_api_spend_usd) || 0));
-        const reqUsd = roundTo(dueUsd + est7d, 2);
-        const cushion = roundTo(totalUsd - reqUsd, 2);
-        const isGood = cushion >= 0;
-        const daily = est7d > 0 ? (est7d / 7) : 0;
-        const runway = daily > 0 ? Math.floor(Math.max(0, totalUsd - dueUsd) / daily) : 99;
+        const est7dUsd = Math.max(0, Number((state.billingPrefs && state.billingPrefs.est_7d_api_spend_usd) || 0));
 
-        const totalLocalEl = $('nv-dbil-total-local');
-        if (totalLocalEl) totalLocalEl.textContent = fmtLocal(totalUsd);
+        const dueNgn = usdToNative(dueUsd, hw);
+        const est7dNgn = usdToNative(est7dUsd, hw);
+        const reqNgn = roundTo(dueNgn + est7dNgn, homeDec);
+        const cushionNgn = roundTo(homeAvail - reqNgn, homeDec);
+        const isGood = cushionNgn >= 0;
+        const dailyNgn = est7dNgn > 0 ? (est7dNgn / 7) : 0;
+        const runway = dailyNgn > 0 ? Math.floor(Math.max(0, homeAvail - dueNgn) / dailyNgn) : 99;
+
+        syncHomeWalletCard();
 
         const banner = $('nv-dbil-suff-banner');
         const pill = $('nv-dbil-suff-pill');
@@ -2121,19 +2183,19 @@ $dbilStateJson = json_encode([
         }
         if (pill) {
             pill.className = 'nv-pill ' + (isGood ? 'is-good' : 'is-warn');
-            pill.textContent = isGood ? 'Sufficient balance' : 'Top up recommended';
+            pill.textContent = isGood ? 'Sufficient' : 'Top up recommended';
         }
         if (msg) {
             msg.textContent = isGood
-                ? ('Covers due invoices plus 7-day estimated API spend (about ' + runway + ' days runway).')
-                : ('Short by ' + fmtLocal(Math.abs(cushion)) + ' to cover due invoices and 7-day estimated spend.');
+                ? ('Your NGN balance covers upcoming due invoices plus 7-day estimated API spend (about ' + runway + ' days runway).')
+                : ('Short by ' + fmtNative(Math.abs(cushionNgn), homeCode) + ' to cover due invoices and 7-day estimated API spend.');
         }
-        if (availEl) availEl.textContent = fmtLocal(totalUsd);
-        if (reqEl) reqEl.textContent = fmtLocal(reqUsd);
+        if (availEl) availEl.textContent = fmtNative(homeAvail, homeCode);
+        if (reqEl) reqEl.textContent = fmtNative(reqNgn, homeCode);
         if (diffLabel) diffLabel.textContent = isGood ? 'Surplus cushion' : 'Recommended top-up';
         if (diffEl) {
             diffEl.className = isGood ? 'is-good' : 'is-warn';
-            diffEl.textContent = fmtLocal(Math.abs(cushion));
+            diffEl.textContent = fmtNative(Math.abs(cushionNgn), homeCode);
         }
 
         // Due badges & pills
@@ -2156,13 +2218,6 @@ $dbilStateJson = json_encode([
         if (invBadge) {
             invBadge.className = 'nv-tabs__badge' + (dueCount > 0 ? ' is-warn' : '');
             invBadge.textContent = dueCount > 0 ? (dueCount + ' due') : String(state.invoices.length);
-        }
-
-        // Refresh auto-pay wallet dropdown keeping selected value
-        const apWalletSel = $('nv-dbil-autopay-wallet');
-        if (apWalletSel) {
-            const curVal = apWalletSel.value || state.billingPrefs.billing_wallet || state.defaultWallet;
-            populateWalletDropdown(apWalletSel, curVal);
         }
 
         // Active plan & quota sync
@@ -2282,15 +2337,16 @@ $dbilStateJson = json_encode([
     /* ---------------- Auto-Pay Preferences Form ---------------- */
     const apForm = $('nv-dbil-autopay-form');
     const apToggle = $('nv-dbil-autopay-toggle');
-    const apWallet = $('nv-dbil-autopay-wallet');
     const apThreshold = $('nv-dbil-low-threshold');
     const apThresholdHint = $('nv-dbil-threshold-hint');
     const apSaveBtn = $('nv-dbil-autopay-save');
 
     function syncThresholdHint() {
         if (!apThreshold || !apThresholdHint) return;
-        const val = Math.max(0, Number(apThreshold.value || 0));
-        apThresholdHint.textContent = 'Approx. ' + fmtLocal(val) + ' in display currency';
+        const hw = getHomeWallet();
+        const valNgn = Math.max(0, roundTo(Number(apThreshold.value || 0), 0));
+        const valUsd = nativeToUsd(valNgn, hw);
+        apThresholdHint.textContent = 'Alert when NGN balance drops below ' + fmtNative(valNgn, hw.code) + ' (approx. ' + fmtUsd(valUsd) + ')';
     }
 
     if (apThreshold) apThreshold.addEventListener('input', syncThresholdHint);
@@ -2298,9 +2354,10 @@ $dbilStateJson = json_encode([
     if (apForm) {
         apForm.addEventListener('submit', async (e) => {
             e.preventDefault();
+            const hw = getHomeWallet();
             const enabled = Boolean(apToggle && apToggle.checked);
-            const walletCode = apWallet ? String(apWallet.value || state.defaultWallet).toUpperCase() : state.defaultWallet;
-            const thresholdUsd = Math.max(0, roundTo(Number(apThreshold ? apThreshold.value : 0), 2));
+            const thresholdNgn = Math.max(0, roundTo(Number(apThreshold ? apThreshold.value : 0), 0));
+            const thresholdUsd = nativeToUsd(thresholdNgn, hw);
 
             if (apSaveBtn) {
                 apSaveBtn.disabled = true;
@@ -2310,27 +2367,29 @@ $dbilStateJson = json_encode([
             try {
                 await apiCall('billing.save_autopay', {
                     auto_deduct: enabled,
-                    billing_wallet: walletCode,
+                    billing_wallet: hw.code,
+                    low_balance_ngn: thresholdNgn,
                     low_balance_usd: thresholdUsd,
                 });
 
                 state.billingPrefs.auto_deduct = enabled;
-                state.billingPrefs.billing_wallet = walletCode;
+                state.billingPrefs.billing_wallet = hw.code;
+                state.billingPrefs.low_balance_ngn = thresholdNgn;
                 state.billingPrefs.low_balance_usd = thresholdUsd;
 
                 const badge = $('nv-dbil-autopay-badge');
                 if (badge) {
                     badge.className = 'nv-pill ' + (enabled ? 'is-good' : '');
-                    badge.textContent = enabled ? ('Auto-pay: ' + walletCode) : 'Manual payment';
+                    badge.textContent = enabled ? ('Auto-pay: ' + hw.code) : 'Manual payment';
                 }
                 const note = $('nv-dbil-autopay-note');
                 if (note) {
                     note.textContent = enabled
-                        ? ('Next scheduled renewal on ' + state.billingPrefs.next_billing_date + ' via ' + walletCode + ' wallet.')
+                        ? ('Next scheduled renewal on ' + state.billingPrefs.next_billing_date + ' via ' + hw.code + ' wallet.')
                         : 'Invoices will remain open until you pay them manually under Invoices & settlements.';
                 }
                 syncThresholdHint();
-                toast('Auto-pay preferences saved (' + (enabled ? (walletCode + ' wallet') : 'manual pay') + ')', 'good');
+                toast('Auto-pay preferences saved (' + (enabled ? (hw.code + ' wallet') : 'manual pay') + ')', 'good');
             } catch (err) {
                 toast((err && err.message) || 'Could not save auto-pay settings.', 'bad');
             } finally {
@@ -2342,33 +2401,31 @@ $dbilStateJson = json_encode([
         });
     }
 
-    /* ---------------- Modal 1: Top Up API Wallet ---------------- */
+    /* ---------------- Modal 1: Fund NGN API Wallet ---------------- */
     const topupForm = $('nv-dbil-topup-form');
-    const topupWalletSel = $('nv-dbil-topup-wallet');
     const topupAmountInput = $('nv-dbil-topup-amount');
     const topupRailSel = $('nv-dbil-topup-rail');
     const topupPresets = $('nv-dbil-topup-presets');
     const topupConfirmBtn = $('nv-dbil-topup-confirm');
+    const NGN_PRESETS = [50000, 150000, 500000, 1000000];
 
-    function renderTopupPresets(wallet) {
-        if (!topupPresets || !wallet) return;
-        const usdPresets = [100, 250, 500, 1000];
-        topupPresets.innerHTML = usdPresets.map((u) => {
-            const nat = usdToNative(u, wallet);
-            return '<button type="button" class="nv-dbil-preset-btn" data-topup-preset="' + esc(String(nat)) + '">' + esc(fmtNative(nat, wallet.code)) + '</button>';
-        }).join('');
+    function renderTopupPresets() {
+        const hw = getHomeWallet();
+        if (!topupPresets || !hw) return;
+        topupPresets.innerHTML = NGN_PRESETS.map((amt) => (
+            '<button type="button" class="nv-dbil-preset-btn" data-topup-preset="' + esc(String(amt)) + '">' +
+                esc(fmtNative(amt, hw.code)) +
+            '</button>'
+        )).join('');
     }
 
     function updateTopupPreview() {
-        const w = getWallet(topupWalletSel ? topupWalletSel.value : state.defaultWallet);
-        if (!w) return;
-        const dec = Number.isFinite(Number(w.decimals)) ? Number(w.decimals) : 2;
+        const hw = getHomeWallet();
+        if (!hw) return;
+        const dec = Number.isFinite(Number(hw.decimals)) ? Number(hw.decimals) : 0;
         const amt = Math.max(0, roundTo(Number(topupAmountInput ? topupAmountInput.value : 0), dec));
-        const usdEq = nativeToUsd(amt, w);
-        const newBal = roundTo(Number(w.amount || 0) + amt, dec);
-
-        const lbl = $('nv-dbil-topup-amount-label');
-        if (lbl) lbl.textContent = 'Amount (' + w.code + ')';
+        const usdEq = nativeToUsd(amt, hw);
+        const newBal = roundTo(Number(hw.amount || 0) + amt, dec);
 
         const creditEl = $('nv-dbil-topup-credit');
         const usdEl = $('nv-dbil-topup-usd-eq');
@@ -2376,9 +2433,9 @@ $dbilStateJson = json_encode([
         const warnBox = $('nv-dbil-topup-warn');
         const warnText = $('nv-dbil-topup-warn-text');
 
-        if (creditEl) creditEl.textContent = fmtNative(amt, w.code);
-        if (usdEl) usdEl.textContent = fmtLocal(usdEq);
-        if (newBalEl) newBalEl.textContent = fmtNative(newBal, w.code);
+        if (creditEl) creditEl.textContent = fmtNative(amt, hw.code);
+        if (usdEl) usdEl.textContent = fmtUsd(usdEq);
+        if (newBalEl) newBalEl.textContent = fmtNative(newBal, hw.code);
 
         const invalid = !Number.isFinite(amt) || amt <= 0;
         if (warnBox && warnText) {
@@ -2389,12 +2446,9 @@ $dbilStateJson = json_encode([
     }
 
     function openTopupModal() {
-        const preferred = state.defaultWallet || 'NGN';
-        populateWalletDropdown(topupWalletSel, preferred);
-        const w = getWallet(preferred);
-        renderTopupPresets(w);
-        if (topupAmountInput && w) {
-            topupAmountInput.value = String(usdToNative(250, w));
+        renderTopupPresets();
+        if (topupAmountInput) {
+            topupAmountInput.value = '150000';
         }
         updateTopupPreview();
         openModal('nv-dbil-topup-modal');
@@ -2403,17 +2457,6 @@ $dbilStateJson = json_encode([
 
     const openTopupBtn = $('nv-dbil-open-topup');
     if (openTopupBtn) openTopupBtn.addEventListener('click', openTopupModal);
-
-    if (topupWalletSel) {
-        topupWalletSel.addEventListener('change', () => {
-            const w = getWallet(topupWalletSel.value);
-            renderTopupPresets(w);
-            if (topupAmountInput && w) {
-                topupAmountInput.value = String(usdToNative(250, w));
-            }
-            updateTopupPreview();
-        });
-    }
 
     if (topupAmountInput) topupAmountInput.addEventListener('input', updateTopupPreview);
 
@@ -2429,9 +2472,9 @@ $dbilStateJson = json_encode([
     if (topupForm) {
         topupForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const w = getWallet(topupWalletSel ? topupWalletSel.value : state.defaultWallet);
-            if (!w) return;
-            const dec = Number.isFinite(Number(w.decimals)) ? Number(w.decimals) : 2;
+            const hw = getHomeWallet();
+            if (!hw) return;
+            const dec = Number.isFinite(Number(hw.decimals)) ? Number(hw.decimals) : 0;
             const amt = roundTo(Number(topupAmountInput ? topupAmountInput.value : 0), dec);
             const rail = topupRailSel ? String(topupRailSel.value || 'bank_transfer') : 'bank_transfer';
 
@@ -2452,23 +2495,26 @@ $dbilStateJson = json_encode([
 
             try {
                 await apiCall('billing.topup', {
-                    wallet_code: w.code,
+                    wallet_code: hw.code,
                     amount_native: amt,
-                    amount_usd: nativeToUsd(amt, w),
+                    amount_usd: nativeToUsd(amt, hw),
                     rail,
                 });
 
-                w.amount = roundTo(Number(w.amount || 0) + amt, dec);
-                syncWalletBalanceCard(w.code);
+                hw.amount = roundTo(Number(hw.amount || 0) + amt, dec);
+                if (state.homeWallet && state.homeWallet !== hw) {
+                    state.homeWallet.amount = hw.amount;
+                }
+                syncHomeWalletCard();
                 syncAllMetrics();
                 closeModal('nv-dbil-topup-modal');
-                toast('Added ' + fmtNative(amt, w.code) + ' to ' + w.code + ' API wallet', 'good');
+                toast('Added ' + fmtNative(amt, hw.code) + ' to ' + hw.code + ' API wallet', 'good');
             } catch (err) {
                 toast((err && err.message) || 'Wallet top-up failed. Please try again.', 'bad');
             } finally {
                 if (topupConfirmBtn) {
                     topupConfirmBtn.disabled = false;
-                    topupConfirmBtn.textContent = 'Confirm top-up';
+                    topupConfirmBtn.textContent = 'Fund NGN wallet';
                 }
             }
         });
@@ -2596,7 +2642,10 @@ $dbilStateJson = json_encode([
 
                 if (isUpgrade && w && debitNative > 0) {
                     w.amount = Math.max(0, roundTo(Number(w.amount || 0) - debitNative, dec));
-                    syncWalletBalanceCard(w.code);
+                    if (state.homeWallet && String(w.code).toUpperCase() === String(state.homeWallet.code).toUpperCase()) {
+                        state.homeWallet.amount = w.amount;
+                    }
+                    syncHomeWalletCard();
                 }
 
                 state.plans.forEach((p) => {
@@ -2750,6 +2799,9 @@ $dbilStateJson = json_encode([
                 });
 
                 w.amount = Math.max(0, roundTo(Number(w.amount || 0) - debit, dec));
+                if (state.homeWallet && String(w.code).toUpperCase() === String(state.homeWallet.code).toUpperCase()) {
+                    state.homeWallet.amount = w.amount;
+                }
                 inv.status = 'Paid';
 
                 const methodLabel = w.code + ' Wallet';
@@ -2806,7 +2858,7 @@ $dbilStateJson = json_encode([
                     actionsCell.appendChild(rcpBtn);
                 }
 
-                syncWalletBalanceCard(w.code);
+                syncHomeWalletCard();
                 syncAllMetrics();
                 closeModal('nv-dbil-pay-modal');
                 closeModal('nv-dbil-proforma-modal');

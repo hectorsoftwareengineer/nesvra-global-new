@@ -1,0 +1,455 @@
+/* ============================================================================
+   NESVRA Developer Workspace - Tostra Brand Design System
+   Matches app/dashboard/partials/wallet-balance.php + dashboard.css craft:
+   - Glossy radiant cobalt-blue hero cards inside soft frosted outer frames
+   - 3D tactile NESVRA Orange (#FF8A00) primary buttons (.nv-pbtn--add parity)
+   - Crisp 18px elevated Tostra cards + 40x40 tinted KPI icon tiles
+   - Full Light & Dark mode parity + reusable API state/skeleton/step-up UI
+   ============================================================================ */
+
+/* 1. Unify ALL Developer primary buttons with Tostra 3D tactile Orange */
+.nv-dgs-primary,
+.nv-dov-primary,
+.nv-dapp-primary,
+.nv-dkeys-primary,
+.nv-dlog-primary,
+.nv-dusg-primary,
+.nv-dsts-primary,
+.nv-dwal-primary,
+.nv-dpln-primary,
+.nv-dinv-primary,
+.nv-dev-btn-3d {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 40px;
+    padding: 0 20px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: linear-gradient(180deg, #ffa230 0%, #ff7a00 100%);
+    color: #ffffff !important;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow:
+        0 10px 22px -10px rgba(255, 122, 0, 0.72),
+        0 3px 8px -2px rgba(255, 122, 0, 0.30),
+        inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    white-space: nowrap;
+}
+
+.nv-dgs-primary:hover,
+.nv-dov-primary:hover,
+.nv-dapp-primary:hover,
+.nv-dkeys-primary:hover,
+.nv-dlog-primary:hover,
+.nv-dusg-primary:hover,
+.nv-dsts-primary:hover,
+.nv-dwal-primary:hover,
+.nv-dpln-primary:hover,
+.nv-dinv-primary:hover,
+.nv-dev-btn-3d:hover {
+    background: linear-gradient(180deg, #ffab42 0%, #f57300 100%);
+    color: #ffffff !important;
+    transform: translateY(-1px);
+    box-shadow:
+        0 14px 28px -10px rgba(255, 122, 0, 0.80),
+        0 4px 10px -2px rgba(255, 122, 0, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.48);
+}
+
+.nv-dgs-primary:active,
+.nv-dov-primary:active,
+.nv-dapp-primary:active,
+.nv-dkeys-primary:active,
+.nv-dlog-primary:active,
+.nv-dusg-primary:active,
+.nv-dsts-primary:active,
+.nv-dwal-primary:active,
+.nv-dpln-primary:active,
+.nv-dinv-primary:active,
+.nv-dev-btn-3d:active {
+    transform: translateY(0);
+    box-shadow:
+        0 4px 10px -4px rgba(255, 122, 0, 0.55),
+        inset 0 1px 2px rgba(154, 76, 0, 0.25);
+}
+
+/* 2. Signature Glossy Radiant-Blue Card Inside Frosted Soft Outer Frame */
+.nv-dev-glossy-frame {
+    padding: 8px;
+    border-radius: 24px;
+    background: linear-gradient(180deg, #fcfcfd 0%, #f1f3f7 100%);
+    box-shadow:
+        0 0 0 1px var(--nv-line, rgba(15, 23, 42, 0.08)),
+        0 18px 36px -24px rgba(15, 23, 42, 0.24),
+        inset 0 1.5px 0 #ffffff;
+}
+
+html[data-theme="dark"] .nv-dev-glossy-frame {
+    background: linear-gradient(180deg, #23242a 0%, #191a1f 100%);
+    box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.08),
+        0 20px 40px -24px rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.nv-dev-glossy-inner {
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    padding: 20px 24px;
+    color: #ffffff;
+    background:
+        radial-gradient(65% 110% at 24% -18%, rgba(255, 255, 255, 0.54), rgba(255, 255, 255, 0) 68%),
+        radial-gradient(45% 80% at 92% 110%, rgba(255, 138, 0, 0.26), rgba(255, 138, 0, 0) 65%),
+        linear-gradient(135deg, #5290f8 0%, #2b5bff 54%, #1a3fd6 100%);
+    box-shadow: inset 0 -12px 28px -14px rgba(15, 23, 85, 0.42);
+}
+
+.nv-dev-glossy-inner--compact {
+    padding: 18px 22px;
+}
+
+.nv-dev-glossy-inner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+    background-size: 20px 20px;
+    mask-image: linear-gradient(135deg, rgba(0, 0, 0, 0.5) 0%, transparent 65%);
+    -webkit-mask-image: linear-gradient(135deg, rgba(0, 0, 0, 0.5) 0%, transparent 65%);
+}
+
+.nv-dev-glossy-inner > * {
+    position: relative;
+    z-index: 1;
+}
+
+.nv-dev-glass-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.36);
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 600;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    white-space: nowrap;
+}
+
+.nv-dev-glass-stat {
+    padding: 8px 14px;
+    border-radius: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    min-width: 108px;
+}
+
+.nv-dev-glass-stat span {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.nv-dev-glass-stat strong {
+    display: block;
+    margin-top: 2px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 3. Unify Tostra Elevated Cards across ALL Developer Pages */
+.nv-dgs-card,
+.nv-dov-card,
+.nv-dapp-card,
+.nv-dkeys-card,
+.nv-dlog-card,
+.nv-dusg-card,
+.nv-dsts-card,
+.nv-dwal-card,
+.nv-dpln-card,
+.nv-dpln-summary,
+.nv-dinv-card {
+    border-radius: 18px !important;
+    background: var(--nv-card, #fefefe) !important;
+    border: 1px solid var(--nv-line, rgba(21, 21, 21, 0.08)) !important;
+    box-shadow: 0 12px 28px -22px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+html[data-theme="dark"] .nv-dgs-card,
+html[data-theme="dark"] .nv-dov-card,
+html[data-theme="dark"] .nv-dapp-card,
+html[data-theme="dark"] .nv-dkeys-card,
+html[data-theme="dark"] .nv-dlog-card,
+html[data-theme="dark"] .nv-dusg-card,
+html[data-theme="dark"] .nv-dsts-card,
+html[data-theme="dark"] .nv-dwal-card,
+html[data-theme="dark"] .nv-dpln-card,
+html[data-theme="dark"] .nv-dpln-summary,
+html[data-theme="dark"] .nv-dinv-card {
+    box-shadow: 0 14px 32px -24px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* 4. Tostra 40x40 Tinted KPI Icon Tiles */
+.nv-dev-kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.nv-dev-kpi-ico {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    flex-shrink: 0;
+}
+
+.nv-dev-kpi-ico svg {
+    width: 19px;
+    height: 19px;
+}
+
+.nv-dev-kpi-ico--blue {
+    background: rgba(43, 91, 255, 0.12);
+    color: #2b5bff;
+}
+
+.nv-dev-kpi-ico--orange {
+    background: rgba(255, 138, 0, 0.14);
+    color: #e67600;
+}
+
+.nv-dev-kpi-ico--emerald {
+    background: rgba(16, 185, 129, 0.14);
+    color: #059669;
+}
+
+.nv-dev-kpi-ico--violet {
+    background: rgba(123, 92, 250, 0.14);
+    color: #6d4aff;
+}
+
+.nv-dev-kpi-ico--rose {
+    background: rgba(239, 68, 68, 0.13);
+    color: #dc2626;
+}
+
+html[data-theme="dark"] .nv-dev-kpi-ico--blue { color: #8cb2ff; background: rgba(43, 91, 255, 0.22); }
+html[data-theme="dark"] .nv-dev-kpi-ico--orange { color: #ffb357; background: rgba(255, 138, 0, 0.2); }
+html[data-theme="dark"] .nv-dev-kpi-ico--emerald { color: #6ee7b7; background: rgba(16, 185, 129, 0.2); }
+html[data-theme="dark"] .nv-dev-kpi-ico--violet { color: #c4b5fd; background: rgba(123, 92, 250, 0.22); }
+html[data-theme="dark"] .nv-dev-kpi-ico--rose { color: #fca5a5; background: rgba(239, 68, 68, 0.2); }
+
+/* 5. Sleek Tostra Global Environment Bar Upgrade */
+.nv-dev-envbar {
+    border-radius: 16px !important;
+    background: linear-gradient(180deg, var(--nv-card, #ffffff) 0%, var(--nv-card-2, #f7f8fa) 100%) !important;
+    box-shadow: 0 8px 20px -18px rgba(15, 23, 42, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+html[data-theme="dark"] .nv-dev-envbar {
+    background: linear-gradient(180deg, #1d1e22 0%, #16171a 100%) !important;
+    box-shadow: 0 10px 24px -18px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* 6. Upgrade macOS-Style Dark Code Block Chrome */
+.nv-dev-codewrap {
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #0d111a;
+    box-shadow: 0 14px 28px -18px rgba(15, 23, 42, 0.45);
+}
+
+.nv-dev-codehead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.nv-dev-codedots {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nv-dev-codedots i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: block;
+}
+
+/* 7. Reusable API-Ready State Cards (Loading / Empty / Error / No-Permission) */
+.nv-dev-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 24px;
+    gap: 10px;
+    color: var(--nv-muted, #5e5e62);
+}
+
+.nv-dev-state__ico {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: rgba(43, 91, 255, 0.1);
+    color: #2b5bff;
+    margin-bottom: 4px;
+}
+
+.nv-dev-state__ico--warn {
+    background: rgba(255, 138, 0, 0.14);
+    color: #e67600;
+}
+
+.nv-dev-state__ico--bad {
+    background: rgba(239, 68, 68, 0.12);
+    color: #dc2626;
+}
+
+.nv-dev-state h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--nv-ink, #151515);
+}
+
+.nv-dev-state p {
+    margin: 0;
+    font-size: 13.5px;
+    max-width: 420px;
+    line-height: 1.5;
+}
+
+@keyframes nvDevShimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+.nv-dev-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px;
+}
+
+.nv-dev-skeleton__row {
+    height: 42px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, var(--nv-card-2, #f4f4f5) 25%, var(--nv-well, #e8e9ec) 50%, var(--nv-card-2, #f4f4f5) 75%);
+    background-size: 200% 100%;
+    animation: nvDevShimmer 1.4s ease-in-out infinite;
+}
+
+/* 8. Step-Up PIN / 2FA Confirmation Modal */
+.nv-dev-stepup {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 23, 42, 0.56);
+    backdrop-filter: blur(4px);
+}
+
+.nv-dev-stepup[hidden] {
+    display: none;
+}
+
+.nv-dev-stepup__box {
+    width: 100%;
+    max-width: 420px;
+    border-radius: 22px;
+    padding: 8px;
+    background: linear-gradient(180deg, #fcfcfd 0%, #f1f3f7 100%);
+    box-shadow: 0 28px 64px rgba(15, 23, 42, 0.34);
+}
+
+html[data-theme="dark"] .nv-dev-stepup__box {
+    background: linear-gradient(180deg, #24252b 0%, #1a1b20 100%);
+}
+
+.nv-dev-stepup__inner {
+    border-radius: 16px;
+    padding: 22px;
+    background: var(--nv-card, #ffffff);
+    border: 1px solid var(--nv-line, #e8e9ec);
+}
+
+.nv-dev-stepup__inner h3 {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--nv-ink, #151515);
+}
+
+.nv-dev-stepup__inner p {
+    margin: 0 0 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--nv-muted, #5e5e62);
+}
+
+.nv-dev-stepup__input {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1px solid var(--nv-line-2, #d4d7de);
+    background: var(--nv-surface, #f8f9fb);
+    color: var(--nv-ink, #151515);
+    font-family: var(--nv-mono, ui-monospace, monospace);
+    font-size: 18px;
+    letter-spacing: 0.25em;
+    text-align: center;
+}
+
+.nv-dev-stepup__err {
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #dc2626;
+}
+
+.nv-dev-stepup__err[hidden] {
+    display: none;
+}
+
+.nv-dev-stepup__foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+}

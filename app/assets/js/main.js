@@ -905,19 +905,19 @@ document.addEventListener('DOMContentLoaded', () => {
             catalogue: {
                 method: 'GET',
                 methodClass: 'bg-sky-500/15 text-sky-300 ring-sky-400/25',
-                path: '/v1/products?category=gift-cards',
+                path: '/v1/catalogue/products?category=gift-cards',
                 status: '200 OK',
                 ms: '64 ms',
                 code: {
-                    curl: `<span class="text-brand-orange">curl</span> <span class="text-emerald-300">"$NESVRA_API/v1/products?category=gift-cards&amp;country=US"</span> \\
+                    curl: `<span class="text-brand-orange">curl</span> <span class="text-emerald-300">"$NESVRA_API/v1/catalogue/products?category=gift-cards&amp;country=US"</span> \\
   -H <span class="text-emerald-300">"Authorization: Bearer $NESVRA_KEY"</span> \\
   -H <span class="text-emerald-300">"Accept: application/json"</span>`,
                     node: `<span class="text-purple-300">const</span> res = <span class="text-purple-300">await</span> <span class="text-sky-300">fetch</span>(
-  <span class="text-emerald-300">\`\${process.env.NESVRA_API}/v1/products?category=gift-cards&amp;country=US\`</span>,
+  <span class="text-emerald-300">\`\${process.env.NESVRA_API}/v1/catalogue/products?category=gift-cards&amp;country=US\`</span>,
   { headers: { Authorization: <span class="text-emerald-300">\`Bearer \${process.env.NESVRA_KEY}\`</span> } }
 );
 <span class="text-purple-300">const</span> { data } = <span class="text-purple-300">await</span> res.<span class="text-sky-300">json</span>();`,
-                    php: `<span class="text-sky-300">$url</span> = <span class="text-emerald-300">"$nesvraApi/v1/products?category=gift-cards&amp;country=US"</span>;
+                    php: `<span class="text-sky-300">$url</span> = <span class="text-emerald-300">"$nesvraApi/v1/catalogue/products?category=gift-cards&amp;country=US"</span>;
 <span class="text-sky-300">$ch</span>  = <span class="text-brand-orange">curl_init</span>(<span class="text-sky-300">$url</span>);
 <span class="text-brand-orange">curl_setopt</span>(<span class="text-sky-300">$ch</span>, CURLOPT_HTTPHEADER, [
   <span class="text-emerald-300">"Authorization: Bearer $nesvraKey"</span>,
@@ -3182,34 +3182,34 @@ X-Nesvra-Signature: <span class="text-emerald-300">t=1734349200,v1=9f8c2b7e41a0.
         // Live Sandbox request runner
         const presets = {
             success: {
-                method: 'POST', url: 'https://api.example.com/v1/orders',
+                method: 'POST', url: 'https://sandbox.api.nesvra.com/v1/orders',
                 body: '{\n  "product": "airtime-ng-mtn",\n  "recipient_phone": "+2348031230001",\n  "amount": "10.00",\n  "currency": "USD"\n}',
                 status: '201 Created', cls: 'bg-emerald-500/20 text-emerald-300', latency: '48 ms',
                 resp: { reference: 'ORD-7Q2K9A', status: 'completed', operator: 'MTN Nigeria', amount: { value: '10.00', currency: 'USD' }, webhook: 'order.completed' },
             },
             failed: {
-                method: 'POST', url: 'https://api.example.com/v1/orders',
+                method: 'POST', url: 'https://sandbox.api.nesvra.com/v1/orders',
                 body: '{\n  "product": "airtime-ng-mtn",\n  "recipient_phone": "+2348031230002",\n  "amount": "10.00",\n  "currency": "USD"\n}',
                 status: '422 Failed', cls: 'bg-rose-500/20 text-rose-300', latency: '62 ms',
-                resp: { error: { code: 'recipient_rejected', message: 'Test phone ending 0002 simulates carrier rejection.' } },
+                resp: { error: { code: 'validation_failed', message: 'Test phone ending 0002 simulates carrier rejection.' } },
             },
             pending: {
-                method: 'POST', url: 'https://api.example.com/v1/orders',
+                method: 'POST', url: 'https://sandbox.api.nesvra.com/v1/orders',
                 body: '{\n  "product": "airtime-ng-mtn",\n  "recipient_phone": "+2348031230003",\n  "amount": "10.00",\n  "currency": "USD"\n}',
                 status: '202 Accepted', cls: 'bg-amber-500/20 text-amber-300', latency: '55 ms',
                 resp: { reference: 'ORD-3M8P1C', status: 'pending', message: 'Result arrives by webhook in ~60s.' },
             },
             timeout: {
-                method: 'POST', url: 'https://api.example.com/v1/orders',
+                method: 'POST', url: 'https://sandbox.api.nesvra.com/v1/orders',
                 body: '{\n  "product": "airtime-ng-mtn",\n  "recipient_phone": "+2348031230004",\n  "amount": "10.00",\n  "currency": "USD"\n}',
-                status: '504 Timeout', cls: 'bg-purple-500/20 text-purple-300', latency: '3002 ms',
-                resp: { error: { code: 'upstream_timeout', message: 'Outcome unknown. Call GET /v1/orders/{reference} before retrying.' } },
+                status: '500 Timeout', cls: 'bg-purple-500/20 text-purple-300', latency: '3002 ms',
+                resp: { error: { code: 'provider_timeout', message: 'Outcome unknown. Call GET /v1/orders/{reference} before retrying.' } },
             },
             esim: {
-                method: 'GET', url: 'https://api.example.com/v1/esim/plans?country=FR',
-                body: '// GET request — no body required',
+                method: 'GET', url: 'https://sandbox.api.nesvra.com/v1/esim/plans?country=FR',
+                body: '// GET request - no body required',
                 status: '200 OK', cls: 'bg-sky-500/20 text-sky-300', latency: '31 ms',
-                resp: { data: [{ id: 'ESM-FR5', name: 'France 5 GB', data_gb: 5, days: 15, price: { amount: '11.00', currency: 'USD' } }], meta: { page: 1, per_page: 20 } },
+                resp: { data: [{ slug: 'france-5gb-15d', name: 'France 5 GB', data_gb: 5, days: 15, price: { amount: '11.00', currency: 'USD' } }], meta: { page: 1, per_page: 20 } },
             },
         };
         let activePreset = 'success';

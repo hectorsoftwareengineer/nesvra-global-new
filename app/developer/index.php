@@ -4,33 +4,24 @@ declare(strict_types=1);
 /**
  * Developer Workspace Router (app/developer/index.php)
  * Plugs directly into the shared multi-workspace shell in app/dashboard/partials/.
+ * Default entry is Get started until Production access is Approved.
  */
 require __DIR__ . '/partials/nav.php';
 require __DIR__ . '/partials/developer-data.php';
 
-// Hydrate unread alerts badge dynamically from $nvDevNotifs
-$nvDevUnreadCount = count(array_filter($nvDevNotifs, static fn(array $n): bool => !empty($n['unread'])));
-foreach ($dashNav as &$__grp) {
-    foreach ($__grp['items'] as &$__it) {
-        if (($__it['slug'] ?? '') === 'notifications') {
-            $__it['badge'] = $nvDevUnreadCount > 0 ? (string) $nvDevUnreadCount : '';
-        }
-    }
-}
-unset($__grp, $__it);
+$nvDevSession = nv_dev_require_session();
+$nvDevDefaultPage = !empty($nvDevIsLiveApproved) ? 'overview' : 'get-started';
 
 $nvDevAliases = [
-    ''                 => 'overview',
-    'home'             => 'overview',
-    'sandbox'          => 'apps',
-    'keys'             => 'apps',
-    'production'       => 'apps',
+    ''                 => $nvDevDefaultPage,
+    'home'             => $nvDevDefaultPage,
+    'checklist'        => 'get-started',
+    'sandbox'          => 'keys',
     'webhooks/history' => 'webhooks',
     'test'             => 'console',
-    'usage'            => 'logs',
-    'status'           => 'logs',
     'alerts'           => 'notifications',
     'help'             => 'support',
+    'billing'          => 'wallet',
 ];
 
 $nvWorkspace = [
@@ -44,7 +35,12 @@ $nvWorkspace = [
     'signoutHref'      => '../login.php',
     'nav'              => $dashNav,
     'aliases'          => $nvDevAliases,
-    'extraTitles'      => [],
+    'extraTitles'      => [
+        'notifications' => ['Alerts', 'Notifications'],
+    ],
+    'extraCss'         => [
+        'assets/developer-tostra.css?v=' . (@filemtime(__DIR__ . '/assets/developer-tostra.css') ?: 1),
+    ],
     'showCart'         => false,
     'notifHref'        => 'index.php?page=notifications',
     'notifications'    => $nvDevNotifs,
@@ -55,24 +51,24 @@ $nvWorkspace = [
         'avatar' => '../dashboard/assets/avatar-ada.jpg',
     ],
     'overviewGreeting' => 'Welcome back, ' . $nvDevProfile['org'],
-    'overviewSubtitle' => 'Monitor API traffic, sandbox credentials, webhook deliveries, and go-live readiness.',
+    'overviewSubtitle' => 'Guided sandbox integration, API credentials, webhooks, and go-live readiness.',
     'spotlight'        => [
-        'title' => 'Go-live checklist: ' . $nvDevChecklistDone . '/' . $nvDevChecklistTotal,
-        'sub'   => 'Complete steps for production',
-        'href'  => 'index.php?page=checklist',
-        'aria'  => 'Open integration checklist',
+        'title' => 'Setup progress: ' . $nvDevChecklistDone . '/' . $nvDevChecklistTotal,
+        'sub'   => !empty($nvDevIsLiveApproved) ? 'Live mode unlocked' : 'Complete steps to go live',
+        'href'  => 'index.php?page=get-started',
+        'aria'  => 'Open Get started checklist',
     ],
-    'profileHref'      => 'index.php?page=apps',
+    'profileHref'      => 'index.php?page=keys',
     'profileMenu'      => [
         [
-            'label' => 'Apps & credentials',
-            'href'  => 'index.php?page=apps',
-            'svg'   => '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+            'label' => 'API keys',
+            'href'  => 'index.php?page=keys',
+            'svg'   => '<path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>',
         ],
         [
-            'label' => 'Billing & usage',
-            'href'  => 'index.php?page=billing',
-            'svg'   => '<path d="M14 2H6a2 2 0 0 0-2 2v16l3-2 2 2 3-2 3 2 2-2 3 2V4a2 2 0 0 0-2-2z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="13" y2="12"/>',
+            'label' => 'Wallet',
+            'href'  => 'index.php?page=wallet',
+            'svg'   => '<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>',
         ],
         [
             'label' => 'Security',
@@ -84,6 +80,7 @@ $nvWorkspace = [
 
 require dirname(__DIR__) . '/dashboard/partials/layout-start.php';
 require __DIR__ . '/partials/api-client.php';
+require __DIR__ . '/partials/env-bar.php';
 
 $pageFile = __DIR__ . '/pages/' . $activeSlug . '.php';
 if (preg_match('/^[a-z0-9-]+$/', $activeSlug) && is_file($pageFile)) {
@@ -96,9 +93,9 @@ if (preg_match('/^[a-z0-9-]+$/', $activeSlug) && is_file($pageFile)) {
     </span>
     <h2><?= htmlspecialchars($activeLabel, ENT_QUOTES, 'UTF-8') ?></h2>
     <p>
-        This Developer module is queued in the next build phase. Use the sidebar or <strong>&#8984;K</strong> quick search to return to <strong>Developer overview</strong>.
+        This Developer module is queued in the next build phase. Use the sidebar or <strong>&#8984;K</strong> quick search to return to <strong>Get started</strong>.
     </p>
-    <a href="index.php?page=overview" class="nv-pbtn nv-pbtn--add" style="margin-top:14px;height:40px;padding:0 18px">Back to Developer overview</a>
+    <a href="index.php?page=get-started" class="nv-pbtn nv-pbtn--add" style="margin-top:14px;height:40px;padding:0 18px">Back to Get started</a>
 </div>
 <?php
 }

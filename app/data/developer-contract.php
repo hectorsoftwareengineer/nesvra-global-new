@@ -1,0 +1,187 @@
+<?php
+
+declare(strict_types=1);
+/**
+ * Canonical NESVRA Partner API Contract (app/data/developer-contract.php)
+ * Single source of truth consumed by:
+ *   - Public docs:      app/developers.php
+ *   - Dashboard docs:   app/developer/pages/docs.php
+ *   - Test console:     app/developer/pages/console.php
+ *   - Apps & Quickstart: app/developer/pages/apps.php, get-started.php
+ */
+
+if (!function_exists('nv_developer_contract')) {
+    function nv_developer_contract(): array
+    {
+        return [
+            'version' => 'v1',
+            'base_urls' => [
+                'sandbox'      => 'https://sandbox.api.nesvra.com/v1',
+                'live'         => 'https://api.nesvra.com/v1',
+                'sandbox_host' => 'https://sandbox.api.nesvra.com',
+                'live_host'    => 'https://api.nesvra.com',
+            ],
+            'api_separation' => [
+                'partner' => [
+                    'prefix'   => '/v1',
+                    'auth'     => 'Authorization: Bearer nv_test_... or nv_live_...',
+                    'audience' => 'External server-to-server integrations',
+                ],
+                'dashboard' => [
+                    'prefix'   => '/api/developer',
+                    'auth'     => 'Session cookie + X-CSRF-Token header',
+                    'audience' => 'Developer dashboard UI only (never accepts API keys)',
+                ],
+            ],
+            'scopes' => [
+                'catalogue.read'  => 'Browse gift cards, gaming codes, software licences, and regional availability',
+                'orders.read'     => 'Check order status and retrieve masked delivery receipts',
+                'orders.write'    => 'Create idempotent orders and validate bill payment references',
+                'recharge.write'  => 'Lookup mobile operators and execute airtime or data top-ups',
+                'esim.read'       => 'List country, regional, and global eSIM plans',
+                'webhooks.read'   => 'Read registered webhook endpoints and delivery history',
+                'webhooks.manage' => 'Register, update, pause, and rotate webhook signing secrets',
+                'payouts.read'    => 'Inspect settlement batches and payout records',
+            ],
+            'endpoints' => [
+                [
+                    'key'             => 'catalogue.products',
+                    'method'          => 'GET',
+                    'path'            => '/v1/catalogue/products',
+                    'module'          => 'Catalogue',
+                    'scope'           => 'catalogue.read',
+                    'idempotent'      => false,
+                    'purpose'         => 'Browse gift cards, gaming codes, and software licences by country',
+                    'req'             => 'country? (ISO-2), division? (gift-cards|gaming|software)',
+                    'res'             => 'count, currency, items[{sku, name, region, denominations[]}]',
+                    'errors'          => '401, 403, 429, 500',
+                    'console_ep'      => 'catalogue.products',
+                    'sample_response' => '{"count":15,"currency":"USD","items":[{"sku":"GC-AMZ-050","name":"Amazon Gift Card","region":"Global"}]}',
+                ],
+                [
+                    'key'             => 'esim.plans',
+                    'method'          => 'GET',
+                    'path'            => '/v1/esim/plans',
+                    'module'          => 'eSIM',
+                    'scope'           => 'esim.read',
+                    'idempotent'      => false,
+                    'purpose'         => 'List country, regional, and global travel eSIM data plans',
+                    'req'             => 'country? (ISO-2), scope? (country|regional|global)',
+                    'res'             => 'data[{slug, name, data_gb, days, price_usd, networks[]}]',
+                    'errors'          => '401, 403, 429, 500',
+                    'console_ep'      => 'esim.plans',
+                    'sample_response' => '{"data":[{"slug":"france-5gb-15d","name":"France 5 GB","data_gb":5,"days":15,"price":{"amount":"11.00","currency":"USD"}}]}',
+                ],
+                [
+                    'key'             => 'recharge.lookup',
+                    'method'          => 'POST',
+                    'path'            => '/v1/recharge/lookup',
+                    'module'          => 'Airtime & Data',
+                    'scope'           => 'recharge.write',
+                    'idempotent'      => false,
+                    'purpose'         => 'Detect mobile carrier and available denominations for a phone number',
+                    'req'             => 'country (ISO-2), phone (E.164)',
+                    'res'             => 'valid, operator{id, name, confidence, presets[]}',
+                    'errors'          => '400, 401, 403, 422, 429, 500',
+                    'console_ep'      => 'recharge.lookup',
+                    'sample_response' => '{"valid":true,"operator":{"id":"mtn-ng","name":"MTN Nigeria","confidence":0.99}}',
+                ],
+                [
+                    'key'             => 'bills.validate',
+                    'method'          => 'POST',
+                    'path'            => '/v1/bills/validate',
+                    'module'          => 'Bills',
+                    'scope'           => 'orders.write',
+                    'idempotent'      => false,
+                    'purpose'         => 'Validate a meter, smartcard, or customer account reference before paying',
+                    'req'             => 'biller_id, reference',
+                    'res'             => 'verified, account_name, biller, min_amount',
+                    'errors'          => '400, 401, 403, 422, 429, 500',
+                    'console_ep'      => 'bills.validate',
+                    'sample_response' => '{"verified":true,"account_name":"Demo Household","biller":"Ikeja Electric"}',
+                ],
+                [
+                    'key'             => 'orders.create',
+                    'method'          => 'POST',
+                    'path'            => '/v1/orders',
+                    'module'          => 'Orders',
+                    'scope'           => 'orders.write',
+                    'idempotent'      => true,
+                    'purpose'         => 'Create an idempotent order for gift cards, recharge, eSIM, or bills',
+                    'req'             => 'sku, amount, currency, recipient, Idempotency-Key header',
+                    'res'             => 'reference, status, charged, currency, code_masked',
+                    'errors'          => '400, 401, 402, 403, 409, 422, 429, 500',
+                    'console_ep'      => 'orders.create',
+                    'sample_response' => '{"reference":"ORD-7Q2K9A","status":"completed","total":{"amount":"25.00","currency":"USD"}}',
+                ],
+                [
+                    'key'             => 'orders.get',
+                    'method'          => 'GET',
+                    'path'            => '/v1/orders/{reference}',
+                    'module'          => 'Orders',
+                    'scope'           => 'orders.read',
+                    'idempotent'      => false,
+                    'purpose'         => 'Retrieve order status, fulfillment proof, and masked delivery code',
+                    'req'             => 'reference (path param)',
+                    'res'             => 'reference, status, delivered_at, code_masked',
+                    'errors'          => '401, 403, 404, 429, 500',
+                    'console_ep'      => 'orders.get',
+                    'sample_response' => '{"reference":"ORD-7Q2K9A","status":"completed","delivered_at":"2026-12-21T15:00:00Z"}',
+                ],
+                [
+                    'key'             => 'webhooks.list',
+                    'method'          => 'GET',
+                    'path'            => '/v1/webhooks',
+                    'module'          => 'Webhooks',
+                    'scope'           => 'webhooks.read',
+                    'idempotent'      => false,
+                    'purpose'         => 'List registered HTTPS webhook endpoints and masked signing secrets',
+                    'req'             => 'status? (active|paused)',
+                    'res'             => 'count, active, items[{id, url, events[], secret_mask, status}]',
+                    'errors'          => '401, 403, 429, 500',
+                    'console_ep'      => 'webhooks.list',
+                    'sample_response' => '{"count":2,"active":2,"items":[{"id":"WHK-401","url":"https://app.example.com/webhooks/nesvra","status":"active"}]}',
+                ],
+                [
+                    'key'             => 'webhooks.create',
+                    'method'          => 'POST',
+                    'path'            => '/v1/webhooks',
+                    'module'          => 'Webhooks',
+                    'scope'           => 'webhooks.manage',
+                    'idempotent'      => true,
+                    'purpose'         => 'Register a signed HTTPS webhook URL for asynchronous order callbacks',
+                    'req'             => 'url (HTTPS), events[], Idempotency-Key header',
+                    'res'             => 'id, url, events[], secret_mask, status',
+                    'errors'          => '400, 401, 403, 409, 422, 429, 500',
+                    'console_ep'      => '',
+                    'sample_response' => '{"id":"WHK-9012","url":"https://app.example.com/webhooks/nesvra","status":"active"}',
+                ],
+            ],
+            'errors' => [
+                ['status' => 400, 'code' => 'bad_request',          'meaning' => 'Malformed JSON or missing required parameter.',                         'action' => 'Validate request body and headers before retrying.'],
+                ['status' => 401, 'code' => 'invalid_api_key',      'meaning' => 'Missing, malformed, or revoked Bearer API key.',                        'action' => 'Send an active nv_test_ or nv_live_ key from your server.'],
+                ['status' => 402, 'code' => 'insufficient_balance', 'meaning' => 'Your single-currency live order wallet cannot cover this order.',       'action' => 'Top up your settlement wallet before retrying.'],
+                ['status' => 403, 'code' => 'insufficient_scope',   'meaning' => 'The API key does not grant the scope required by this endpoint.',       'action' => 'Update app scopes and reissue or rotate the key.'],
+                ['status' => 403, 'code' => 'app_paused',           'meaning' => 'The owning application is currently paused in the dashboard.',          'action' => 'Resume the app under Build > Apps.'],
+                ['status' => 409, 'code' => 'idempotency_conflict', 'meaning' => 'Idempotency-Key was reused with a different payload or quote changed.', 'action' => 'Generate a new key for a new order or re-check pricing.'],
+                ['status' => 422, 'code' => 'validation_failed',    'meaning' => 'Invalid phone prefix, meter reference, or field constraint.',           'action' => 'Inspect error.fields and correct the input.'],
+                ['status' => 429, 'code' => 'rate_limited',         'meaning' => 'Requests per minute limit exceeded for this workspace or app.',         'action' => 'Back off exponentially using the Retry-After header.'],
+                ['status' => 500, 'code' => 'provider_timeout',     'meaning' => 'Upstream supplier outcome is unknown at timeout.',                      'action' => 'Poll GET /v1/orders/{reference} before retrying with the same Idempotency-Key.'],
+            ],
+            'webhook_headers' => [
+                'timestamp'      => 'X-Nesvra-Timestamp',
+                'signature'      => 'X-Nesvra-Signature',
+                'algorithm'      => 'HMAC-SHA256',
+                'signing_string' => '{timestamp}.{raw_body}',
+                'tolerance_sec'  => 300,
+            ],
+            'webhook_events' => [
+                'order.completed',
+                'order.failed',
+                'order.pending',
+                'payout.paid',
+                'settlement.created',
+            ],
+        ];
+    }
+}
